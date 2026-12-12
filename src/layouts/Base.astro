@@ -1,22 +1,61 @@
 ---
+import '@fontsource-variable/geist';
+import '@fontsource-variable/geist-mono';
+import '../styles/global.css';
+import { GITHUB_URL, LINKEDIN_URL } from '../data/projects';
+
 interface Props {
   title: string;
   description?: string | undefined;
+  current?: 'writing' | 'projects' | 'about' | undefined;
 }
-const { title, description } = Astro.props;
+const { title, description, current } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site);
 ---
 <!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
     <title>{title}</title>
     {description && <meta name="description" content={description} />}
+    <link rel="canonical" href={canonical} />
   </head>
   <body>
-    <nav><a href="/">Artur K</a> | <a href="/about-me/">About me</a></nav>
-    <main>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="wrap site-head">
+      <p class="name"><a href="/">Artur K</a></p>
+      <p class="bio">
+        Software engineer and tech lead. Java, Kotlin, distributed systems.
+        Currently at Warner Bros. Discovery (HBO Max).
+      </p>
+      <nav aria-label="Primary">
+        <a href="/#writing" aria-current={current === 'writing' ? 'page' : undefined}>Writing</a>
+        <a href="/#projects" aria-current={current === 'projects' ? 'page' : undefined}>Projects</a>
+        <a href="/about-me/" aria-current={current === 'about' ? 'page' : undefined}>About</a>
+        <a href={GITHUB_URL} rel="me">GitHub</a>
+        <a href={LINKEDIN_URL} rel="me">LinkedIn</a>
+      </nav>
+    </header>
+    <main id="main" class="wrap">
       <slot />
     </main>
+    <footer class="wrap site-foot">
+      <p class="mono muted">&copy; Artur K</p>
+    </footer>
   </body>
 </html>
+
+<style>
+  .site-head { padding-block: 3rem 2.2rem; }
+  .name { margin: 0; font-weight: 600; font-size: 1.125rem; letter-spacing: -0.01em; }
+  .name a { text-decoration: none; color: var(--fg-strong); }
+  .bio { margin: 0.4rem 0 1.1rem; color: var(--fg); }
+  nav { display: flex; flex-wrap: wrap; gap: 0.3rem 1.2rem; font: 0.8125rem var(--mono); }
+  nav a { color: var(--muted); text-decoration: none; }
+  nav a:hover, nav a[aria-current='page'] { color: var(--fg-strong); }
+  main { padding-bottom: 4rem; }
+  .site-foot { border-top: 1px solid var(--line); padding-block: 1.4rem 3rem; }
+  .site-foot p { margin: 0; }
+</style>

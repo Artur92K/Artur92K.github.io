@@ -1,23 +1,75 @@
 ---
-import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
+import { getPosts, isoDay, readingMinutes } from '../lib/posts';
+import { projects, recentActivity } from '../data/projects';
 
-const posts = (await getCollection('posts', ({ data }) => !data.draft)).sort(
-  (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
-);
+const posts = await getPosts();
 ---
-<Base title="Artur K">
-  <h1>Artur K</h1>
-  <ul>
-    {
-      posts.map((post) => (
-        <li>
-          <a href={`/posts/${post.id}/`}>{post.data.title}</a>
-          <time datetime={post.data.date.toISOString()}>
-            {post.data.date.toISOString().slice(0, 10)}
-          </time>
-        </li>
-      ))
-    }
-  </ul>
+<Base title="Artur K" description="Notes on Java, Kotlin, testing and architecture, plus open-source projects.">
+  <section id="projects" aria-labelledby="h-projects">
+    <h2 id="h-projects" class="label">Projects</h2>
+    <ul class="rows projects">
+      {
+        projects.map((p) => (
+          <li class="row">
+            <a class="pname" href={p.href}>{p.name}</a>
+            <span class="pdesc">{p.description}</span>
+            <span class="mono muted pstatus" data-status={p.status}>{p.status}</span>
+          </li>
+        ))
+      }
+    </ul>
+    <h3 class="label sub">Recent activity</h3>
+    <ul class="rows activity">
+      {
+        recentActivity.map((a) => (
+          <li class="row">
+            <time class="mono muted" datetime={a.date}>{a.date}</time>
+            <span><a href={a.href}>{a.repo}</a> <span class="muted">{a.text}</span></span>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section id="writing" aria-labelledby="h-writing">
+    <h2 id="h-writing" class="label">Writing</h2>
+    <ul class="rows writing">
+      {
+        posts.map((post) => (
+          <li class="row">
+            <time class="mono muted" datetime={isoDay(post.data.date)}>{isoDay(post.data.date)}</time>
+            <a class="wtitle" href={`/posts/${post.id}/`}>{post.data.title}</a>
+            <span class="mono muted wmeta">
+              {post.data.categories.join(' / ')} <span aria-hidden="true">·</span> {readingMinutes(post)} min
+            </span>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
 </Base>
+
+<style>
+  section { margin-top: 2.6rem; }
+  section:first-child { margin-top: 0; }
+  h2, h3 { margin: 0 0 0.7rem; }
+  .sub { margin-top: 1.8rem; }
+  .rows { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+  .row { display: grid; gap: 0.15rem 1.2rem; padding: 0.7rem 0; border-bottom: 1px solid var(--line); align-items: baseline; }
+  .projects .row { grid-template-columns: 13rem 1fr auto; }
+  .pname { font-family: var(--mono); font-size: 0.8125rem; }
+  .pdesc { color: var(--fg); }
+  .pstatus[data-status='active'] { color: var(--accent); }
+  .activity .row { grid-template-columns: 6.6rem 1fr; padding-block: 0.45rem; font-size: 0.9rem; }
+  .writing .row { grid-template-columns: 6.6rem 1fr auto; }
+  .wtitle { color: var(--fg-strong); text-decoration: none; }
+  .wtitle:hover { color: var(--accent); }
+  .wmeta { text-align: right; white-space: nowrap; }
+  @media (max-width: 40rem) {
+    .projects .row { grid-template-columns: 1fr auto; }
+    .pdesc { grid-column: 1 / -1; grid-row: 2; }
+    .writing .row { grid-template-columns: 1fr; }
+    .wmeta { text-align: left; }
+  }
+</style>

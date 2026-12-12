@@ -5,7 +5,13 @@ interface Props {
 }
 const { frontmatter } = Astro.props;
 ---
-<Base title={frontmatter.title}>
-  <h1>{frontmatter.title}</h1>
-  <slot />
+<Base title={`${frontmatter.title} / Artur K`} current="about">
+  <article class="prose">
+    <h1 class="page-title">{frontmatter.title}</h1>
+    <slot />
+  </article>
 </Base>
+
+<style>
+  .page-title { margin: 0 0 1.4rem; padding: 0; border: 0; font-size: 1.5rem; }
+</style>

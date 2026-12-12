@@ -1,0 +1,23 @@
+---
+---
+<reveal-block><slot /></reveal-block>
+
+<style is:global>
+  reveal-block { display: block; }
+  reveal-block[data-armed]:not([data-inview]) { opacity: 0; transform: translateY(8px); }
+  reveal-block[data-armed] { transition: opacity 0.6s ease, transform 0.6s ease; }
+  @media (prefers-reduced-motion: reduce) {
+    reveal-block { opacity: 1 !important; transform: none !important; transition: none !important; }
+  }
+</style>
+
+<script>
+  import { armOnScroll } from '../../lib/motion';
+
+  class RevealBlock extends HTMLElement {
+    connectedCallback(): void {
+      armOnScroll(this);
+    }
+  }
+  if (!customElements.get('reveal-block')) customElements.define('reveal-block', RevealBlock);
+</script>

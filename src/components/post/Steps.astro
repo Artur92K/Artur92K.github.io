@@ -1,0 +1,83 @@
+---
+import Diagram from './Diagram.astro';
+/**
+ * Diagram with a step-by-step player. Mark parts of the SVG with data-step="1".."n";
+ * `steps` holds one sentence per step. Without JS the steps render as a plain list.
+ */
+interface Props {
+  label: string;
+  steps: string[];
+  caption?: string | undefined;
+  viewBox?: string | undefined;
+}
+const { label, steps, caption, viewBox } = Astro.props;
+---
+<step-player data-count={steps.length}>
+  <Diagram label={label} caption={caption} viewBox={viewBox}><slot /></Diagram>
+  <div class="controls" hidden>
+    <button type="button" data-prev>Prev</button>
+    <span class="mono muted" data-pos aria-hidden="true"></span>
+    <button type="button" data-next>Next</button>
+    <p class="current" data-text aria-live="polite"></p>
+  </div>
+  <ol class="fallback">
+    {steps.map((s) => <li data-text-item>{s}</li>)}
+  </ol>
+</step-player>
+
+<style is:global>
+  step-player { display: block; }
+  step-player .controls {
+    display: grid; grid-template-columns: auto auto auto 1fr; gap: 0.8rem; align-items: baseline;
+    margin-top: -0.6rem; margin-bottom: 1.6rem;
+  }
+  step-player .controls[hidden] { display: none; }
+  step-player .controls button {
+    background: none; color: var(--fg-strong); border: 1px solid var(--line); border-radius: 2px;
+    font: 0.8125rem var(--mono); padding: 0.25rem 0.8rem; cursor: pointer;
+  }
+  step-player .controls button:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+  step-player .controls button:disabled { color: var(--muted); cursor: default; }
+  step-player .current { margin: 0; color: var(--fg); font-size: 0.9rem; }
+  step-player .fallback { color: var(--fg); font-size: 0.9rem; }
+  step-player[data-ready] .fallback { display: none; }
+  @media (max-width: 34rem) {
+    step-player .controls { grid-template-columns: auto auto auto; }
+    step-player .current { grid-column: 1 / -1; }
+  }
+</style>
+
+<script>
+  class StepPlayer extends HTMLElement {
+    connectedCallback(): void {
+      const count = Number(this.dataset['count'] ?? '0');
+      const svg = this.querySelector('svg');
+      const controls = this.querySelector<HTMLElement>('.controls');
+      const prev = this.querySelector<HTMLButtonElement>('[data-prev]');
+      const next = this.querySelector<HTMLButtonElement>('[data-next]');
+      const pos = this.querySelector<HTMLElement>('[data-pos]');
+      const text = this.querySelector<HTMLElement>('[data-text]');
+      const items = Array.from(this.querySelectorAll<HTMLElement>('[data-text-item]'));
+      if (!svg || !controls || !prev || !next || !pos || !text || count < 1) return;
+
+      let current = 1;
+      const show = (n: number): void => {
+        current = Math.min(count, Math.max(1, n));
+        svg.classList.add('has-active');
+        svg.querySelectorAll<SVGElement>('[data-step]').forEach((el) => {
+          el.classList.toggle('on', Number(el.dataset['step']) === current);
+        });
+        pos.textContent = `${current} / ${count}`;
+        text.textContent = items[current - 1]?.textContent ?? '';
+        prev.disabled = current === 1;
+        next.disabled = current === count;
+      };
+      prev.addEventListener('click', () => show(current - 1));
+      next.addEventListener('click', () => show(current + 1));
+      controls.hidden = false;
+      this.setAttribute('data-ready', '');
+      show(1);
+    }
+  }
+  if (!customElements.get('step-player')) customElements.define('step-player', StepPlayer);
+</script>

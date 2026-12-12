@@ -1,0 +1,132 @@
+---
+/**
+ * Inline SVG diagram for MDX posts. Put SVG children in the slot. Helper classes:
+ *   .box (rect), .t (label), .tm (small mono label), .line (path),
+ *   .draw (path drawn on scroll; use pathLength="1"), .accent (accent colour),
+ *   .dot data-path="M..." (dot travelling along a path), [data-step="n"] (see Steps).
+ * Click or tap opens an enlarged view in a <dialog>; Esc closes it.
+ */
+interface Props {
+  label: string;
+  caption?: string | undefined;
+  viewBox?: string | undefined;
+}
+const { label, caption, viewBox = '0 0 640 220' } = Astro.props;
+---
+<figure class="diagram">
+  <diagram-view>
+    <button type="button" class="zoom" aria-label={`Enlarge diagram: ${label}`}>
+      <svg viewBox={viewBox} role="img" aria-label={label} xmlns="http://www.w3.org/2000/svg">
+        <slot />
+      </svg>
+    </button>
+  </diagram-view>
+  {caption && <figcaption class="mono muted">{caption}</figcaption>}
+</figure>
+
+<style is:global>
+  .diagram { margin: 1.8em 0; }
+  .diagram figcaption { margin-top: 0.5rem; }
+  .diagram .zoom {
+    display: block; width: 100%; padding: 0.5rem; background: var(--code-bg);
+    border: 1px solid var(--line); border-radius: 3px; cursor: zoom-in; color: inherit;
+  }
+  .diagram .zoom:hover { border-color: #3a3a3a; }
+  .diagram svg, .zoom-dialog svg { display: block; width: 100%; height: auto; }
+  .diagram svg .box, .zoom-dialog svg .box { fill: var(--bg); stroke: #3d3d3d; stroke-width: 1; transition: opacity 0.3s, stroke 0.3s; }
+  .diagram svg .t, .zoom-dialog svg .t { fill: var(--fg-strong); font: 500 13px var(--sans); }
+  .diagram svg .mid, .zoom-dialog svg .mid { text-anchor: middle; }
+  .diagram svg .tm, .zoom-dialog svg .tm { fill: var(--muted); font: 11px var(--mono); }
+  .diagram svg .line, .zoom-dialog svg .line { fill: none; stroke: #565656; stroke-width: 1.5; }
+  .diagram svg .accent.line, .zoom-dialog svg .accent.line { stroke: var(--accent); }
+  .diagram svg .box.accent, .zoom-dialog svg .box.accent { stroke: var(--accent); }
+  .diagram svg .dot, .zoom-dialog svg .dot { fill: var(--accent); display: none; }
+  .diagram svg .dot[data-motion], .zoom-dialog svg .dot[data-motion] { display: inline; }
+  .diagram svg [data-step], .zoom-dialog svg [data-step] { transition: opacity 0.3s; }
+  svg.has-active [data-step]:not(.on) { opacity: 0.25; }
+  svg.has-active .on .box { stroke: var(--accent); }
+
+  diagram-view[data-armed]:not([data-inview]) .draw { stroke-dashoffset: 1; }
+  diagram-view .draw { stroke-dasharray: 1; stroke-dashoffset: 0; }
+  diagram-view[data-armed][data-inview] .draw { transition: stroke-dashoffset 1.1s ease var(--delay, 0s); }
+
+  .zoom-dialog {
+    width: min(100% - 2rem, 1100px); padding: 1.2rem; background: var(--code-bg); color: var(--fg);
+    border: 1px solid #3a3a3a; border-radius: 3px;
+  }
+  .zoom-dialog::backdrop { background: rgb(0 0 0 / 0.8); }
+  .zoom-dialog .close {
+    display: block; margin: 0 0 0.8rem auto; background: none; color: var(--fg); border: 1px solid var(--line);
+    font: 0.8125rem var(--mono); padding: 0.25rem 0.7rem; cursor: pointer; border-radius: 2px;
+  }
+  .zoom-dialog .close:hover { border-color: var(--accent); color: var(--accent); }
+
+  @media (prefers-reduced-motion: reduce) {
+    diagram-view .draw { stroke-dashoffset: 0 !important; transition: none !important; }
+    .diagram svg .dot { display: none !important; }
+  }
+</style>
+
+<script>
+  import { armOnScroll, prefersReducedMotion } from '../../lib/motion';
+
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+
+  function startDots(root: Element): void {
+    if (prefersReducedMotion()) return;
+    root.querySelectorAll<SVGCircleElement>('.dot[data-path]').forEach((dot) => {
+      if (dot.hasAttribute('data-motion')) return;
+      const motion = document.createElementNS(SVG_NS, 'animateMotion');
+      motion.setAttribute('path', dot.dataset['path'] ?? '');
+      motion.setAttribute('dur', dot.dataset['dur'] ?? '3s');
+      motion.setAttribute('begin', dot.dataset['delay'] ?? '0s');
+      motion.setAttribute('repeatCount', 'indefinite');
+      dot.appendChild(motion);
+      dot.setAttribute('data-motion', '');
+    });
+  }
+
+  let dialog: HTMLDialogElement | null = null;
+
+  function getDialog(): HTMLDialogElement {
+    if (dialog) return dialog;
+    const d = document.createElement('dialog');
+    d.className = 'zoom-dialog';
+    d.setAttribute('aria-label', 'Enlarged diagram');
+    const close = document.createElement('button');
+    close.type = 'button';
+    close.className = 'close';
+    close.textContent = 'Close (Esc)';
+    close.addEventListener('click', () => d.close());
+    d.append(close);
+    d.addEventListener('click', (e) => {
+      if (e.target === d) d.close();
+    });
+    d.addEventListener('close', () => d.querySelector('svg')?.remove());
+    document.body.append(d);
+    dialog = d;
+    return d;
+  }
+
+  class DiagramView extends HTMLElement {
+    connectedCallback(): void {
+      this.querySelectorAll<SVGGeometryElement>('.draw').forEach((p, i) => {
+        p.setAttribute('pathLength', '1');
+        p.style.setProperty('--delay', `${i * 0.25}s`);
+      });
+      armOnScroll(this, () => startDots(this));
+      if (!this.hasAttribute('data-armed')) startDots(this);
+
+      this.querySelector<HTMLButtonElement>('button.zoom')?.addEventListener('click', () => {
+        const svg = this.querySelector('svg');
+        if (!svg) return;
+        const d = getDialog();
+        const copy = svg.cloneNode(true) as SVGSVGElement;
+        copy.removeAttribute('data-motion');
+        d.append(copy);
+        d.showModal();
+      });
+    }
+  }
+  if (!customElements.get('diagram-view')) customElements.define('diagram-view', DiagramView);
+</script>

@@ -6,4 +6,7 @@ export default defineConfig({
   site: 'https://patodev.pl',
   trailingSlash: 'always',
   integrations: [mdx()],
+  markdown: {
+    shikiConfig: { theme: 'vitesse-black', wrap: false },
+  },
 });

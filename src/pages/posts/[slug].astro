@@ -1,22 +1,51 @@
 ---
-import { getCollection, render } from 'astro:content';
+import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
+import { getPosts, isoDay, readingMinutes } from '../../lib/posts';
 
 export async function getStaticPaths() {
-  const posts = await getCollection('posts', ({ data }) => !data.draft);
+  const posts = await getPosts();
   return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
 }
 
 const { post } = Astro.props;
-const { Content } = await render(post);
+const { Content, headings } = await render(post);
+const minutes = readingMinutes(post);
+const tocItems = headings.filter((h) => h.depth <= 2);
+const showToc = minutes >= 8 && tocItems.length >= 4;
 ---
-<Base title={post.data.title} description={post.data.description}>
+<Base title={`${post.data.title} / Artur K`} description={post.data.description}>
   <article>
-    <h1>{post.data.title}</h1>
-    <time datetime={post.data.date.toISOString()}>
-      {post.data.date.toISOString().slice(0, 10)}
-    </time>
-    {post.data.image && <img src={post.data.image.path} alt="" />}
-    <Content />
+    <header>
+      <h1>{post.data.title}</h1>
+      <p class="mono muted meta">
+        <time datetime={isoDay(post.data.date)}>{isoDay(post.data.date)}</time>
+        · {post.data.categories.join(' / ')} · {minutes} min read
+        {post.data.lastModified && <> · updated <time datetime={isoDay(post.data.lastModified)}>{isoDay(post.data.lastModified)}</time></>}
+      </p>
+    </header>
+    {
+      showToc && (
+        <nav aria-label="Contents" class="toc">
+          <p class="label">Contents</p>
+          <ul>
+            {tocItems.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}
+          </ul>
+        </nav>
+      )
+    }
+    <div class="prose">
+      <Content />
+    </div>
   </article>
 </Base>
+
+<style>
+  h1 { font-size: 1.6rem; margin: 0 0 0.6rem; }
+  .meta { margin: 0 0 2rem; padding-bottom: 1.2rem; border-bottom: 1px solid var(--line); }
+  .toc { margin-bottom: 2rem; }
+  .toc p { margin: 0 0 0.5rem; }
+  .toc ul { list-style: none; margin: 0; padding: 0; font-size: 0.9rem; }
+  .toc li { padding: 0.15rem 0; }
+  .toc a { color: var(--fg); }
+</style>

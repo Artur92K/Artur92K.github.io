@@ -1,22 +1,4 @@
 ---
+import Callout from './Callout.astro';
 ---
-<div class="callout callout-warn" role="note">
-  <span class="callout-icon" aria-hidden="true">&#9888;&#65039;</span>
-  <div class="callout-body"><slot /></div>
-</div>
-
-<style>
-  .callout {
-    display: flex;
-    align-items: center;
-    gap: 0.9em;
-    margin: 0.7em 0;
-    padding: 1em 1.6em;
-    border-radius: 10px;
-    font-weight: 500;
-    background: var(--callout-warn-bg, #69512f);
-    color: var(--callout-warn-fg, #fbe8ce);
-  }
-  .callout-icon { font-size: 1.4em; }
-  .callout-body :global(p) { margin: 0; }
-</style>
+<Callout kind="warn" label="Warn"><slot /></Callout>

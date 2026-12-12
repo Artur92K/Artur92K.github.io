@@ -27,3 +27,6 @@ assets/js/dist
 node_modules
 dist
 .astro
+
+# Pagefind index for dev (npm run index)
+public/pagefind

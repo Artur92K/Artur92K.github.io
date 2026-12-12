@@ -2,8 +2,21 @@
 import Base from '../layouts/Base.astro';
 import { site } from '../data/site';
 import { projects, recentActivity } from '../data/projects';
+import { getPosts, PAGE_SIZE, pagePath } from '../lib/posts';
+import type { GetStaticPaths } from 'astro';
+
+// Page 1 lives at `/` (no /page/1/ duplicate); the rest at /page/N/.
+export const getStaticPaths = (async ({ paginate }) => {
+  const posts = await getPosts();
+  return paginate(posts, { pageSize: PAGE_SIZE }).map((route) => ({
+    ...route,
+    params: { page: route.props.page.currentPage === 1 ? undefined : pagePath(route.props.page.currentPage).slice(1, -1) },
+  }));
+}) satisfies GetStaticPaths;
+
+const { page } = Astro.props;
 ---
-<Base title={`${site.name} | ${site.tagline}`} view="list" description={`${site.tagline}. Notes on Java, Kotlin, testing and architecture, plus open-source projects.`}>
+<Base title={`${site.name} | ${site.tagline}${page.currentPage > 1 ? ` (page ${page.currentPage})` : ''}`} view="list" listPage={page.currentPage} description={`${site.tagline}. Notes on Java, Kotlin, testing and architecture, plus open-source projects.`}>
   <div class="who">
     <img src={site.avatar} alt={site.name} width="56" height="56" />
     <div>

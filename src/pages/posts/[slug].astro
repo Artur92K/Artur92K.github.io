@@ -19,7 +19,7 @@ const cover = coverPath ? coverSizes[coverPath] : undefined;
 const showToc = minutes >= 8 && tocItems.length >= 4;
 ---
 <Base title={`${post.data.title} / ${site.name}`} description={post.data.description} activeSlug={post.id}>
-  <article>
+  <article data-pagefind-body>
     <header>
       <h1>{post.data.title}</h1>
       <p class="mono muted meta">

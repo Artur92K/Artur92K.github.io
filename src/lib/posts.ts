@@ -18,3 +18,24 @@ export function readingMinutes(post: Post): number {
 export function isoDay(date: Date): string {
   return date.toISOString().slice(0, 10);
 }
+
+export const PAGE_SIZE = 10;
+
+/** URL of list page n: page 1 is the site root, never /page/1/. */
+export function pagePath(n: number): string {
+  return n <= 1 ? '/' : `/page/${n}/`;
+}
+
+/** Compact page list, e.g. 1 … 4 5 6 … 12. */
+export function pageItems(current: number, total: number): Array<number | null> {
+  const keep = new Set([1, total, current - 1, current, current + 1]);
+  const out: Array<number | null> = [];
+  let prev = 0;
+  for (let n = 1; n <= total; n++) {
+    if (!keep.has(n)) continue;
+    if (n - prev > 1) out.push(null);
+    out.push(n);
+    prev = n;
+  }
+  return out;
+}

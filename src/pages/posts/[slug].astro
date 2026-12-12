@@ -1,5 +1,7 @@
 ---
 import { render } from 'astro:content';
+import { site } from '../../data/site';
+import { coverSizes } from '../../data/site';
 import Base from '../../layouts/Base.astro';
 import { getPosts, isoDay, readingMinutes } from '../../lib/posts';
 
@@ -12,18 +14,29 @@ const { post } = Astro.props;
 const { Content, headings } = await render(post);
 const minutes = readingMinutes(post);
 const tocItems = headings.filter((h) => h.depth <= 2);
+const coverPath = post.data.image?.path;
+const cover = coverPath ? coverSizes[coverPath] : undefined;
 const showToc = minutes >= 8 && tocItems.length >= 4;
 ---
-<Base title={`${post.data.title} / Artur K`} description={post.data.description} activeSlug={post.id}>
+<Base title={`${post.data.title} / ${site.name}`} description={post.data.description} activeSlug={post.id}>
   <article>
     <header>
       <h1>{post.data.title}</h1>
       <p class="mono muted meta">
+        <img class="av" src={site.avatar} alt="" width="20" height="20" />
+        {site.name} ·
         <time datetime={isoDay(post.data.date)}>{isoDay(post.data.date)}</time>
         · {post.data.categories.join(' / ')} · {minutes} min read
         {post.data.lastModified && <> · updated <time datetime={isoDay(post.data.lastModified)}>{isoDay(post.data.lastModified)}</time></>}
       </p>
     </header>
+    {
+      coverPath && cover && (
+        <figure class="cover">
+          <img src={coverPath} alt={post.data.title} width={cover.w} height={cover.h} decoding="async" />
+        </figure>
+      )
+    }
     {
       showToc && (
         <nav aria-label="Contents" class="toc">
@@ -48,4 +61,7 @@ const showToc = minutes >= 8 && tocItems.length >= 4;
   .toc ul { list-style: none; margin: 0; padding: 0; font-size: 0.9rem; }
   .toc li { padding: 0.15rem 0; }
   .toc a { color: var(--fg); }
+.av { width: 20px; height: 20px; border-radius: 50%; vertical-align: -5px; margin-right: 0.35rem; }
+  .cover { margin: 0 0 2rem; }
+  .cover img { display: block; width: 100%; height: auto; max-height: 26rem; object-fit: contain; object-position: left top; border-radius: 4px; }
 </style>

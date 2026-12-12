@@ -1,3 +1,4 @@
+import { site } from './site';
 export type ProjectStatus = 'active' | 'idea' | 'archived';
 export type ProjectKind = 'mod' | 'tool' | 'oss' | 'experiment';
 
@@ -11,8 +12,8 @@ export interface Project {
   tags: string[];
 }
 
-export const GITHUB_URL = 'https://github.com/Artur92K';
-export const LINKEDIN_URL = 'https://www.linkedin.com/in/arturkej/';
+export const GITHUB_URL = site.github;
+export const LINKEDIN_URL = site.linkedin;
 
 /**
  * PLACEHOLDERS: every entry below is a stand-in until real projects exist.

@@ -1,11 +1,12 @@
 ---
+import { site } from '../data/site';
 import Base from './Base.astro';
 interface Props {
   frontmatter: { title: string };
 }
 const { frontmatter } = Astro.props;
 ---
-<Base title={`${frontmatter.title} / Artur K`} activeHref="/about-me/">
+<Base title={`${frontmatter.title} / ${site.name}`} activeHref="/about-me/">
   <article class="prose">
     <h1 class="page-title">{frontmatter.title}</h1>
     <slot />

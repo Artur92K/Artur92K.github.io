@@ -2,7 +2,8 @@
 import '@fontsource-variable/geist';
 import '@fontsource-variable/geist-mono';
 import '../styles/global.css';
-import { GITHUB_URL, LINKEDIN_URL, projects } from '../data/projects';
+import { projects } from '../data/projects';
+import { site } from '../data/site';
 import { getPosts, isoDay } from '../lib/posts';
 
 interface Props {
@@ -32,7 +33,7 @@ const posts = await getPosts();
     <div class="shell">
       <aside class="side" aria-label="Posts and projects">
         <header class="side-head">
-          <a class="name" href="/">Artur K</a>
+          <a class="name" href="/"><img src={site.avatar} alt="" width="24" height="24" />{site.name}</a>
           <span class="hint mono muted" aria-hidden="true">j / k</span>
         </header>
         <nav class="list" id="list" aria-label="Posts and projects">
@@ -44,6 +45,7 @@ const posts = await getPosts();
                 return (
                   <li>
                     <a class="item" href={`/posts/${post.id}/`} aria-current={current ? 'page' : undefined}>
+                      <span class="th">{post.data.image && <img src={post.data.image.path} alt="" width="40" height="40" loading="lazy" decoding="async" />}</span>
                       <span class="t">{post.data.title}</span>
                       <time class="mono muted" datetime={isoDay(post.data.date)}>{isoDay(post.data.date).slice(2)}</time>
                     </a>
@@ -68,8 +70,8 @@ const posts = await getPosts();
         </nav>
         <footer class="side-foot mono">
           <a href="/about-me/" aria-current={activeHref === '/about-me/' ? 'page' : undefined}>About</a>
-          <a href={GITHUB_URL} rel="me">GitHub</a>
-          <a href={LINKEDIN_URL} rel="me">LinkedIn</a>
+          <a href={site.github} rel="me">GitHub</a>
+          <a href={site.linkedin} rel="me">LinkedIn</a>
         </footer>
       </aside>
       <div class="pane">
@@ -108,6 +110,8 @@ const posts = await getPosts();
   }
   .side-head { display: flex; justify-content: space-between; align-items: baseline; padding: 1rem 1rem 0.6rem; }
   .name { color: var(--fg-strong); font-weight: 600; font-size: 0.9375rem; text-decoration: none; letter-spacing: -0.01em; }
+  .name { display: inline-flex; align-items: center; gap: 0.55rem; }
+  .name img { width: 24px; height: 24px; border-radius: 50%; }
   .hint { font-size: 0.6875rem; }
   .list { flex: 1; overflow-y: auto; padding: 0 0.5rem 1rem; overscroll-behavior: contain; }
   .list h2 { margin: 1.1rem 0.5rem 0.4rem; }
@@ -116,7 +120,9 @@ const posts = await getPosts();
     display: flex; justify-content: space-between; align-items: baseline; gap: 0.75rem;
     padding: 0.38rem 0.5rem; border-radius: 6px; text-decoration: none; color: var(--fg);
   }
-  .item .t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .item .th { flex: none; width: 40px; height: 40px; margin-right: -0.25rem; align-self: center; }
+  .item .th img { width: 40px; height: 40px; object-fit: cover; border-radius: 4px; display: block; }
+  .item .t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .item .mono { font-size: 0.75rem; white-space: nowrap; flex: none; }
   .item:hover { background: var(--wash); color: var(--fg-strong); }
   .item[aria-current='page'] { background: var(--wash-strong); color: var(--fg-strong); }

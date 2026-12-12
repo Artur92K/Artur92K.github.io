@@ -14,7 +14,7 @@ const minutes = readingMinutes(post);
 const tocItems = headings.filter((h) => h.depth <= 2);
 const showToc = minutes >= 8 && tocItems.length >= 4;
 ---
-<Base title={`${post.data.title} / Artur K`} description={post.data.description}>
+<Base title={`${post.data.title} / Artur K`} description={post.data.description} activeSlug={post.id}>
   <article>
     <header>
       <h1>{post.data.title}</h1>
@@ -41,7 +41,7 @@ const showToc = minutes >= 8 && tocItems.length >= 4;
 </Base>
 
 <style>
-  h1 { font-size: 1.6rem; margin: 0 0 0.6rem; }
+  h1 { font-size: 1.9rem; line-height: 1.2; margin: 0 0 0.6rem; }
   .meta { margin: 0 0 2rem; padding-bottom: 1.2rem; border-bottom: 1px solid var(--line); }
   .toc { margin-bottom: 2rem; }
   .toc p { margin: 0 0 0.5rem; }

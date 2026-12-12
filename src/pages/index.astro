@@ -1,48 +1,39 @@
 ---
 import Base from '../layouts/Base.astro';
-import { getPosts, isoDay, readingMinutes } from '../lib/posts';
 import { projects, recentActivity } from '../data/projects';
-
-const posts = await getPosts();
 ---
-<Base title="Artur K" description="Notes on Java, Kotlin, testing and architecture, plus open-source projects.">
-  <section id="projects" aria-labelledby="h-projects">
+<Base title="Artur K" view="list" description="Notes on Java, Kotlin, testing and architecture, plus open-source projects.">
+  <h1>Artur K</h1>
+  <p class="intro">
+    Software engineer and tech lead. Java, Kotlin, distributed systems.
+    Currently at Warner Bros. Discovery (HBO Max). I write here about testing,
+    architecture and the odd JVM detail, and tinker with small tools in the open.
+  </p>
+  <p class="mono muted tip">Pick a post from the list. Keyboard: j / k, then Enter.</p>
+
+  <section aria-labelledby="h-projects">
     <h2 id="h-projects" class="label">Projects</h2>
-    <ul class="rows projects">
+    <ul class="rows">
       {
         projects.map((p) => (
-          <li class="row">
-            <a class="pname" href={p.href}>{p.name}</a>
-            <span class="pdesc">{p.description}</span>
-            <span class="mono muted pstatus" data-status={p.status}>{p.status}</span>
-          </li>
-        ))
-      }
-    </ul>
-    <h3 class="label sub">Recent activity</h3>
-    <ul class="rows activity">
-      {
-        recentActivity.map((a) => (
-          <li class="row">
-            <time class="mono muted" datetime={a.date}>{a.date}</time>
-            <span><a href={a.href}>{a.repo}</a> <span class="muted">{a.text}</span></span>
+          <li>
+            <a class="mono" href={p.href}>{p.name}</a>
+            <span>{p.description}</span>
+            <span class="mono muted" data-status={p.status}>{p.status}</span>
           </li>
         ))
       }
     </ul>
   </section>
 
-  <section id="writing" aria-labelledby="h-writing">
-    <h2 id="h-writing" class="label">Writing</h2>
-    <ul class="rows writing">
+  <section aria-labelledby="h-activity">
+    <h2 id="h-activity" class="label">Recent activity</h2>
+    <ul class="rows act">
       {
-        posts.map((post) => (
-          <li class="row">
-            <time class="mono muted" datetime={isoDay(post.data.date)}>{isoDay(post.data.date)}</time>
-            <a class="wtitle" href={`/posts/${post.id}/`}>{post.data.title}</a>
-            <span class="mono muted wmeta">
-              {post.data.categories.join(' / ')} <span aria-hidden="true">·</span> {readingMinutes(post)} min
-            </span>
+        recentActivity.map((a) => (
+          <li>
+            <time class="mono muted" datetime={a.date}>{a.date}</time>
+            <span><a href={a.href}>{a.repo}</a> <span class="muted">{a.text}</span></span>
           </li>
         ))
       }
@@ -51,25 +42,18 @@ const posts = await getPosts();
 </Base>
 
 <style>
-  section { margin-top: 2.6rem; }
-  section:first-child { margin-top: 0; }
-  h2, h3 { margin: 0 0 0.7rem; }
-  .sub { margin-top: 1.8rem; }
+  h1 { font-size: 1.75rem; margin: 0 0 0.8rem; }
+  .intro { font-size: 1.0625rem; line-height: 1.7; margin: 0; }
+  .tip { margin: 0.8rem 0 0; }
+  section { margin-top: 2.8rem; }
+  h2 { margin: 0 0 0.7rem; }
   .rows { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
-  .row { display: grid; gap: 0.15rem 1.2rem; padding: 0.7rem 0; border-bottom: 1px solid var(--line); align-items: baseline; }
-  .projects .row { grid-template-columns: 13rem 1fr auto; }
-  .pname { font-family: var(--mono); font-size: 0.8125rem; }
-  .pdesc { color: var(--fg); }
-  .pstatus[data-status='active'] { color: var(--accent); }
-  .activity .row { grid-template-columns: 6.6rem 1fr; padding-block: 0.45rem; font-size: 0.9rem; }
-  .writing .row { grid-template-columns: 6.6rem 1fr auto; }
-  .wtitle { color: var(--fg-strong); text-decoration: none; }
-  .wtitle:hover { color: var(--accent); }
-  .wmeta { text-align: right; white-space: nowrap; }
+  .rows li { display: grid; grid-template-columns: 13rem 1fr auto; gap: 1rem; align-items: baseline; padding: 0.6rem 0; border-bottom: 1px solid var(--line); font-size: 0.9375rem; }
+  .rows.act li { grid-template-columns: 6.6rem 1fr; }
+  [data-status='active'] { color: var(--accent); }
   @media (max-width: 40rem) {
-    .projects .row { grid-template-columns: 1fr auto; }
-    .pdesc { grid-column: 1 / -1; grid-row: 2; }
-    .writing .row { grid-template-columns: 1fr; }
-    .wmeta { text-align: left; }
+    .rows li { grid-template-columns: 1fr auto; }
+    .rows li > span:nth-child(2) { grid-column: 1 / -1; grid-row: 2; }
+    .rows.act li { grid-template-columns: 1fr; }
   }
 </style>

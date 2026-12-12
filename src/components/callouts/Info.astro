@@ -1,0 +1,22 @@
+---
+---
+<div class="callout callout-info" role="note">
+  <span class="callout-icon" aria-hidden="true">&#128712;</span>
+  <div class="callout-body"><slot /></div>
+</div>
+
+<style>
+  .callout {
+    display: flex;
+    align-items: center;
+    gap: 0.9em;
+    margin: 0.7em 0;
+    padding: 1em 1.6em;
+    border-radius: 10px;
+    font-weight: 500;
+    background: var(--callout-info-bg, #153e5c);
+    color: var(--callout-info-fg, #e4f5fa);
+  }
+  .callout-icon { font-size: 1.4em; }
+  .callout-body :global(p) { margin: 0; }
+</style>

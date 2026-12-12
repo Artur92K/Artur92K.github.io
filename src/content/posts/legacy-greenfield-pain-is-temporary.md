@@ -1,17 +1,16 @@
 ---
 title: "Greenfield vs Legacy Projects: Pain is Temporary"
-date: 2026-01-31 00:00:00 +/-0200
+date: 2026-01-31T00:00:00+01:00
 description: Greenfield vs legacy software projects. Learn when to suffer, how to refactor effectively, and why alternating between both makes you a better engineer. Includes AI tools guide.
-categories: [ Software, Architecture ]
-tags: [ job, architecture ]
+categories: [Software, Architecture]
+tags: [job, architecture]
 image:
   path: /assets/images/legacy-greenfield-img.png
 ---
 
 ## Motivation
 
-After writing about [Greenfield vs Legacy Software: The Hidden Career Benefits of Legacy Code]({% post_url
-2026-01-19-legacy-greenfield-unexpected-benefits %}), I kept thinking: okay, but *how* do you actually make legacy work
+After writing about [Greenfield vs Legacy Software: The Hidden Career Benefits of Legacy Code](/posts/legacy-greenfield-unexpected-benefits/), I kept thinking: okay, but *how* do you actually make legacy work
 rewarding instead of soul-crushing? And how do you keep greenfield projects from becoming tomorrow's nightmare? Let's
 dive in.
 
@@ -28,7 +27,7 @@ making things better overall? Happy users make the business happy, a happy busin
 Engineers gain trust and space for improvement—freedom and capacity appear. That's the point where work is not about
 fixing bugs or adding new features only, but about change.
 
-To recap from [part 1]({% post_url 2026-01-19-legacy-greenfield-unexpected-benefits %}#scenario-1---greenfield):
+To recap from [part 1](/posts/legacy-greenfield-unexpected-benefits/#scenario-1---greenfield):
 
 - **Greenfield**: Clean slate, modern stack, no production yet
 - **Legacy**: Complex codebase, outdated tech, live users, no clear documentation
@@ -141,7 +140,7 @@ maintainability and scalability. Again, here you can use above-mentioned design 
 Pattern or Event Storming sessions to help with that. One of the hardest parts will be database schema changes and data
 migration. You need to plan it carefully, test it thoroughly, and ensure that there is no data loss or corruption.
  Once the boundaries are clear, a separate question is whether a given bounded context should stay an internal module 
- or become its own service. [This decision framework](https://www.bairesdev.com/blog/microservices-use-cases/){: rel="nofollow" } is a useful checklist for that.
+ or become its own service. [This decision framework](https://www.bairesdev.com/blog/microservices-use-cases/) is a useful checklist for that.
 
 ## Stabilization is the goal
 
@@ -183,7 +182,7 @@ decisions.
 
 With the arrival of AI tools, both paths have become more accessible. AI accelerates documentation, code understanding,
 and routine refactoring—but it doesn't replace the judgment and experience you'll build by working in both environments.
-[The next post]({% post_url 2026-02-02-legacy-greenfield-ai-impact %}) looks at how AI tools change this picture.
+[The next post](/posts/legacy-greenfield-ai-impact/) looks at how AI tools change this picture.
 
 Whether you're starting fresh or diving into decades-old code, remember: your goal isn't perfection—it's **continuous
 improvement**. Every refactoring, every cleaned-up module, every improved test brings value. Small, consistent
@@ -196,7 +195,7 @@ something that won't become the nightmare you once inherited.
 #### Next chapter
 
 It's part 2 of a series on greenfield vs legacy projects.
-In [Greenfield vs Legacy Projects: AI Changes the Tools, Not the Rules]({% post_url 2026-02-02-legacy-greenfield-ai-impact %}),
+In [Greenfield vs Legacy Projects: AI Changes the Tools, Not the Rules](/posts/legacy-greenfield-ai-impact/),
 I look at where AI tools speed up greenfield and legacy work, and where they add risk.
 
 **The code you write today is tomorrow's legacy. Make it count.**
@@ -228,6 +227,6 @@ I look at where AI tools speed up greenfield and legacy work, and where they add
 - [C4 Model for Software Architecture](https://c4model.com/) - Simon Brown  
   A practical approach to software architecture diagramming.
 
-- [Microservices Use Cases: When to Use Them and When Not To](https://www.bairesdev.com/blog/microservices-use-cases/){: rel="nofollow" } - BairesDev  
+- [Microservices Use Cases: When to Use Them and When Not To](https://www.bairesdev.com/blog/microservices-use-cases/) - BairesDev  
   Decision framework for keeping bounded contexts as internal modules vs. extracting them into separate services.
 

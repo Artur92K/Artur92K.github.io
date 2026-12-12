@@ -1,12 +1,11 @@
 ---
 title: "Greenfield vs Legacy Projects: AI Changes the Tools, Not the Rules"
-date: 2026-10-18 07:00:00
+date: 2026-10-18T07:00:00+02:00
 description: How AI tools change greenfield and legacy software work differently. Where they speed you up, where they add hidden debt, and how to use them on legacy code without breaking it.
-categories: [ Software, Architecture ]
-tags: [ job, architecture, ai ]
+categories: [Software, Architecture]
+tags: [job, architecture, ai]
 image:
   path: /assets/images/legacy-greenfield-img.png
-published: true
 ---
 
 ## TL;DR
@@ -19,7 +18,7 @@ published: true
 
 ## Recap
 
-In [part 1]({% post_url 2026-01-19-legacy-greenfield-unexpected-benefits %}) I argued that legacy projects are worth volunteering for. In [part 2]({% post_url 2026-01-31-legacy-greenfield-pain-is-temporary %}) I described how to climb out of the legacy pain cycle: remove dead code, improve observability, then refactor in small steps.
+In [part 1](/posts/legacy-greenfield-unexpected-benefits/) I argued that legacy projects are worth volunteering for. In [part 2](/posts/legacy-greenfield-pain-is-temporary/) I described how to climb out of the legacy pain cycle: remove dead code, improve observability, then refactor in small steps.
 
 This post is about the newest variable in both paths: AI tools. The focus is on services written in Java or Kotlin, fairly modern but old or messy enough to hurt.
 

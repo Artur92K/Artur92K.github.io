@@ -2,6 +2,7 @@
 import { render } from 'astro:content';
 import { site } from '../../data/site';
 import { coverSizes } from '../../data/site';
+import Toc from '../../components/Toc.astro';
 import Base from '../../layouts/Base.astro';
 import { getPosts, isoDay, readingMinutes } from '../../lib/posts';
 
@@ -13,13 +14,13 @@ export async function getStaticPaths() {
 const { post } = Astro.props;
 const { Content, headings } = await render(post);
 const minutes = readingMinutes(post);
-const tocItems = headings.filter((h) => h.depth <= 2);
+const tocItems = headings.filter((h) => h.depth === 2 || h.depth === 3);
 const coverPath = post.data.image?.path;
 const cover = coverPath ? coverSizes[coverPath] : undefined;
-const showToc = minutes >= 8 && tocItems.length >= 4;
+const showToc = tocItems.length >= 2;
 ---
 <Base title={`${post.data.title} / ${site.name}`} description={post.data.description} activeSlug={post.id}>
-  <article data-pagefind-body>
+  <article data-pagefind-body class:list={{ 'has-toc': showToc }}>
     <header>
       <h1>{post.data.title}</h1>
       <p class="mono muted meta">
@@ -37,16 +38,7 @@ const showToc = minutes >= 8 && tocItems.length >= 4;
         </figure>
       )
     }
-    {
-      showToc && (
-        <nav aria-label="Contents" class="toc">
-          <p class="label">Contents</p>
-          <ul>
-            {tocItems.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}
-          </ul>
-        </nav>
-      )
-    }
+    {showToc && <Toc items={tocItems} />}
     <div class="prose">
       <Content />
     </div>
@@ -56,11 +48,6 @@ const showToc = minutes >= 8 && tocItems.length >= 4;
 <style>
   h1 { font-size: 1.9rem; line-height: 1.2; margin: 0 0 0.6rem; }
   .meta { margin: 0 0 2rem; padding-bottom: 1.2rem; border-bottom: 1px solid var(--line); }
-  .toc { margin-bottom: 2rem; }
-  .toc p { margin: 0 0 0.5rem; }
-  .toc ul { list-style: none; margin: 0; padding: 0; font-size: 0.9rem; }
-  .toc li { padding: 0.15rem 0; }
-  .toc a { color: var(--fg); }
 .av { width: 20px; height: 20px; border-radius: 50%; vertical-align: -5px; margin-right: 0.35rem; }
   .cover { margin: 0 0 2rem; }
   .cover img { display: block; width: 100%; height: auto; max-height: 26rem; object-fit: contain; object-position: left top; border-radius: 4px; }

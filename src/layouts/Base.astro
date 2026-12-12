@@ -34,11 +34,15 @@ const titles = posts.map((p) => ({ t: p.data.title, h: `/posts/${p.id}/`, d: iso
     <title>{title}</title>
     {description && <meta name="description" content={description} />}
     <link rel="canonical" href={canonical} />
+    <script is:inline>
+      // Restore the list-panel state before first paint (no flash).
+      try { document.documentElement.dataset.side = localStorage.getItem('side') === 'hidden' ? 'hidden' : 'shown'; } catch { document.documentElement.dataset.side = 'shown'; }
+    </script>
   </head>
   <body data-view={view}>
     <a class="skip" href="#main">Skip to content</a>
     <div class="shell">
-      <aside class="side" aria-label="Posts and projects">
+      <aside class="side" id="side" aria-label="Posts and projects">
         <header class="side-head">
           <a class="name" href="/"><img src={site.avatar} alt="" width="24" height="24" />{site.name}</a>
           <button class="searchbtn mono" type="button" data-open-search aria-keyshortcuts="/ Control+K Meta+K">Search <kbd>/</kbd></button>
@@ -107,6 +111,7 @@ const titles = posts.map((p) => ({ t: p.data.title, h: `/posts/${p.id}/`, d: iso
           <a href={site.linkedin} rel="me">LinkedIn</a>
         </footer>
       </aside>
+      <button class="side-toggle mono" id="side-toggle" type="button" aria-controls="side" aria-expanded="true" aria-label="Hide list" aria-keyshortcuts="b"><span aria-hidden="true">&lsaquo;</span></button>
       <div class="pane">
         <a class="back mono" href={pagePath(currentPage)} aria-label="Back to list">&larr; Back</a>
         <main id="main">
@@ -123,6 +128,36 @@ const titles = posts.map((p) => ({ t: p.data.title, h: `/posts/${p.id}/`, d: iso
     </dialog>
     <script type="application/json" id="titles" set:html={JSON.stringify(titles)} />
     <script>
+      // Hide / show the list panel; state kept in localStorage, `b` toggles.
+      const root = document.documentElement;
+      const toggle = document.getElementById('side-toggle');
+      const sideEl = document.getElementById('side');
+      const syncToggle = () => {
+        const hidden = root.dataset.side === 'hidden';
+        if (!toggle) return;
+        toggle.setAttribute('aria-expanded', String(!hidden));
+        toggle.setAttribute('aria-label', hidden ? 'Show list' : 'Hide list');
+        const glyph = toggle.firstElementChild;
+        if (glyph) glyph.textContent = hidden ? '\u203A' : '\u2039';
+        if (sideEl) sideEl.inert = hidden;
+      };
+      const setSide = (hidden: boolean) => {
+        root.dataset.side = hidden ? 'hidden' : 'shown';
+        try { localStorage.setItem('side', hidden ? 'hidden' : 'shown'); } catch { /* storage unavailable */ }
+        if (hidden && sideEl?.contains(document.activeElement)) toggle?.focus();
+        syncToggle();
+      };
+      syncToggle();
+      toggle?.addEventListener('click', () => setSide(root.dataset.side !== 'hidden'));
+      document.addEventListener('keydown', (e) => {
+        if (e.key !== 'b' || e.metaKey || e.ctrlKey || e.altKey) return;
+        const t = e.target;
+        if (t instanceof HTMLElement && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+        if (document.querySelector('dialog[open]')) return;
+        e.preventDefault();
+        setSide(root.dataset.side !== 'hidden');
+      });
+
       // Optional keyboard nav: j / k move focus through the list, Enter opens (plain links).
       const visibleItems = () => Array.from(document.querySelectorAll<HTMLAnchorElement>('#list a.item')).filter((a) => !a.closest('[hidden]'));
       let items = visibleItems();
@@ -237,8 +272,10 @@ const titles = posts.map((p) => ({ t: p.data.title, h: `/posts/${p.id}/`, d: iso
 </html>
 
 <style is:global>
-  .shell { display: grid; grid-template-columns: var(--side-w) minmax(0, 1fr); min-height: 100dvh; }
+  .shell { display: flex; min-height: 100dvh; overflow-x: clip; }
   .side {
+    flex: none; width: var(--side-w); align-self: flex-start; margin-left: 0;
+    transition: margin-left 0.18s ease, visibility 0s;
     position: sticky; top: 0; height: 100dvh; display: flex; flex-direction: column;
     background: var(--bg-side); border-right: 1px solid var(--line); font-size: 0.875rem; line-height: 1.35;
   }
@@ -265,13 +302,27 @@ const titles = posts.map((p) => ({ t: p.data.title, h: `/posts/${p.id}/`, d: iso
   .side-foot a { color: var(--muted); text-decoration: none; }
   .side-foot a:hover, .side-foot a[aria-current='page'] { color: var(--fg-strong); }
 
-  .pane { min-width: 0; }
+  html[data-side='hidden'] .side { margin-left: calc(-1 * var(--side-w)); visibility: hidden; transition: margin-left 0.18s ease, visibility 0s 0.18s; }
+  .side-toggle {
+    position: fixed; top: 50%; left: calc(var(--side-w) - 12px); z-index: 6; transform: translateY(-50%);
+    width: 24px; height: 48px; padding: 0; display: grid; place-items: center; cursor: pointer;
+    background: var(--bg); color: var(--muted); border: 1px solid var(--line); border-radius: 6px;
+    font-size: 1rem; line-height: 1; transition: left 0.18s ease, color 0.1s;
+  }
+  .side-toggle:hover { color: var(--fg-strong); border-color: #3a3a3e; }
+  html[data-side='hidden'] .side-toggle { left: 0; border-left: 0; border-radius: 0 6px 6px 0; }
+  @media (prefers-reduced-motion: reduce) {
+    .side, html[data-side='hidden'] .side, .side-toggle { transition: none; }
+  }
+  .pane { min-width: 0; flex: 1; }
   .back { display: none; }
   main { width: min(100% - 4rem, var(--measure)); margin: 0 auto; padding: 4rem 0 6rem; }
 
   @media (max-width: 52rem) {
     .shell { display: block; }
-    .side { position: static; height: auto; min-height: 100dvh; border-right: 0; }
+    .side-toggle { display: none; }
+    html[data-side='hidden'] .side { margin-left: 0; visibility: visible; }
+    .side { width: auto; position: static; height: auto; min-height: 100dvh; border-right: 0; }
     .list { overflow: visible; }
     .item { padding-block: 0.65rem; font-size: 0.9375rem; }
     .hint { display: none; }

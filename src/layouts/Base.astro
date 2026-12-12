@@ -17,6 +17,14 @@ interface Props {
   listPage?: number;
 }
 const { title, description, view = 'detail', activeSlug, activeHref, listPage } = Astro.props;
+const path = Astro.url.pathname;
+const section = path.startsWith('/projects/') ? 'projects' : path === '/about-me/' ? 'about' : 'blog';
+const activeProject = path.match(/^\/projects\/([^/]+)\//)?.[1];
+const tabs = [
+  { label: 'Blog', href: '/', id: 'blog' },
+  { label: 'Projects', href: '/projects/', id: 'projects' },
+  { label: 'About', href: '/about-me/', id: 'about' },
+];
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const posts = await getPosts();
 const totalPages = Math.max(1, Math.ceil(posts.length / PAGE_SIZE));
@@ -39,14 +47,47 @@ const titles = posts.map((p) => ({ t: p.data.title, h: `/posts/${p.id}/`, d: iso
       try { document.documentElement.dataset.side = localStorage.getItem('side') === 'hidden' ? 'hidden' : 'shown'; } catch { document.documentElement.dataset.side = 'shown'; }
     </script>
   </head>
-  <body data-view={view}>
+  <body data-view={view} data-section={section}>
     <a class="skip" href="#main">Skip to content</a>
+    <header class="topbar">
+      <a class="name" href="/"><img src={site.avatar} alt="" width="24" height="24" />{site.name}</a>
+      <nav class="tabs" aria-label="Sections">
+        {tabs.map((t) => <a href={t.href} aria-current={t.id === section ? 'page' : undefined}>{t.label}</a>)}
+      </nav>
+      <div class="bar-right mono">
+        <button class="searchbtn mono" type="button" data-open-search aria-keyshortcuts="/ Control+K Meta+K">Search <kbd>&#8984;K</kbd></button>
+        <a href={site.github} rel="me">GitHub</a>
+        <a href={site.linkedin} rel="me">LinkedIn</a>
+      </div>
+    </header>
     <div class="shell">
       <aside class="side" id="side" aria-label="Posts and projects">
-        <header class="side-head">
-          <a class="name" href="/"><img src={site.avatar} alt="" width="24" height="24" />{site.name}</a>
-          <button class="searchbtn mono" type="button" data-open-search aria-keyshortcuts="/ Control+K Meta+K">Search <kbd>/</kbd></button>
-        </header>
+        {section === 'projects' ? (
+          <>
+        <div class="filter">
+          <label class="sr" for="filter">Filter projects</label>
+          <input id="filter" type="search" placeholder="Filter projects" autocomplete="off" spellcheck="false" />
+        </div>
+        <nav class="list" id="list" aria-label="Projects">
+          <h2 class="label">Projects</h2>
+          <ul id="page-list">
+            {
+              projects.map((p) => (
+                <li>
+                  <a class="item" href={`/projects/${p.slug}/`} aria-current={p.slug === activeProject ? 'page' : undefined}>
+                    <span class="dot" data-status={p.status} role="img" aria-label={p.status}></span>
+                    <span class="t">{p.name}</span>
+                    <span class="mono muted">{p.kind}</span>
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+          <p id="filter-empty" class="mono muted empty" hidden>No matching projects.</p>
+        </nav>
+          </>
+        ) : (
+          <>
         <div class="filter">
           <label class="sr" for="filter">Filter titles</label>
           <input id="filter" type="search" placeholder="Filter titles" autocomplete="off" spellcheck="false" />
@@ -91,29 +132,18 @@ const titles = posts.map((p) => ({ t: p.data.title, h: `/posts/${p.id}/`, d: iso
             )
           }
           <p class="all mono"><a href="/archives/" aria-current={activeHref === '/archives/' ? 'page' : undefined}>Archives ({posts.length})</a></p>
-          <h2 class="label">Projects</h2>
-          <ul>
-            {
-              projects.map((p) => (
-                <li>
-                  <a class="item" href={p.href} rel="noopener">
-                    <span class="t">{p.name}</span>
-                    <span class="mono muted" data-status={p.status}>{p.status}</span>
-                  </a>
-                </li>
-              ))
-            }
-          </ul>
         </nav>
+          </>
+        )}
         <footer class="side-foot mono">
-          <a href="/about-me/" aria-current={activeHref === '/about-me/' ? 'page' : undefined}>About</a>
+          <a href="/about-me/">About</a>
           <a href={site.github} rel="me">GitHub</a>
           <a href={site.linkedin} rel="me">LinkedIn</a>
         </footer>
       </aside>
       <button class="side-toggle mono" id="side-toggle" type="button" aria-controls="side" aria-expanded="true" aria-label="Hide list" aria-keyshortcuts="b"><span aria-hidden="true">&lsaquo;</span></button>
       <div class="pane">
-        <a class="back mono" href={pagePath(currentPage)} aria-label="Back to list">&larr; Back</a>
+        <a class="back mono" href={section === 'projects' ? (activeProject ? '/projects/' : '/') : pagePath(currentPage)} aria-label="Back to list">&larr; Back</a>
         <main id="main">
           <slot />
         </main>
@@ -186,6 +216,21 @@ const titles = posts.map((p) => ({ t: p.data.title, h: `/posts/${p.id}/`, d: iso
       const raw = document.getElementById('titles')?.textContent;
       const all: Array<{ t: string; h: string; d: string }> = raw ? JSON.parse(raw) : [];
       const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c] ?? c);
+      if (input instanceof HTMLInputElement && pageList && !filterList && empty) {
+        // Projects panel: all entries are in the DOM; filter by name.
+        const rowsAll = Array.from(pageList.querySelectorAll('li'));
+        input.addEventListener('input', () => {
+          const q = input.value.trim().toLowerCase();
+          let n = 0;
+          for (const li of rowsAll) { const hit = !q || (li.textContent ?? '').toLowerCase().includes(q); li.hidden = !hit; if (hit) n++; }
+          empty.hidden = n > 0;
+          items = visibleItems();
+        });
+        input.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape' && input.value) { input.value = ''; input.dispatchEvent(new Event('input')); e.stopPropagation(); }
+          if (e.key === 'ArrowDown') { visibleItems()[0]?.focus(); e.preventDefault(); }
+        });
+      }
       if (input instanceof HTMLInputElement && pageList && filterList && empty) {
         input.addEventListener('input', () => {
           const q = input.value.trim().toLowerCase();
@@ -272,11 +317,28 @@ const titles = posts.map((p) => ({ t: p.data.title, h: `/posts/${p.id}/`, d: iso
 </html>
 
 <style is:global>
-  .shell { display: flex; min-height: 100dvh; overflow-x: clip; }
+  :root { --bar-h: 44px; }
+  .topbar {
+    position: sticky; top: 0; z-index: 7; height: var(--bar-h); display: flex; align-items: center; gap: 1.5rem;
+    padding: 0 1rem; background: var(--bg); border-bottom: 1px solid var(--line); font-size: 0.875rem;
+    overflow-x: auto; white-space: nowrap; scrollbar-width: none;
+  }
+  .tabs { display: flex; gap: 0.2rem; align-self: stretch; }
+  .tabs a { display: flex; align-items: center; padding: 0 0.7rem; color: var(--muted); text-decoration: none; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+  .tabs a:hover { color: var(--fg-strong); }
+  .tabs a[aria-current='page'] { color: var(--fg-strong); border-bottom-color: var(--fg-strong); }
+  .bar-right { margin-left: auto; display: flex; align-items: center; gap: 1rem; }
+  .bar-right a { color: var(--muted); text-decoration: none; }
+  .bar-right a:hover { color: var(--fg-strong); }
+  .dot { flex: none; width: 7px; height: 7px; border-radius: 50%; align-self: center; border: 1px solid var(--muted); }
+  .dot[data-status='active'] { background: var(--accent); border-color: var(--accent); }
+  .dot[data-status='archived'] { background: var(--muted); opacity: 0.5; }
+  body[data-section='about'] .side, body[data-section='about'] .side-toggle { display: none; }
+  .shell { display: flex; min-height: calc(100dvh - var(--bar-h)); overflow-x: clip; }
   .side {
     flex: none; width: var(--side-w); align-self: flex-start; margin-left: 0;
     transition: margin-left 0.18s ease, visibility 0s;
-    position: sticky; top: 0; height: 100dvh; display: flex; flex-direction: column;
+    position: sticky; top: var(--bar-h); height: calc(100dvh - var(--bar-h)); display: flex; flex-direction: column;
     background: var(--bg-side); border-right: 1px solid var(--line); font-size: 0.875rem; line-height: 1.35;
   }
   .side-head { display: flex; justify-content: space-between; align-items: baseline; padding: 1rem 1rem 0.6rem; }
@@ -304,7 +366,7 @@ const titles = posts.map((p) => ({ t: p.data.title, h: `/posts/${p.id}/`, d: iso
 
   html[data-side='hidden'] .side { margin-left: calc(-1 * var(--side-w)); visibility: hidden; transition: margin-left 0.18s ease, visibility 0s 0.18s; }
   .side-toggle {
-    position: fixed; top: 50%; left: calc(var(--side-w) - 12px); z-index: 6; transform: translateY(-50%);
+    position: fixed; top: calc(50% + var(--bar-h) / 2); left: calc(var(--side-w) - 12px); z-index: 6; transform: translateY(-50%);
     width: 24px; height: 48px; padding: 0; display: grid; place-items: center; cursor: pointer;
     background: var(--bg); color: var(--muted); border: 1px solid var(--line); border-radius: 6px;
     font-size: 1rem; line-height: 1; transition: left 0.18s ease, color 0.1s;
@@ -322,14 +384,16 @@ const titles = posts.map((p) => ({ t: p.data.title, h: `/posts/${p.id}/`, d: iso
     .shell { display: block; }
     .side-toggle { display: none; }
     html[data-side='hidden'] .side { margin-left: 0; visibility: visible; }
-    .side { width: auto; position: static; height: auto; min-height: 100dvh; border-right: 0; }
+    .side { width: auto; position: static; height: auto; min-height: calc(100dvh - var(--bar-h)); border-right: 0; }
     .list { overflow: visible; }
     .item { padding-block: 0.65rem; font-size: 0.9375rem; }
     .hint { display: none; }
+    .topbar { gap: 0.8rem; }
+    .bar-right { margin-left: 0.5rem; }
     body[data-view='detail'] .side { display: none; }
     body[data-view='list'] .pane { display: none; }
     .back {
-      display: block; position: sticky; top: 0; z-index: 5; padding: 0.8rem 1rem;
+      display: block; position: sticky; top: var(--bar-h); z-index: 5; padding: 0.8rem 1rem;
       background: var(--bg); border-bottom: 1px solid var(--line); color: var(--fg-strong); text-decoration: none;
     }
     main { width: min(100% - 2rem, var(--measure)); padding: 1.8rem 0 4rem; }
@@ -343,7 +407,7 @@ const titles = posts.map((p) => ({ t: p.data.title, h: `/posts/${p.id}/`, d: iso
   }
   .searchbtn:hover { color: var(--fg-strong); border-color: #3a3a3e; }
   .searchbtn kbd { font: inherit; margin-left: 0.3rem; color: var(--fg); }
-  .filter { padding: 0 1rem 0.4rem; }
+  .filter { padding: 0.8rem 1rem 0.4rem; }
   .filter input, #q {
     width: 100%; background: var(--code-bg); color: var(--fg-strong); border: 1px solid var(--line);
     border-radius: 6px; padding: 0.4rem 0.6rem; font: inherit; font-size: 0.875rem;

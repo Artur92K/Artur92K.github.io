@@ -3,6 +3,7 @@ export type ProjectStatus = 'active' | 'idea' | 'archived';
 export type ProjectKind = 'mod' | 'tool' | 'oss' | 'experiment';
 
 export interface Project {
+  slug: string;
   name: string;
   description: string;
   status: ProjectStatus;
@@ -21,6 +22,7 @@ export const LINKEDIN_URL = site.linkedin;
  */
 export const projects: Project[] = [
   {
+    slug: 'herdr-mod-example',
     name: 'herdr-mod-example',
     description: 'Placeholder: a mod for the herdr tool.',
     status: 'active',
@@ -29,6 +31,7 @@ export const projects: Project[] = [
     tags: ['herdr', 'placeholder'],
   },
   {
+    slug: 'herdr-mod-second',
     name: 'herdr-mod-second',
     description: 'Placeholder: another herdr mod idea.',
     status: 'idea',
@@ -37,6 +40,7 @@ export const projects: Project[] = [
     tags: ['herdr', 'placeholder'],
   },
   {
+    slug: 'junit-helpers-example',
     name: 'junit-helpers-example',
     description: 'Placeholder: small testing utilities for JUnit and Kotlin.',
     status: 'idea',
@@ -45,6 +49,7 @@ export const projects: Project[] = [
     tags: ['kotlin', 'junit', 'placeholder'],
   },
   {
+    slug: 'oss-contrib-example',
     name: 'oss-contrib-example',
     description: 'Placeholder: open-source contributions log.',
     status: 'active',
@@ -53,6 +58,7 @@ export const projects: Project[] = [
     tags: ['oss', 'placeholder'],
   },
   {
+    slug: 'old-experiment-example',
     name: 'old-experiment-example',
     description: 'Placeholder: an archived experiment.',
     status: 'archived',

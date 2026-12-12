@@ -1,0 +1,29 @@
+---
+import Base from '../../layouts/Base.astro';
+import { projects } from '../../data/projects';
+import { site } from '../../data/site';
+
+export function getStaticPaths() {
+  return projects.map((project) => ({ params: { slug: project.slug }, props: { project } }));
+}
+const { project } = Astro.props;
+const link = project.repo ?? project.href;
+---
+<Base title={`${project.name} / ${site.name}`} description={project.description} view="detail" activeHref="/projects/">
+  <p class="mono muted crumb"><a href="/projects/">Projects</a> /</p>
+  <h1>{project.name}</h1>
+  <p class="mono muted meta"><span class="dot" data-status={project.status} role="img" aria-label={project.status}></span> {project.status} / {project.kind}</p>
+  <p>{project.description}</p>
+  {project.tags.includes('placeholder') && <p class="mono muted">This is a placeholder entry, not a real project yet.</p>}
+  <p class="tags mono">{project.tags.map((t) => <span>{t}</span>)}</p>
+  <p><a href={link} rel="noopener">{project.repo ? 'Repository' : 'GitHub profile'} &rarr;</a></p>
+</Base>
+
+<style>
+  h1 { font-size: 1.9rem; margin: 0.3rem 0 0.6rem; }
+  .crumb { margin: 0; }
+  .crumb a { color: var(--muted); text-decoration: none; }
+  .meta { margin: 0 0 1.6rem; display: flex; align-items: center; gap: 0.5rem; }
+  .tags { display: flex; gap: 0.8rem; flex-wrap: wrap; color: var(--muted); }
+  .tags span::before { content: '#'; }
+</style>

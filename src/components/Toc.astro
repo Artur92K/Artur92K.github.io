@@ -61,13 +61,13 @@ const { items } = Astro.props;
   .toc-fold ol { margin-top: 0.6rem; }
   .toc-side { display: none; }
   article.has-toc { position: relative; }
-  @media (min-width: 1560px) {
-    .toc { position: absolute; top: 0; bottom: 0; left: calc(100% + 2.5rem); width: 13rem; }
+  @media (min-width: 1500px) {
+    .toc { position: absolute; top: 0; bottom: 0; right: calc(100% + 2rem); width: 12.5rem; }
     .toc-fold { display: none; }
     .toc-side { display: block; position: sticky; top: 2rem; max-height: calc(100dvh - 4rem); overflow-y: auto; }
   }
-  @media (min-width: 1280px) {
-    html[data-side='hidden'] .toc { position: absolute; top: 0; bottom: 0; left: calc(100% + 2.5rem); width: 13rem; }
+  @media (min-width: 1250px) {
+    html[data-side='hidden'] .toc { position: absolute; top: 0; bottom: 0; right: calc(100% + 2rem); width: 12.5rem; }
     html[data-side='hidden'] .toc-fold { display: none; }
     html[data-side='hidden'] .toc-side { display: block; position: sticky; top: 2rem; max-height: calc(100dvh - 4rem); overflow-y: auto; }
   }

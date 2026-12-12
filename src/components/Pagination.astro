@@ -1,0 +1,45 @@
+---
+import { pageItems, pagePath } from '../lib/posts';
+
+interface Props {
+  currentPage: number;
+  totalPages: number;
+}
+const { currentPage, totalPages } = Astro.props;
+---
+{
+  totalPages > 1 && (
+    <nav class="pager mono" id="pager" aria-label="Post pages">
+      {currentPage > 1 ? <a class="pg step" href={pagePath(currentPage - 1)} rel="prev">&lsaquo; Newer</a> : <span class="pg step off" aria-disabled="true">&lsaquo; Newer</span>}
+      {currentPage < totalPages ? <a class="pg step" href={pagePath(currentPage + 1)} rel="next">Older &rsaquo;</a> : <span class="pg step off" aria-disabled="true">Older &rsaquo;</span>}
+      <ol>
+        {
+          pageItems(currentPage, totalPages).map((n) =>
+            n === null ? (
+              <li class="gap" aria-hidden="true">&hellip;</li>
+            ) : (
+              <li><a class="pg" href={pagePath(n)} aria-current={n === currentPage ? 'page' : undefined} aria-label={`Page ${n}`}>{n}</a></li>
+            ),
+          )
+        }
+      </ol>
+    </nav>
+  )
+}
+
+<style is:global>
+  .pager {
+    position: sticky; bottom: 0; z-index: 2; display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem;
+    margin: 0.8rem -0.5rem -1rem; padding: 0.7rem 1rem 0.8rem; background: var(--bg-side); border-top: 1px solid var(--line); font-size: 0.95rem;
+  }
+  .pager ol { grid-column: 1 / -1; display: flex; justify-content: center; gap: 0.3rem; list-style: none; margin: 0; padding: 0; }
+  .pager .pg {
+    display: inline-flex; align-items: center; justify-content: center; min-width: 40px; min-height: 40px; padding: 0 0.7rem;
+    border: 1px solid var(--line); border-radius: 6px; color: var(--fg); text-decoration: none; font-size: 0.95rem; line-height: 1;
+  }
+  .pager .gap { display: inline-flex; align-items: center; min-height: 40px; padding: 0 0.15rem; color: var(--muted); }
+  .pager a.pg:hover { color: var(--fg-strong); background: var(--wash); border-color: #3a3a3e; }
+  .pager a.pg[aria-current='page'] { color: #fff; background: var(--wash-strong); border-color: var(--accent); font-weight: 600; }
+  .pager .off { opacity: 0.4; }
+  @media (max-width: 52rem) { .pager { margin-inline: -0.5rem; } .pager .pg { min-height: 44px; min-width: 44px; } }
+</style>

@@ -62,7 +62,7 @@ const RULES: Rule[] = [
 // post_url sits inside ](...): the Liquid tag becomes the path, the surrounding markup stays. Newlines inside the tag collapse.
 
 const expectedFmDiffs = (slug: string): Set<string> =>
-  slug === 'benefits' ? new Set(['image.path', 'image.alt']) : new Set(); // cover placeholder is NEW
+  slug === 'benefits' ? new Set(['image.path', 'image.alt']) : new Set(); // cover image is NEW
 
 // Line diff via LCS: returns lines prefixed with "- " (old only) / "+ " (new only).
 const diffLines = (a: string[], b: string[]): string[] => {

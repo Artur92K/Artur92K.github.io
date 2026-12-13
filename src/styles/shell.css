@@ -130,7 +130,7 @@ main { width: min(100% - 4rem, var(--measure)); margin: 0 auto; padding: 4rem 0 
 .ico-hand { color: #5fb6c9; }
 .ico-cog { color: #b9a2f2; }
 .ico-briefcase { color: #6ea8fe; }
-.ico-dumbbell { color: #e06c75; }
+.ico-dumbbell { color: #6fcf97; }
 .toc-side .toc-logo { width: 1.5rem; height: 1.5rem; flex: none; border-radius: 4px; object-fit: contain; }
 .toc-side li a:hover { color: var(--fg-strong); }
 .toc-side li a[aria-current='true'] { color: var(--fg-strong); border-left-color: var(--accent); }

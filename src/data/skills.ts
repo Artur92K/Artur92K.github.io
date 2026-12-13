@@ -13,7 +13,7 @@ export const skills: readonly SkillGroup[] = [
   { name: 'CI/CD', items: [s('Jenkins', 'jenkins'), s('GitHub Actions', 'githubactions'), s('GitLab CI', 'gitlab'), s('ArgoCD', 'argo')] },
   { name: 'Observability', items: [s('Prometheus', 'prometheus'), s('Grafana', 'grafana'), s('Kibana (ELK)', 'kibana'), s('AppDynamics'), s('PagerDuty', 'pagerduty'), s('Alerting and incident response')] },
   { name: 'Testing', items: [s('JUnit', 'junit5'), s('Mockito', 'mockito.png'), s('WireMock', 'wiremock.png'), s('BDD'), s('Contract testing')] },
-  { name: 'AI-assisted engineering', items: [s('Claude Code', 'claude'), s('Spec-driven development (SDD)'), s('Agentic workflows'), s('Model Context Protocol (MCP)'), s('Custom MCP server'), s('Vector databases'), s('Token usage optimisation')] },
+  { name: 'AI-assisted engineering', items: [s('Claude Code', 'claude'), s('Cursor', 'cursor'), s('Grok', 'grok'), s('Spec-driven development (SDD)'), s('Agentic workflows'), s('Model Context Protocol (MCP)'), s('Custom MCP server'), s('Vector databases'), s('Token usage optimisation')] },
   { name: 'Leadership', items: [s('Technical leadership'), s('Mentoring'), s('Knowledge sharing'), s('Cross-team architecture decisions and ADRs'), s('Technical interviews')] },
   { name: 'Tools', items: [s('Jira', 'jira'), s('Confluence', 'confluence'), s('Miro', 'miro'), s('PlantUML', 'plantuml'), s('draw.io', 'drawio'), s('Rancher', 'rancher')] },
 ];

@@ -3,7 +3,7 @@
 Guidance for Claude Code in this repository (patodev.pl blog, Astro). The owner writes in Polish: answer in Polish, keep code, comments and commit messages in English.
 
 ## Project
-Static blog migrated from Jekyll/Chirpy to **Astro 7** (TypeScript strict, `astro/tsconfigs/strictest`). Everything is English under `/en/`; old root URLs redirect to `/en/...` (`src/data/legacy-urls.ts` -> `redirects` in `astro.config.mjs`). i18n is prepared (`src/i18n`, `url()` in `src/lib/url.ts`) but only `en` exists. Branch `astro-rework`; the live site still runs the old Jekyll `main`. Deploy: `../phase-6-deploy-later.md` (outside this repo); the Dockerfile and container nginx config live in the vps-playbook (`templates/blog.Dockerfile.j2`, `templates/nginx-blog.conf.j2`); this repo supplies `nginx/redirects.conf` (`npm run nginx:redirects`, regenerate when `src/data/legacy-urls.ts` changes; a test fails when stale).
+Static blog migrated from Jekyll/Chirpy to **Astro 7** (TypeScript strict, `astro/tsconfigs/strictest`). Everything is English under `/en/`; old root URLs redirect to `/en/...` (`src/data/legacy-urls.ts` -> `redirects` in `astro.config.mjs`). i18n is prepared (`src/i18n`, `url()` in `src/lib/url.ts`) but only `en` exists. Live on patodev.pl from `main`; the last Jekyll state is tagged `jekyll-final`. Deploy: GitHub Actions `Deploy VPS` in the vps-playbook repo (`tags=blog`, manual `workflow_dispatch`); the Dockerfile and container nginx config live in the vps-playbook (`templates/blog.Dockerfile.j2`, `templates/nginx-blog.conf.j2`); this repo supplies `nginx/redirects.conf` (`npm run nginx:redirects`, regenerate when `src/data/legacy-urls.ts` changes; a test fails when stale).
 
 ## Commands (Node from `.nvmrc`)
 - `npm run dev` (port 4321; restart after changes to `astro.config.mjs`, content schemas or `src/data/site.ts` flags)
@@ -13,7 +13,7 @@ Static blog migrated from Jekyll/Chirpy to **Astro 7** (TypeScript strict, `astr
 - `npm run index` rebuilds the Pagefind snapshot used by dev search (`public/pagefind`, gitignored)
 
 ## Rules
-- **Never push.** Commit locally only, and only when asked; end commit messages with `Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>`. Do not touch `../../repo/vps-playbook` or production.
+- **Push and deploy only when the owner asks** (`main` is production: the blog is built from it on the VPS). Commit only when asked; end commit messages with `Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>`. Do not touch the vps-playbook repo or production unless asked.
 - **Post bodies are 1:1** with the Jekyll originals: do not edit body text. Front matter and formatting fixes are fine. Known deviations are listed in `../rezultat.md`.
 - **Do not guess.** Unknowns and decisions go to `../decyzje.md`; ask the owner when a choice is theirs.
 - Code follows the official Astro docs; no `any`; helpers shared, not copy-pasted (`Icon.astro`, `TocLink.astro`, `src/lib/slug.ts`...).

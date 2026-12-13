@@ -98,7 +98,7 @@ const toc = [
 
       <h2 id="conferences"><svg class="ico ico-mic" viewBox="0 0 24 24" aria-hidden="true" focusable="false" set:html={navIcons.mic} />Conferences</h2>
       <ul class="skill-list">
-        {conferences.map((c) => <li class="skill">{c.name}{c.years && <span class="mono muted"> {c.years.join(', ')}</span>}</li>)}
+        {conferences.map((c) => <li class="skill">{c.logo && <img class="conf-logo" src={`/assets/icons/conf/${c.logo}`} alt="" width="20" height="20" loading="lazy" decoding="async" />}{c.name}{c.years && <span class="mono muted"> {c.years.join(', ')}</span>}</li>)}
       </ul>
 
       <h2 id="more-about-me"><svg class="ico ico-dumbbell" viewBox="0 0 24 24" aria-hidden="true" focusable="false" set:html={navIcons.dumbbell} />More About Me</h2>
@@ -150,6 +150,7 @@ const toc = [
   .prose .skills h3 { display: flex; align-items: center; gap: 0.5rem; margin: 1.2rem 0 0.5rem; font-size: 0.9375rem; }
   .skill-list { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0; padding: 0; list-style: none; }
   .skill { display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.25rem 0.65rem; border: 1px solid var(--line-strong); border-radius: 999px; font-size: 0.8125rem; color: var(--fg); }
+  .skill .conf-logo { width: 1.25rem; height: 1.25rem; border-radius: 4px; object-fit: contain; }
   .skill img { width: 1rem; height: 1rem; flex: none; }
   .job { margin: 0 0 1.6em; }
   .prose .job h3 { display: flex; align-items: center; gap: 0.75rem; margin: 0 0 0.35rem; font-size: 1.1rem; }

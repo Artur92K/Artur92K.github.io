@@ -106,7 +106,6 @@ main { width: min(100% - 4rem, var(--measure)); margin: 0 auto; padding: 4rem 0 
 .toc-side .allposts:hover { text-decoration: underline; }
 .toc-side .ptitle { margin: 0 0 1.2rem; font-size: 0.8125rem; line-height: 1.4; color: var(--muted); overflow-wrap: anywhere; }
 .toc-side .series-side { margin: -0.6rem 0 1.2rem; font-size: 0.75rem; line-height: 1.4; }
-.toc-side h2 { margin: 0 0 0.6rem; color: var(--accent); }
 .toc-side ol { list-style: none; margin: 0; padding: 0; line-height: 1.4; }
 .toc-side li a { display: block; padding: 0.3rem 0 0.3rem 0.8rem; border-left: 2px solid var(--line); color: var(--muted); text-decoration: none; overflow-wrap: anywhere; }
 .toc-side li.sub a { padding-left: 1.6rem; }

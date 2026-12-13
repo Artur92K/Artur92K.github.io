@@ -20,7 +20,6 @@ const groups = groupToc(toc);
   {activeSlug !== undefined && <a class="allposts mono" href={pagePath(currentPage)}>&larr; {t('nav.allPosts')}</a>}
   <p class="ptitle">{title}</p>
   {series && <p class="series-side mono muted">{series.title} &middot; {t('series.part', { n: series.index + 1, total: series.total })}</p>}
-  <h2 class="label">{t('post.onThisPage')}</h2>
   <ol>
     {
       groups.map(({ item, children }, n) => (

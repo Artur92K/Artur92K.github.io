@@ -68,6 +68,7 @@ export const en = {
   'tags.tagged': 'Posts tagged {name}.',
   'projects.title': 'Projects',
   'projects.description': 'Tools, mods and experiments.',
+  'projects.empty': 'No projects yet. Check back soon.',
   'projects.all': 'All projects',
   'projects.repository': 'Repository',
   'projects.githubProfile': 'GitHub profile',

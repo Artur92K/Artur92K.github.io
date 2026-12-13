@@ -31,6 +31,7 @@ const posts = defineCollection({
     image: image.optional(),
     lang,
     published: z.boolean().default(true),
+    comments: z.boolean().default(true),
     last_modified_at: jekyllDate.optional(),
     lastModified: jekyllDate.optional(),
   }).transform(({ last_modified_at, lastModified, ...rest }) => ({ ...rest, lastModified: lastModified ?? last_modified_at })),

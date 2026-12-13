@@ -43,6 +43,8 @@ export const en = {
   'post.toc': 'Table of contents',
   'post.sectionLink': 'Link to section: {title}',
   'post.chips': 'Categories and tags',
+  'comments.title': 'Comments',
+  'comments.noscript': 'Comments require JavaScript and a GitHub account.',
   'pager.label': 'Post pages',
   'pager.newer': 'Newer posts',
   'pager.older': 'Older posts',

@@ -103,3 +103,13 @@ h1, h2, h3, h4 { color: var(--fg-strong); line-height: 1.25; font-weight: 600; l
 @media (prefers-reduced-motion: no-preference) {
   .social a { transition: color 0.15s ease; }
 }
+
+/* Callouts: used by Callout.astro (MDX) and by remark-callouts (`:::warn` in Markdown), so global. */
+.callout { border-left: 2px solid var(--c, var(--muted)); padding: 0.1rem 0 0.1rem 1rem; margin-block: 1.4em; }
+.callout.info { --c: var(--accent); }
+.callout.tip { --c: var(--tip); }
+.callout.warn { --c: var(--warn); }
+.callout.error { --c: var(--danger); }
+.callout .tag { margin: 0 0 0.2rem; color: var(--c); text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.72rem; }
+.callout .body > :first-child { margin-top: 0; }
+.callout .body > :last-child { margin-bottom: 0; }

@@ -9,7 +9,6 @@ const OLD_REPO = process.env['OLD_REPO'];
 if (!OLD_REPO) throw new Error('Set OLD_REPO to the path of the old Jekyll repo.');
 const OLD_REF = process.env['OLD_REF'] ?? 'origin/main';
 const POSTS = 'src/content/posts';
-const SKIP_SLUGS = new Set(['anatomy-of-a-green-test']); // new post, no original
 
 const git = (...args: string[]): string =>
   execFileSync('git', ['-C', OLD_REPO, ...args], { encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 });
@@ -53,9 +52,10 @@ const parseFm = (src: string): Map<string, string> => {
 interface Rule { name: string; applies: (file: string) => boolean; re: RegExp; to: string | ((...m: string[]) => string) }
 const slugRe = /\{%\s*post_url\s+(?:\d{4}-\d{2}-\d{2}-)([\w-]+)\s*%\}/g;
 const RULES: Rule[] = [
-  { name: '{% include warn.html %} -> <Warn>', applies: (f) => f.endsWith('.mdx'),
-    re: /\{%\s*include warn\.html content="([\s\S]*?)"\s*%\}/g, to: (_m, c = '') => `<Warn>\n${c}\n</Warn>` },
-  { name: '<br> -> <br />', applies: (f) => f.endsWith('.mdx'), re: /<br>/g, to: '<br />' },
+  { name: '{% include warn.html %} -> :::warn', applies: () => true,
+    re: /\{%\s*include warn\.html content="([\s\S]*?)"\s*%\}/g, to: (_m, c = '') => `:::warn\n${c}\n:::` },
+  // `<br>` directly followed by text opens a CommonMark HTML block that swallows the next paragraph's Markdown; a blank line ends it.
+  { name: '<br> + blank line', applies: () => true, re: /<br>\n(?=\S)/g, to: '<br>\n\n' },
   { name: '{% post_url %} -> /posts/<slug>/', applies: () => true, re: slugRe, to: (_m, s = '') => `/posts/${s}/` },
   { name: 'removed {: rel="nofollow" }', applies: () => true, re: /\{:\s*rel="nofollow"\s*\}/g, to: '' },
 ];
@@ -89,7 +89,6 @@ const rows: Row[] = [];
 
 for (const file of readdirSync(POSTS).filter((f) => /^[^.].*\.mdx?$/.test(f)).sort()) {
   const slug = slugOf(file);
-  if (SKIP_SLUGS.has(slug)) { rows.push({ post: file, original: '(new post)', fm: '-', body: 'skipped', problems: [] }); continue; }
   const oldFile = oldBySlug.get(slug);
   if (!oldFile) { rows.push({ post: file, original: 'MISSING', fm: '-', body: '-', problems: ['no original found'] }); continue; }
   const problems: string[] = [];
@@ -118,11 +117,6 @@ for (const file of readdirSync(POSTS).filter((f) => /^[^.].*\.mdx?$/.test(f)).so
       const m = args.filter((x): x is string => typeof x === 'string');
       return typeof r.to === 'string' ? r.to : r.to(...m);
     });
-  }
-  // Warn component needs its import right after the front matter (MDX).
-  if (counts.has('{% include warn.html %} -> <Warn>')) {
-    oldBody = `\nimport Warn from "../../components/callouts/Warn.astro";\n${oldBody.startsWith('\n') ? '' : '\n'}${oldBody}`;
-    counts.set('added import Warn (MDX)', 1);
   }
   const diff = diffLines(normLines(oldBody), normLines(neu.body));
   if (diff.length) problems.push(...diff.map((d) => `body: ${d}`));

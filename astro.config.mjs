@@ -8,6 +8,8 @@ import { postLastmods } from './src/lib/sitemap-lastmod.ts';
 import { unified } from '@astrojs/markdown-remark';
 import { rehypeLinks } from './src/plugins/rehype-links.ts';
 import { rehypeImg } from './src/plugins/rehype-img.ts';
+import remarkDirective from 'remark-directive';
+import { remarkCallouts } from './src/plugins/remark-callouts.ts';
 import { remarkReadingTime } from './src/plugins/remark-reading-time.ts';
 import { nofollowHosts, siteHost } from './src/data/site.ts';
 import { url } from './src/lib/url.ts';
@@ -53,7 +55,7 @@ export default defineConfig({
     shikiConfig: { theme: 'vitesse-black', wrap: false },
     // Sätteri (default) has no rehype plugins; unified() keeps Shiki, GFM, smartypants defaults.
     processor: unified({
-      remarkPlugins: [remarkReadingTime],
+      remarkPlugins: [remarkReadingTime, remarkDirective, remarkCallouts],
       rehypePlugins: [
         [rehypeLinks, { siteHost, nofollowHosts, localizePrefixes: ['/posts/'], localize: url }],
         [rehypeImg, { publicDir: fileURLToPath(new URL('./public', import.meta.url)) }],

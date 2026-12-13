@@ -29,6 +29,7 @@
     "astro": "^7.5.1",
     "mdast-util-to-string": "^4.0.0",
     "reading-time": "^1.5.0",
+    "remark-directive": "^4.0.0",
     "typescript": "^6.0.3"
   },
   "devDependencies": {
@@ -36,7 +37,13 @@
     "@types/mdast": "^4.0.4",
     "@types/node": "^26.6.12",
     "@types/unist": "^3.0.3",
+    "fast-xml-parser": "^5.12.1",
+    "mdast-util-directive": "^3.2.1",
     "pagefind": "^1.6.0",
+    "rehype-stringify": "^10.0.1",
+    "remark-parse": "^11.0.0",
+    "remark-rehype": "^11.1.2",
+    "unified": "^11.0.5",
     "unist-util-visit": "^5.2.0",
     "vfile": "^6.0.3"
   }

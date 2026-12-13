@@ -1,10 +1,13 @@
 import type { APIContext } from 'astro';
+import { experimental_AstroContainer as AstroContainer } from 'astro/container';
+import { render } from 'astro:content';
 import { site } from '../../data/site';
+import { feedHtml } from '../../lib/feed-html';
 import { getPosts } from '../../lib/posts';
 import { postPath, url } from '../../lib/url';
 
 /**
- * Atom 1:1 with the old jekyll-feed output (same elements, same order), so readers keep their history:
+ * Atom like the old jekyll-feed output (same elements, same order; <content> now carries the rendered post as escaped HTML), so readers keep their history:
  * - entry <id> keeps the OLD address `https://patodev.pl/posts/<slug>/` (readers dedupe by id); <link> is the new /en/ URL.
  * - <updated> = lastModified, else date (never the build time), so the feed is reproducible.
  */
@@ -18,7 +21,9 @@ const authorName = 'ArturK';
 export async function GET(context: APIContext) {
   const origin = (context.site ?? new URL('https://patodev.pl')).origin;
   const posts = await getPosts();
-  const entries = posts.map((post) => {
+  // Rendered through the Container API (https://docs.astro.build/en/reference/container-reference/), so remark/rehype plugins apply.
+  const container = await AstroContainer.create();
+  const entries = await Promise.all(posts.map(async (post) => {
     const link = `${origin}${postPath(post.id)}`;
     return {
       title: post.data.title,
@@ -27,8 +32,9 @@ export async function GET(context: APIContext) {
       published: post.data.date,
       updated: post.data.lastModified ?? post.data.date,
       post,
+      html: feedHtml(await container.renderToString((await render(post)).Content), origin, link),
     };
-  });
+  }));
   const feedUpdated = entries.reduce((max, e) => (e.updated > max ? e.updated : max), new Date(0));
   const entryXml = entries
     .map(
@@ -38,7 +44,7 @@ export async function GET(context: APIContext) {
     <published>${atomDate(e.published)}</published>
     <updated>${atomDate(e.updated)}</updated>
     <id>${escapeXml(e.id)}</id>
-    <content type="text/html" src="${escapeXml(e.link)}"/>
+    <content type="html">${escapeXml(e.html)}</content>
     <author>
       <name>${authorName}</name>
     </author>

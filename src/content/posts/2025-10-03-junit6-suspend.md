@@ -8,8 +8,6 @@ image:
   path: /assets/images/junit6-suspend-img.png
 ---
 
-import Warn from "../../components/callouts/Warn.astro";
-
 # Introduction
 
 JUnit 6 was officially released on September 30, 2025, marking the next evolution of the popular Java testing framework.
@@ -116,12 +114,13 @@ suspend fun `test suspend function without runTest`() {
 }
 ```
 
-<Warn>
+:::warn
 IntelliJ still shows warning above test method name, but it’s only a matter of time before
 it is supported
-</Warn>
+:::
 
-<br />
+<br>
+
 As you can see, `runTest` is no longer needed—JUnit 6 handles coroutine context and execution for you. 
 
 However, adopting native suspend test support introduces an important nuance: when using suspend functions,

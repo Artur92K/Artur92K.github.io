@@ -19,5 +19,12 @@ last_modified_at: 2026-10-20 10:00:00 +0200   # opcjonalnie
 ---
 ```
 
-3. Obrazki w `public/assets/images/`. Wpisy z animowanymi komponentami (`Diagram`, `Steps`, `Reveal`, callouty) to `.mdx` z importami; opis komponentów: `src/components/post/README.md`.
+3. Obrazki w `public/assets/images/`. Wpisy z animowanymi komponentami (`Diagram`, `Steps`, `Reveal`, komponenty Astro) to `.mdx` z importami; opis komponentów: `src/components/post/README.md`.
+   Callouty w zwykłym `.md` (bez MDX i importów): `:::warn` ... `:::` (też `:::tip`, `:::info`, `:::error`; własna etykieta: `:::warn[Uwaga]`). Wygląd identyczny jak komponenty `Warn`/`Tip`/`Info`/`Error` (wtyczka `src/plugins/remark-callouts.ts`, style w `global.css`):
+
+```md
+:::warn
+Treść ostrzeżenia, może mieć `kod` i kilka akapitów.
+:::
+```
 4. Kolejność na listach: malejąco po `date`, remis rozstrzyga slug.

@@ -7,7 +7,9 @@ import Base from '../../../layouts/Base.astro';
 import TermChips from '../../../components/TermChips.astro';
 import Cover from '../../../components/Cover.astro';
 import Comments from '../../../components/Comments.astro';
-import { getPosts, isoDay, readingMinutes, updatedDate } from '../../../lib/posts';
+import SeriesNav from '../../../components/SeriesNav.astro';
+import RelatedPosts from '../../../components/RelatedPosts.astro';
+import { getPosts, getSeries, getRelatedPosts, isoDay, readingMinutes, updatedDate } from '../../../lib/posts';
 
 export async function getStaticPaths() {
   const posts = await getPosts();
@@ -19,10 +21,12 @@ const { Content, headings } = await render(post);
 const minutes = await readingMinutes(post);
 const updated = updatedDate(post);
 const tocItems = headings.filter((h) => h.depth === 2 || h.depth === 3);
+const series = await getSeries(post.id);
+const related = await getRelatedPosts(post);
 const coverPath = post.data.image?.path;
 const showToc = tocItems.length >= 1;
 ---
-<Base title={post.data.title} description={post.data.description} article={{ published: post.data.date, modified: post.data.lastModified, tags: post.data.tags, section: post.data.categories[0] }} image={post.data.image} activeSlug={post.id} toc={tocItems} postTitle={post.data.title}>
+<Base title={post.data.title} description={post.data.description} article={{ published: post.data.date, modified: post.data.lastModified, tags: post.data.tags, section: post.data.categories[0] }} image={post.data.image} activeSlug={post.id} toc={tocItems} postTitle={post.data.title} series={series && { title: series.series.title, index: series.index, total: series.total }}>
   <article data-pagefind-body class:list={{ 'has-toc': showToc }}>
     <header>
       <h1 data-pagefind-weight="10">{post.data.title}</h1>
@@ -47,6 +51,8 @@ const showToc = tocItems.length >= 1;
       <Content />
     </div>
   </article>
+  {series && <SeriesNav info={series} />}
+  <RelatedPosts posts={related} />
   <Comments slug={post.id} enabled={post.data.published !== false && post.data.comments !== false} />
 </Base>
 

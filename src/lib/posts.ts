@@ -2,6 +2,8 @@ import { getCollection, render, type CollectionEntry } from 'astro:content';
 import { lastModifiedIgnoreRevs } from '../data/site';
 import { gitLastModified } from './git-lastmod';
 import { warsawDay } from './jekyll-date';
+import { seriesList } from '../data/series';
+import { relatedPosts, seriesInfo, type RelatedCandidate, type SeriesInfo } from './post-relations';
 import { url } from './url';
 
 export type Post = CollectionEntry<'posts'>;
@@ -90,4 +92,19 @@ export function groupTerms(posts: Post[], key: 'categories' | 'tags'): Term[] {
     }
   }
   return [...map.values()].sort((a, b) => a.name.localeCompare(b.name, 'en', { sensitivity: 'base' }));
+}
+
+/** Series membership of a published post: position, size and neighbours (published posts only). */
+export async function getSeries(postId: string): Promise<SeriesInfo<Post> | undefined> {
+  const posts = await getPosts();
+  return seriesInfo(postId, new Map(posts.map((p) => [p.id, p])), seriesList);
+}
+
+/** Up to 3 related published posts, excluding the post itself and its series siblings. */
+export async function getRelatedPosts(post: Post): Promise<Post[]> {
+  const posts = await getPosts();
+  const series = seriesList.find((s) => s.posts.includes(post.id));
+  const exclude = new Set(series?.posts ?? []);
+  const pick = (p: Post): RelatedCandidate => ({ id: p.id, date: p.data.date, categories: p.data.categories, tags: p.data.tags });
+  return relatedPosts(pick(post), posts, pick, exclude);
 }

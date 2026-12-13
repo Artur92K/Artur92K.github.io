@@ -25,13 +25,15 @@ interface Props {
   /** Post page: headings (h2/h3) for the side-panel table of contents. */
   toc?: MarkdownHeading[];
   postTitle?: string;
+  /** Post page: series indicator shown above the table of contents. */
+  series?: { title: string; index: number; total: number } | undefined;
   /** Head metadata, see BaseHead. */
   home?: boolean;
   article?: ComponentProps<typeof BaseHead>['article'];
   image?: ComponentProps<typeof BaseHead>['image'];
   noindex?: boolean;
 }
-const { title, description, view = 'detail', activeSlug, activeHref, listPage, toc = [], postTitle, home, article, image, noindex } = Astro.props;
+const { title, description, view = 'detail', activeSlug, activeHref, listPage, toc = [], postTitle, series, home, article, image, noindex } = Astro.props;
 const tocMode = activeSlug !== undefined && toc.length >= 1;
 const path = stripLocale(Astro.url.pathname);
 const section = path.startsWith('/projects/') ? 'projects' : path === '/about-me/' ? 'about' : 'blog';
@@ -106,6 +108,7 @@ const titles = posts.map((p) => ({ t: p.data.title, h: postPath(p.id), d: isoDay
         <nav class="toc-side" aria-label={t('post.onThisPage')}>
           <a class="allposts mono" href={pagePath(currentPage)}>&larr; {t('nav.allPosts')}</a>
           {postTitle && <p class="ptitle">{postTitle}</p>}
+          {series && <p class="series-side mono muted">{series.title} &middot; {t('series.part', { n: series.index + 1, total: series.total })}</p>}
           <h2 class="label">{t('post.onThisPage')}</h2>
           <ol>
             {toc.map((h) => <li class={h.depth === 3 ? 'sub' : undefined}><a href={`#${h.slug}`}>{h.text}</a></li>)}
@@ -437,6 +440,7 @@ const titles = posts.map((p) => ({ t: p.data.title, h: postPath(p.id), d: isoDay
   .toc-side .allposts { display: inline-block; color: var(--accent); text-decoration: none; margin-bottom: 0.9rem; }
   .toc-side .allposts:hover { text-decoration: underline; }
   .toc-side .ptitle { margin: 0 0 1.2rem; font-size: 0.8125rem; line-height: 1.4; color: var(--muted); overflow-wrap: anywhere; }
+  .toc-side .series-side { margin: -0.6rem 0 1.2rem; font-size: 0.75rem; line-height: 1.4; }
   .toc-side h2 { margin: 0 0 0.6rem; color: var(--accent); }
   .toc-side ol { list-style: none; margin: 0; padding: 0; line-height: 1.4; }
   .toc-side li a { display: block; padding: 0.3rem 0 0.3rem 0.8rem; border-left: 2px solid var(--line); color: var(--muted); text-decoration: none; overflow-wrap: anywhere; }

@@ -12,9 +12,9 @@ export interface Job {
 export const jobSlug = (job: Job): string => job.company.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
 export const experience: readonly Job[] = [
-  { company: 'Warner Bros.', role: 'Senior Software Engineer', period: 'Nov 2021 – now', summary: 'Core subscription platform of HBO Max / Max on Kotlin, Spring, Kafka, AWS and Kubernetes; architecture decisions across teams, mentoring and AI-assisted engineering adoption.' },
-  { company: 'Equinix', role: 'Staff Software Engineer / Senior Software Engineer', period: 'Jul 2019 – Oct 2021', summary: 'JVM microservices: hexagonal architecture, shared OpenAPI standards and shared libraries used by other teams.' },
-  { company: 'PKO BP Finat', role: 'Senior Java Developer / Java Developer', period: 'Jan 2018 – Jun 2019', summary: 'Team leader and architect of the Employee Capital Plans (PPK) system: a modular monolith with DDD, hexagonal architecture and CQRS.' },
+  { company: 'Warner Bros.', role: 'Senior Software Engineer', period: 'Nov 2021 – now', logo: '/assets/logos/warner-bros.svg', summary: 'Core subscription platform of HBO Max / Max on Kotlin, Spring, Kafka, AWS and Kubernetes; architecture decisions across teams, mentoring and AI-assisted engineering adoption.' },
+  { company: 'Equinix', role: 'Staff Software Engineer / Senior Software Engineer', period: 'Jul 2019 – Oct 2021', logo: '/assets/logos/equinix.svg', summary: 'JVM microservices: hexagonal architecture, shared OpenAPI standards and shared libraries used by other teams.' },
+  { company: 'PKO BP Finat', role: 'Senior Java Developer / Java Developer', period: 'Jan 2018 – Jun 2019', logo: '/assets/logos/pko-bp-finat.svg', summary: 'Team leader and architect of the Employee Capital Plans (PPK) system: a modular monolith with DDD, hexagonal architecture and CQRS.' },
   { company: 'Cryptomage', role: 'Java Developer / Junior Java Developer', period: 'Feb 2017 – Dec 2017', summary: 'Spring Boot, PostgreSQL and Neo4j application linking related police cases.' },
   { company: 'Enamor International', role: 'Developer', period: 'Oct 2015 – Jan 2017', summary: 'Military communication system for physical radio stations in Java and JavaFX.' },
 ];

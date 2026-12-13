@@ -30,7 +30,9 @@ if (nav) {
     if (sub) {
       const parent = sub.closest('li');
       parent?.classList.add('is-current-parent');
-      parent?.querySelector('.toc-row a')?.setAttribute('aria-current', 'true');
+      const parentLink = parent?.querySelector('.toc-row a');
+      parentLink?.setAttribute('aria-current', 'true');
+      parentLink?.scrollIntoView({ block: 'nearest' });
     } else {
       link.setAttribute('aria-current', 'true');
       link.scrollIntoView({ block: 'nearest' });

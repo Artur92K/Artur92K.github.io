@@ -3,7 +3,7 @@ import '@fontsource-variable/geist';
 import '@fontsource-variable/geist-mono';
 import '../styles/global.css';
 import '../styles/shell.css';
-import { site } from '../data/site';
+import { features, site } from '../data/site';
 import type { ComponentProps } from 'astro/types';
 import type { MarkdownHeading } from 'astro';
 import BaseHead from '../components/BaseHead.astro';
@@ -40,7 +40,7 @@ const section = path.startsWith('/projects/') ? 'projects' : path === '/about-me
 const activeProject = path.match(/^\/projects\/([^/]+)\//)?.[1];
 const tabs = [
   { label: t('nav.blog'), href: url('/'), id: 'blog' },
-  { label: t('nav.projects'), href: url('/projects/'), id: 'projects' },
+  ...(features.projects ? [{ label: t('nav.projects'), href: url('/projects/'), id: 'projects' }] : []),
   { label: t('nav.about'), href: url('/about-me/'), id: 'about' },
 ];
 /** File URL, no trailing slash. */

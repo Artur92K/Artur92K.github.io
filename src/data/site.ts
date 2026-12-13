@@ -6,6 +6,12 @@ export const site = {
   linkedin: 'https://www.linkedin.com/in/arturkej/',
 } as const;
 
+/**
+ * Section switches. `projects: false` hides the Projects section for now (tab, pages and old-URL redirects are not generated);
+ * the code, content collection and `src/content/projects/*.md` stay, so turning it back on is this one flag.
+ */
+export const features = { projects: false } as const;
+
 /** Canonical origin of the site; the single place the domain is written (astro.config.mjs reads it too). */
 export const siteUrl = 'https://patodev.pl';
 /** Canonical hostname of the site (links to it are internal). */

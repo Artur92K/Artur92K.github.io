@@ -25,7 +25,7 @@ export const projectPath = (id: string): string => url(`/projects/${id}/`);
 export const feedPath = (): string => url('/feed.xml').slice(0, -1);
 
 /** Astro `redirects` map for the old root URLs (no locale prefix) -> their `/en/` pages. Dynamic params are enumerated by the target routes' getStaticPaths. */
-export function legacyRedirects(): Record<string, string> {
-  const pairs = ['/', '/about-me/', '/archives/', '/tags/', '/categories/', '/projects/', '/posts/[slug]/', '/tags/[slug]/', '/categories/[slug]/', '/projects/[slug]/'];
+export function legacyRedirects(options: { projects: boolean }): Record<string, string> {
+  const pairs = ['/', '/about-me/', '/archives/', '/tags/', '/categories/', '/projects/', '/posts/[slug]/', '/tags/[slug]/', '/categories/[slug]/', '/projects/[slug]/'].filter((p) => options.projects || !p.startsWith('/projects/'));
   return Object.fromEntries(pairs.map((from) => [from === '/' ? from : from.slice(0, -1), from === '/' ? url(from) : url(from).slice(0, -1)]));
 }

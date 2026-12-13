@@ -11,7 +11,7 @@ import { rehypeImg } from './src/plugins/rehype-img.ts';
 import remarkDirective from 'remark-directive';
 import { remarkCallouts } from './src/plugins/remark-callouts.ts';
 import { remarkReadingTime } from './src/plugins/remark-reading-time.ts';
-import { nofollowHosts, siteHost, siteUrl } from './src/data/site.ts';
+import { features, nofollowHosts, siteHost, siteUrl } from './src/data/site.ts';
 import { legacyRedirects, url } from './src/lib/url.ts';
 
 const lastmods = postLastmods(siteUrl);
@@ -30,12 +30,15 @@ const sitemapAlias = () => ({
 export default defineConfig({
   site: siteUrl,
   trailingSlash: 'always',
-  redirects: legacyRedirects(),
+  redirects: legacyRedirects(features),
   integrations: [
     mdx(),
     sitemap({
       // Only the real /en/ pages: root redirect stubs, 404 and the feed endpoint stay out.
-      filter: (page) => new URL(page).pathname.startsWith('/en/'),
+      filter: (page) => {
+        const { pathname } = new URL(page);
+        return pathname.startsWith('/en/') && (features.projects || !pathname.startsWith('/en/projects/'));
+      },
       serialize: (item) => {
         const lastmod = lastmods.get(item.url);
         return lastmod ? { ...item, lastmod } : item;
@@ -43,7 +46,7 @@ export default defineConfig({
     }),
     sitemapAlias(),
   ],
-  // Pages live manually under src/pages/en/. Old root URLs are redirect pages (src/pages/*, see src/lib/legacy.ts).
+  // Pages live manually under src/pages/en/. Old root URLs are redirect pages (`redirects` option, see legacyRedirects in src/lib/url.ts).
   i18n: {
     defaultLocale: 'en',
     locales: ['en'],

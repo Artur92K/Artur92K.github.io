@@ -5,7 +5,10 @@ import StatusDot from '../../../components/StatusDot.astro';
 import { t } from '../../../i18n';
 import { url, projectPath } from '../../../lib/url';
 import { chipSlot } from '../../../lib/posts';
+import { features } from '../../../data/site';
 
+// Projects are switched off in `features` (src/data/site.ts): send visitors home instead of showing an empty page.
+if (!features.projects) return Astro.redirect(url('/'));
 const projects = await getProjects();
 const recent = projects.slice(0, 5);
 ---

@@ -1,4 +1,5 @@
 ---
+import { tagPath } from '../lib/url';
 import { t } from '../i18n';
 import { categoryPath } from '../lib/categories';
 import { chipSlot, slugify, type Post } from '../lib/posts';
@@ -9,7 +10,7 @@ const tags = [...new Set(post.data.tags)];
 ---
 <ul class="chips" aria-label={label}>
   {cats.map((c) => <li><a class="chip" data-c={chipSlot(c)} href={categoryPath(c)}>{c}</a></li>)}
-  {tags.map((t) => <li><a class="chip" data-c={chipSlot(t)} href={`/tags/${slugify(t)}/`}>{t}</a></li>)}
+  {tags.map((t) => <li><a class="chip" data-c={chipSlot(t)} href={tagPath(slugify(t))}>{t}</a></li>)}
 </ul>
 
 <style is:global>

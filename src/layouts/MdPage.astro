@@ -1,11 +1,12 @@
 ---
 import { site } from '../data/site';
 import Base from './Base.astro';
+import { stripLocale } from '../lib/url';
 interface Props {
   frontmatter: { title: string };
 }
 const { frontmatter } = Astro.props;
-const isAbout = Astro.url.pathname === '/about-me/';
+const isAbout = stripLocale(Astro.url.pathname) === '/about-me/';
 ---
 <Base title={`${frontmatter.title} / ${site.name}`} activeHref="/about-me/">
   {

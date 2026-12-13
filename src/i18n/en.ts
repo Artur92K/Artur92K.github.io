@@ -69,6 +69,10 @@ export const en = {
   'projects.all': 'All projects',
   'projects.repository': 'Repository',
   'projects.githubProfile': 'GitHub profile',
+  'notFound.title': 'Page not found',
+  'notFound.text': 'There is nothing at this address.',
+  'notFound.home': 'Go to the home page',
+  'redirect.moved': 'This page has moved to {to}.',
 } as const;
 
 export type UiKey = keyof typeof en;

@@ -1,18 +1,18 @@
 ---
-import Base from '../layouts/Base.astro';
-import { site } from '../data/site';
-import { t } from '../i18n';
-import { url } from '../lib/url';
-import TermChips from '../components/TermChips.astro';
-import { getPosts, isoDay, PAGE_SIZE, pagePath, readingMinutes } from '../lib/posts';
+import Base from '../../layouts/Base.astro';
+import { site } from '../../data/site';
+import { t } from '../../i18n';
+import { url, postPath } from '../../lib/url';
+import TermChips from '../../components/TermChips.astro';
+import { getPosts, isoDay, PAGE_SIZE, readingMinutes } from '../../lib/posts';
 import type { GetStaticPaths } from 'astro';
 
-// Page 1 lives at `/` (no /page/1/ duplicate); the rest at /page/N/.
+// Page 1 lives at `/en/` (no /en/page/1/ duplicate); the rest at /en/page/N/.
 export const getStaticPaths = (async ({ paginate }) => {
   const posts = await getPosts();
   return paginate(posts, { pageSize: PAGE_SIZE }).map((route) => ({
     ...route,
-    params: { page: route.props.page.currentPage === 1 ? undefined : pagePath(route.props.page.currentPage).slice(1, -1) },
+    params: { page: route.props.page.currentPage === 1 ? undefined : `page/${route.props.page.currentPage}` },
   }));
 }) satisfies GetStaticPaths;
 
@@ -44,12 +44,12 @@ const latest = first ? (await getPosts()).slice(0, 5) : [];
               latest.map((p, i) => (
                 <li class:list={{ lead: i === 0 }}>
                   {p.data.image && (
-                    <a class="cover" href={`/posts/${p.id}/`} tabindex="-1" aria-hidden="true">
+                    <a class="cover" href={postPath(p.id)} tabindex="-1" aria-hidden="true">
                       <img src={p.data.image.path} alt="" loading="lazy" decoding="async" />
                     </a>
                   )}
                   <div class="body">
-                    <h3><a href={`/posts/${p.id}/`}>{p.data.title}</a></h3>
+                    <h3><a href={postPath(p.id)}>{p.data.title}</a></h3>
                     {i === 0 && <p class="ldesc">{p.data.description}</p>}
                     <p class="mono muted lmeta">
                       <time datetime={isoDay(p.data.date)}>{isoDay(p.data.date)}</time> &middot; {t('post.minRead', { n: readingMinutes(p) })}

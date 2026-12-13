@@ -1,12 +1,19 @@
 import { defaultLocale, type Locale } from '../i18n';
 
-/** Flip to true when pages move under /<locale>/ (next migration step). */
-export const LOCALE_PREFIX = false;
-
-/** Site-relative URL for a path, always with a trailing slash (`trailingSlash: 'always'`). Fragments and queries are kept. */
+/** Site-relative URL for a path under `/<locale>/`, always with a trailing slash (`trailingSlash: 'always'`). Fragments and queries are kept. */
 export function url(path: string, locale: Locale = defaultLocale): string {
   const [pathname = '', rest = ''] = path.split(/(?=[?#])/, 2);
   const clean = `/${pathname.replace(/^\/+/, '')}`.replace(/\/*$/, '/');
-  const prefixed = LOCALE_PREFIX ? `/${locale}${clean}` : clean;
-  return prefixed + rest;
+  return `/${locale}${clean}${rest}`;
 }
+
+/** Strips the locale prefix: `/en/posts/x/` -> `/posts/x/` (paths without a known prefix are returned unchanged). */
+export function stripLocale(pathname: string, locale: Locale = defaultLocale): string {
+  const prefix = `/${locale}`;
+  if (pathname === prefix) return '/';
+  return pathname.startsWith(`${prefix}/`) ? pathname.slice(prefix.length) : pathname;
+}
+
+export const postPath = (id: string): string => url(`/posts/${id}/`);
+export const tagPath = (slug: string): string => url(`/tags/${slug}/`);
+export const categorySlugPath = (slug: string): string => url(`/categories/${slug}/`);

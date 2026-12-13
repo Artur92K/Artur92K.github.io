@@ -1,5 +1,5 @@
 ---
-layout: ../layouts/MdPage.astro
+layout: ../../layouts/MdPage.astro
 title: About me
 ---
 

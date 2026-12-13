@@ -1,0 +1,112 @@
+---
+import { categorySlugPath } from '../../lib/url';
+import Base from '../../layouts/Base.astro';
+import ArchiveTabs from '../../components/ArchiveTabs.astro';
+import PostsByYear from '../../components/PostsByYear.astro';
+import { buildCategoryTree } from '../../lib/categories';
+import { getPosts } from '../../lib/posts';
+import { site } from '../../data/site';
+import { t } from '../../i18n';
+
+const posts = await getPosts();
+const tree = buildCategoryTree(posts);
+---
+<Base title={`${t('archives.title')} / ${site.name}`} description={t('archives.description')} activeHref="/archives/">
+  <div class="arch">
+    <ArchiveTabs current="archives" />
+    <h1>{t('archives.title')}</h1>
+    <div class="filters" data-pagefind-ignore data-filter data-total={posts.length} data-of={t('count.postsOf', { shown: '{shown}', total: '{total}' })} data-all={t('count.posts', { n: '{total}' })}>
+      <div class="row" role="group" aria-label={t('filter.category')}>
+        {
+          tree.map((node) => (
+            <a class="fchip" href={categorySlugPath(node.slug)} data-key={node.slug} aria-pressed="false">
+              {node.name} <span>{node.posts.length}</span>
+            </a>
+          ))
+        }
+        <button type="button" class="clear mono" hidden>{t('filter.clear')}</button>
+      </div>
+      {
+        tree.filter((node) => node.children.length > 0).map((node) => (
+          <div class="row subrow" role="group" aria-label={t('filter.subcategories', { name: node.name })} data-parent={node.slug} hidden>
+            {node.children.map((c) => (
+              <a class="fchip" href={categorySlugPath(c.slug)} data-key={`${node.slug}/${c.slug}`} aria-pressed="false">
+                {c.name} <span>{c.posts.length}</span>
+              </a>
+            ))}
+          </div>
+        ))
+      }
+    </div>
+    <p class="mono muted count" id="count" aria-live="polite">{t('count.posts', { n: posts.length })}</p>
+    <PostsByYear posts={posts} />
+  </div>
+</Base>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-filter]');
+  if (root) {
+    const chips = [...root.querySelectorAll<HTMLAnchorElement>('.fchip')];
+    const subrows = [...root.querySelectorAll<HTMLElement>('.subrow')];
+    const clear = root.querySelector<HTMLButtonElement>('.clear')!;
+    const count = document.getElementById('count')!;
+    const items = [...document.querySelectorAll<HTMLLIElement>('.arch li[data-cats]')];
+    const years = [...document.querySelectorAll<HTMLElement>('.arch section[data-year]')];
+    const total = Number(root.dataset.total);
+    const known = new Set(chips.map((c) => c.dataset.key));
+
+    const apply = (key: string, push: boolean) => {
+      if (key && !known.has(key)) key = '';
+      const [top = ''] = key.split('/');
+      chips.forEach((c) => {
+        const k = c.dataset.key!;
+        c.setAttribute('aria-pressed', String(k === key || (!k.includes('/') && k === top && key.includes('/'))));
+      });
+      subrows.forEach((r) => { r.hidden = r.dataset.parent !== top; });
+      clear.hidden = !key;
+      let shown = 0;
+      items.forEach((li) => {
+        const match = !key || (li.dataset.cats ?? '').split(' ').includes(key);
+        li.hidden = !match;
+        if (match) shown++;
+      });
+      years.forEach((s) => { s.hidden = !s.querySelector('li:not([hidden])'); });
+      count.textContent = ((key ? root.dataset.of : root.dataset.all) ?? '').replace('{shown}', String(shown)).replace('{total}', String(total));
+      if (push) {
+        const url = new URL(location.href);
+        if (key) url.searchParams.set('category', key); else url.searchParams.delete('category');
+        history.pushState(null, '', url);
+      }
+    };
+
+    root.addEventListener('click', (e) => {
+      const chip = (e.target as Element).closest<HTMLAnchorElement>('.fchip');
+      if (!chip || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+      e.preventDefault();
+      const key = chip.dataset.key!;
+      const current = new URL(location.href).searchParams.get('category') ?? '';
+      apply(current === key ? (key.includes('/') ? key.split('/')[0]! : '') : key, true);
+    });
+    clear.addEventListener('click', () => apply('', true));
+    const fromUrl = () => (new URL(location.href).searchParams.get('category') ?? '').toLowerCase();
+    window.addEventListener('popstate', () => apply(fromUrl(), false));
+    apply(fromUrl(), false);
+  }
+</script>
+
+<style>
+  .filters { margin: 0 0 1.2rem; display: grid; gap: 0.5rem; }
+  .row { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; }
+  .row[hidden], .clear[hidden] { display: none; }
+  .subrow { padding-left: 0.9rem; border-left: 1px solid var(--line); }
+  .fchip {
+    font: 500 0.8125rem/1.5 var(--mono); padding: 0.2rem 0.7rem; border: 1px solid var(--line); border-radius: 999px;
+    color: var(--muted); text-decoration: none;
+  }
+  .fchip span { opacity: 0.7; margin-left: 0.2rem; }
+  .fchip:hover, .fchip:focus-visible { color: var(--fg-strong); border-color: var(--muted); }
+  .fchip[aria-pressed='true'] { color: var(--bg); background: var(--accent-strong); border-color: var(--accent-strong); }
+  .clear { background: none; border: 0; padding: 0.2rem 0.4rem; color: var(--accent); cursor: pointer; font-size: 0.8125rem; }
+  .clear:hover { text-decoration: underline; }
+  :global(.arch li[hidden], .arch section[hidden]) { display: none; }
+</style>

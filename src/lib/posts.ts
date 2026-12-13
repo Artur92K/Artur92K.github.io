@@ -1,5 +1,6 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
 import { warsawDay } from './jekyll-date';
+import { url } from './url';
 
 export type Post = CollectionEntry<'posts'>;
 
@@ -24,7 +25,7 @@ export const PAGE_SIZE = 10;
 
 /** URL of list page n: page 1 is the site root, never /page/1/. */
 export function pagePath(n: number): string {
-  return n <= 1 ? '/' : `/page/${n}/`;
+  return n <= 1 ? url('/') : url(`/page/${n}/`);
 }
 
 /** Compact page list, e.g. 1 … 4 5 6 … 12. */

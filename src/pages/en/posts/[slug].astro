@@ -1,0 +1,70 @@
+---
+import { render } from 'astro:content';
+import { site } from '../../../data/site';
+import { t } from '../../../i18n';
+import { coverSizes } from '../../../data/site';
+import Toc from '../../../components/Toc.astro';
+import Base from '../../../layouts/Base.astro';
+import TermChips from '../../../components/TermChips.astro';
+import { getPosts, isoDay, readingMinutes } from '../../../lib/posts';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
+}
+
+const { post } = Astro.props;
+const { Content, headings } = await render(post);
+const minutes = readingMinutes(post);
+const tocItems = headings.filter((h) => h.depth === 2 || h.depth === 3);
+const coverPath = post.data.image?.path;
+const cover = coverPath ? coverSizes[coverPath] : undefined;
+const showToc = tocItems.length >= 1;
+---
+<Base title={`${post.data.title} / ${site.name}`} description={post.data.description} activeSlug={post.id} toc={tocItems} postTitle={post.data.title}>
+  <article data-pagefind-body class:list={{ 'has-toc': showToc }}>
+    <header>
+      <h1>{post.data.title}</h1>
+      <p class="mono muted meta">
+        <img class="av" src={site.avatar} alt="" width="20" height="20" />
+        {site.name} ·
+        <time datetime={isoDay(post.data.date)}>{isoDay(post.data.date)}</time>
+        · {t('post.minRead', { n: minutes })}
+        {post.data.lastModified && <> · {t('post.updated')} <time datetime={isoDay(post.data.lastModified)}>{isoDay(post.data.lastModified)}</time></>}
+      </p>
+      <TermChips post={post} />
+    </header>
+    {
+      coverPath && cover && (
+        <figure class="cover">
+          <img src={coverPath} alt={post.data.title} width={cover.w} height={cover.h} decoding="async" />
+        </figure>
+      )
+    }
+    {showToc && <Toc items={tocItems} />}
+    <div class="prose" data-link-label={t('post.sectionLink', { title: '{title}' })}>
+      <Content />
+    </div>
+  </article>
+</Base>
+
+<script>
+  // Accent "#" anchor on H2 hover/focus.
+  document.querySelectorAll<HTMLHeadingElement>('.prose h2[id]').forEach((h) => {
+    const a = document.createElement('a');
+    a.className = 'hash';
+    a.href = `#${h.id}`;
+    a.textContent = '#';
+    a.setAttribute('aria-label', (h.closest<HTMLElement>('.prose')?.dataset.linkLabel ?? '{title}').replace('{title}', h.textContent ?? ''));
+    h.append(a);
+  });
+</script>
+
+<style>
+  h1 { font-size: 1.9rem; line-height: 1.2; margin: 0 0 0.6rem; }
+  .meta { margin: 0 0 0.8rem; }
+  header { margin-bottom: 2rem; padding-bottom: 1.2rem; border-bottom: 1px solid var(--line); }
+.av { width: 20px; height: 20px; border-radius: 50%; vertical-align: -5px; margin-right: 0.35rem; }
+  .cover { margin: 0 0 2rem; }
+  .cover img { display: block; width: 100%; height: auto; max-height: 26rem; object-fit: contain; object-position: left top; border-radius: 4px; }
+</style>

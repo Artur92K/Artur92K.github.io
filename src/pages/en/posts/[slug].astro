@@ -1,11 +1,9 @@
 ---
 import { render } from 'astro:content';
-import { site } from '../../../data/site';
 import { t } from '../../../i18n';
 import Toc from '../../../components/Toc.astro';
 import Base from '../../../layouts/Base.astro';
 import TermChips from '../../../components/TermChips.astro';
-import Avatar from '../../../components/Avatar.astro';
 import Cover from '../../../components/Cover.astro';
 import Comments from '../../../components/Comments.astro';
 import SeriesNav from '../../../components/SeriesNav.astro';
@@ -32,8 +30,6 @@ const showToc = tocItems.length >= 1;
     <header>
       <h1 data-pagefind-weight="10">{post.data.title}</h1>
       <p class="mono muted meta" data-pagefind-ignore>
-        <Avatar class="av" size={20} />
-        {site.name} ·
         <time datetime={isoDay(post.data.date)}>{isoDay(post.data.date)}</time>
         · {t('post.minRead', { n: minutes })}
         {updated && <> · {t('post.updated')} <time datetime={isoDay(updated)}>{isoDay(updated)}</time></>}
@@ -73,7 +69,6 @@ const showToc = tocItems.length >= 1;
   h1 { font-size: 1.9rem; line-height: 1.2; margin: 0 0 0.6rem; }
   .meta { margin: 0 0 0.8rem; }
   header { margin-bottom: 2rem; padding-bottom: 1.2rem; border-bottom: 1px solid var(--line); }
-.av { width: 20px; height: 20px; border-radius: 50%; vertical-align: -5px; margin-right: 0.35rem; }
   .cover { margin: 0 0 2rem; }
   .cover :global(img) { display: block; width: 100%; height: auto; border-radius: 4px; }
 </style>

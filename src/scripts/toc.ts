@@ -1,21 +1,42 @@
-// Side-panel table of contents: collapsible sections and a tracker that highlights what is being read.
+// Side-panel table of contents. Sections start folded; the section being read opens by itself (and closes again when
+// you move on, unless you opened it yourself); "Expand all" opens everything.
 const nav = document.querySelector<HTMLElement>('.toc-side');
 if (nav) {
-  const label = (template: string | undefined, name: string): string => (template ?? '').replace('{name}', name);
+  const fillName = (template: string | undefined, name: string): string => (template ?? '').replace('{name}', name);
+  const buttons = [...nav.querySelectorAll<HTMLButtonElement>('.toc-fold-btn')];
+  const listOf = (btn: HTMLButtonElement): HTMLElement | null => document.getElementById(btn.getAttribute('aria-controls') ?? '');
+  const isOpen = (btn: HTMLButtonElement): boolean => btn.getAttribute('aria-expanded') === 'true';
+  /** Sections opened by the tracker (not by the reader): these fold again when the reader moves on. */
+  const auto = new Set<HTMLButtonElement>();
 
-  // Collapse / expand the sub-entries of a section (state is not remembered).
-  nav.querySelectorAll<HTMLButtonElement>('.toc-fold-btn').forEach((btn) => {
-    const list = document.getElementById(btn.getAttribute('aria-controls') ?? '');
+  function setOpen(btn: HTMLButtonElement, open: boolean): void {
+    btn.setAttribute('aria-expanded', String(open));
+    btn.setAttribute('aria-label', fillName(open ? nav?.dataset['collapse'] : nav?.dataset['expand'], btn.dataset['name'] ?? ''));
+    const list = listOf(btn);
+    if (list) list.hidden = !open;
+  }
+
+  // Per-section arrow: the reader's choice sticks.
+  buttons.forEach((btn) =>
     btn.addEventListener('click', () => {
-      const open = btn.getAttribute('aria-expanded') !== 'true';
-      btn.setAttribute('aria-expanded', String(open));
-      btn.setAttribute('aria-label', label(open ? nav.dataset['collapse'] : nav.dataset['expand'], btn.dataset['name'] ?? ''));
-      if (list) list.hidden = !open;
+      auto.delete(btn);
+      setOpen(btn, !isOpen(btn));
       track();
-    });
+    }),
+  );
+
+  // "Expand all" / "Collapse all".
+  const all = nav.querySelector<HTMLButtonElement>('.toc-all');
+  all?.addEventListener('click', () => {
+    const open = all.getAttribute('aria-pressed') !== 'true';
+    all.setAttribute('aria-pressed', String(open));
+    all.textContent = open ? nav.dataset['collapseAll'] ?? '' : nav.dataset['expandAll'] ?? '';
+    auto.clear();
+    buttons.forEach((b) => setOpen(b, open));
+    track();
   });
 
-  // Tracker: mark the entry of the section being read; if it is folded away, mark its parent section instead.
+  // Tracker: mark the entry of the section being read and open only the section that contains it.
   const links = [...nav.querySelectorAll<HTMLAnchorElement>('a[href^="#"]')];
   const byId = new Map(links.map((a) => [decodeURIComponent(a.hash.slice(1)), a]));
   const heads = [...byId.keys()].map((id) => document.getElementById(id)).filter((el): el is HTMLElement => el !== null);
@@ -23,17 +44,14 @@ if (nav) {
   function track(): void {
     const current = heads.find((h) => visible.has(h.id)) ?? [...heads].reverse().find((h) => h.getBoundingClientRect().top < 0);
     for (const a of links) a.removeAttribute('aria-current');
-    nav?.querySelectorAll('.is-current-parent').forEach((li) => li.classList.remove('is-current-parent'));
     const link = current ? byId.get(current.id) : undefined;
-    if (!link) return;
-    const sub = link.closest<HTMLElement>('ol[hidden]');
-    if (sub) {
-      const parent = sub.closest('li');
-      parent?.classList.add('is-current-parent');
-      const parentLink = parent?.querySelector('.toc-row a');
-      parentLink?.setAttribute('aria-current', 'true');
-      parentLink?.scrollIntoView({ block: 'nearest' });
-    } else {
+    const parentBtn = link?.closest('li.sub')?.closest('li.has-children')?.querySelector<HTMLButtonElement>('.toc-fold-btn') ?? null;
+    // Fold what the tracker opened earlier, then open the section being read if it is still folded.
+    for (const b of [...auto]) {
+      if (b !== parentBtn) { setOpen(b, false); auto.delete(b); }
+    }
+    if (parentBtn && !isOpen(parentBtn)) { setOpen(parentBtn, true); auto.add(parentBtn); }
+    if (link) {
       link.setAttribute('aria-current', 'true');
       link.scrollIntoView({ block: 'nearest' });
     }

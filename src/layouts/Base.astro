@@ -34,7 +34,7 @@ interface Props {
   noindex?: boolean;
 }
 const { title, description, view = 'detail', activeSlug, activeHref, listPage, toc = [], postTitle, series, home, article, image, noindex } = Astro.props;
-const tocMode = activeSlug !== undefined && toc.length >= 1;
+const tocMode = (activeSlug !== undefined || activeHref === '/about-me/') && toc.length >= 1;
 const path = stripLocale(Astro.url.pathname);
 const section = path.startsWith('/projects/') ? 'projects' : path === '/about-me/' ? 'about' : 'blog';
 const activeProject = path.match(/^\/projects\/([^/]+)\//)?.[1];
@@ -103,12 +103,10 @@ const titles = posts.map((p) => ({ t: p.data.title, h: postPath(p.id), d: isoDay
           <p id="filter-empty" class="mono muted empty" hidden>{t('filter.noProjects')}</p>
         </nav>
           </>
-        ) : section === 'about' && Astro.slots.has('side') ? (
-          <slot name="side" />
         ) : tocMode ? (
           <>
         <nav class="toc-side" aria-label={t('post.onThisPage')}>
-          <a class="allposts mono" href={pagePath(currentPage)}>&larr; {t('nav.allPosts')}</a>
+          {activeSlug !== undefined && <a class="allposts mono" href={pagePath(currentPage)}>&larr; {t('nav.allPosts')}</a>}
           {postTitle && <p class="ptitle">{postTitle}</p>}
           {series && <p class="series-side mono muted">{series.title} &middot; {t('series.part', { n: series.index + 1, total: series.total })}</p>}
           <h2 class="label">{t('post.onThisPage')}</h2>
@@ -412,8 +410,6 @@ const titles = posts.map((p) => ({ t: p.data.title, h: postPath(p.id), d: isoDay
     .topbar { gap: 0.8rem; }
     .bar-right { margin-left: 0.5rem; }
     body[data-view='detail'] .side { display: none; }
-    body[data-section='about'][data-view='detail'] .side { display: block; min-height: 0; }
-    body[data-section='about'] .back { display: none; }
     body[data-view='list'] .pane { display: none; }
     .back {
       display: block; position: sticky; top: var(--bar-h); z-index: 5; padding: 0.8rem 1rem;

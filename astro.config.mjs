@@ -1,16 +1,45 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
 import mdx from '@astrojs/mdx';
+import sitemap from '@astrojs/sitemap';
+import { copyFile } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
+import { postLastmods } from './src/lib/sitemap-lastmod.ts';
 import { unified } from '@astrojs/markdown-remark';
 import { rehypeLinks } from './src/plugins/rehype-links.ts';
 import { remarkReadingTime } from './src/plugins/remark-reading-time.ts';
 import { nofollowHosts, siteHost } from './src/data/site.ts';
 import { url } from './src/lib/url.ts';
 
+const SITE = 'https://patodev.pl';
+const lastmods = postLastmods(SITE);
+
+/** Old Google-known address: /sitemap.xml = copy of the generated sitemap-index.xml (which points at sitemap-0.xml). Must run after sitemap(). */
+const sitemapAlias = () => ({
+  name: 'sitemap-xml-alias',
+  hooks: {
+    /** @param {{ dir: URL }} options */
+    'astro:build:done': async ({ dir }) => {
+      await copyFile(fileURLToPath(new URL('sitemap-index.xml', dir)), fileURLToPath(new URL('sitemap.xml', dir)));
+    },
+  },
+});
+
 export default defineConfig({
   site: 'https://patodev.pl',
   trailingSlash: 'always',
-  integrations: [mdx()],
+  integrations: [
+    mdx(),
+    sitemap({
+      // Only the real /en/ pages: root redirect stubs, 404 and the feed endpoint stay out.
+      filter: (page) => new URL(page).pathname.startsWith('/en/'),
+      serialize: (item) => {
+        const lastmod = lastmods.get(item.url);
+        return lastmod ? { ...item, lastmod } : item;
+      },
+    }),
+    sitemapAlias(),
+  ],
   // Pages live manually under src/pages/en/. Old root URLs are redirect pages (src/pages/*, see src/lib/legacy.ts).
   i18n: {
     defaultLocale: 'en',

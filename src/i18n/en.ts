@@ -36,7 +36,7 @@ export const en = {
   'home.allPosts': 'All posts',
   'home.pick': 'Pick a post from the list.',
   'home.page': 'page {n}',
-  'home.writing': 'Writing',
+  'home.writing': 'Posts',
   'post.minRead': '{n} min read',
   'post.updated': 'updated',
   'post.onThisPage': 'On this page',

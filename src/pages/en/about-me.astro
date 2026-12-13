@@ -9,7 +9,7 @@ const links = [
   { label: 'LinkedIn', href: site.linkedin },
 ];
 ---
-<Base title="About me" activeHref="/about-me/">
+<Base title="About me" activeHref="/about-me/" wide>
   <div class="about">
     <aside class="who" aria-label="Profile"><div class="who-inner">
       <Avatar size={208} alt={site.name} />
@@ -83,16 +83,11 @@ const links = [
 <style>
   .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .prose h2.lead { font-size: 1rem; border-top: 0; padding-top: 0; margin-top: 0; }
-  /* Text column keeps the same measure as every other page; the profile sits above it, and hangs in the left margin when there is room. */
-  .about { display: block; }
-  .who { margin-bottom: 2.2rem; }
-  .who :global(img) { display: block; width: 8rem; height: 8rem; border-radius: 50%; object-fit: cover; border: 1px solid var(--line); }
-  @media (min-width: 112rem) {
-    .about { position: relative; }
-    .who { position: absolute; right: calc(100% + 3rem); top: 0; bottom: 0; width: 13rem; margin: 0; }
-    .who-inner { position: sticky; top: calc(var(--bar-h) + 1.5rem); }
-    .who :global(img) { width: 100%; height: auto; aspect-ratio: 1; }
-  }
+  /* Profile column on the left (like the reference); `wide` on Base adds its width so the text keeps the post measure. */
+  .about { display: grid; grid-template-columns: 13rem minmax(0, 1fr); gap: 3rem; align-items: start; }
+  .who { height: 100%; }
+  .who-inner { position: sticky; top: calc(var(--bar-h) + 1.5rem); }
+  .who :global(img) { display: block; width: 100%; height: auto; aspect-ratio: 1; border-radius: 50%; object-fit: cover; border: 1px solid var(--line); }
   .name { margin: 1.25rem 0 0.25rem; font-size: 1.5rem; line-height: 1.15; font-weight: 600; letter-spacing: -0.02em; color: var(--fg-strong); }
   .role { margin: 0; color: var(--muted); font-size: 0.9375rem; }
   ul.links, ul.facts { list-style: none; margin: 1.25rem 0 0; padding: 0; font-size: 0.875rem; }
@@ -102,4 +97,10 @@ const links = [
   ul.facts { padding-top: 1.25rem; border-top: 1px solid var(--line); color: var(--muted); }
   ul.facts li + li { margin-top: 0.4rem; }
   .prose > :first-child { margin-top: 0; }
+  @media (max-width: 52rem) {
+    .about { grid-template-columns: minmax(0, 1fr); gap: 2rem; }
+    .who { height: auto; }
+    .who-inner { position: static; }
+    .who :global(img) { width: 8rem; }
+  }
 </style>

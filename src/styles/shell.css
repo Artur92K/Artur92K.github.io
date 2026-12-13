@@ -131,6 +131,17 @@ main { width: min(100% - 4rem, var(--measure)); margin: 0 auto; padding: 4rem 0 
 .ico-cog { color: #b9a2f2; }
 .ico-briefcase { color: #6ea8fe; }
 .ico-dumbbell { color: #6fcf97; }
+.ico-users { color: #f0a64e; }
+.ico-sparkles { color: #d98cf0; }
+.ico-code { color: #6ea8fe; }
+.ico-blocks { color: #5fb6c9; }
+.ico-plug { color: #6fcf97; }
+.ico-database { color: #e5b83a; }
+.ico-cloud { color: #8ab4f8; }
+.ico-workflow { color: #e07a5f; }
+.ico-activity { color: #b9a2f2; }
+.ico-flask { color: #a3d977; }
+.ico-wrench { color: #c0a98e; }
 .toc-side .toc-logo { width: 1.5rem; height: 1.5rem; flex: none; border-radius: 4px; object-fit: contain; }
 .toc-side li a:hover { color: var(--fg-strong); }
 .toc-side li a[aria-current='true'] { color: var(--fg-strong); border-left-color: var(--accent); }

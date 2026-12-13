@@ -15,7 +15,7 @@ const toc = [
   { depth: 2, slug: 'experience', text: 'Experience', icon: 'briefcase' as const },
   ...experience.map((job) => ({ depth: 3, slug: jobSlug(job), text: job.company, ...(job.logo ? { logo: job.logo } : {}) })),
   { depth: 2, slug: 'skills', text: 'Skills', icon: 'cog' as const },
-  ...skills.map((g) => ({ depth: 3, slug: groupSlug(g), text: g.name })),
+  ...skills.map((g) => ({ depth: 3, slug: groupSlug(g), text: g.name, icon: g.icon })),
   { depth: 2, slug: 'more-about-me', text: 'More About Me', icon: 'dumbbell' as const },
   { depth: 2, slug: 'achievements', text: 'Achievements', icon: 'trophy' as const },
 ];
@@ -71,7 +71,7 @@ const toc = [
       <div class="skills">
         {skills.map((g) => (
           <section>
-            <h3 id={groupSlug(g)}>{g.name}</h3>
+            <h3 id={groupSlug(g)}><svg class={`ico ico-${g.icon}`} viewBox="0 0 24 24" aria-hidden="true" focusable="false" set:html={navIcons[g.icon]} />{g.name}</h3>
             <ul class="skill-list">
               {g.items.map((item) => (
                 <li class="skill">
@@ -130,7 +130,7 @@ const toc = [
   .who :global(img) { display: block; width: 6rem; height: 6rem; flex: none; border-radius: 50%; object-fit: cover; border: 1px solid var(--line); }
   .name { margin: 0 0 0.25rem; font-size: 1.5rem; line-height: 1.15; font-weight: 600; letter-spacing: -0.02em; color: var(--fg-strong); }
   .stack { margin: 0.15rem 0 0; font-size: 0.8125rem; }
-  .prose .skills h3 { margin: 1.2rem 0 0.5rem; font-size: 0.9375rem; }
+  .prose .skills h3 { display: flex; align-items: center; gap: 0.5rem; margin: 1.2rem 0 0.5rem; font-size: 0.9375rem; }
   .skill-list { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0; padding: 0; list-style: none; }
   .skill { display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.25rem 0.65rem; border: 1px solid var(--line-strong); border-radius: 999px; font-size: 0.8125rem; color: var(--fg); }
   .skill img { width: 1rem; height: 1rem; flex: none; }

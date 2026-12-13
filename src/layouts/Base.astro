@@ -22,7 +22,7 @@ interface Props {
   postTitle?: string;
 }
 const { title, description, view = 'detail', activeSlug, activeHref, listPage, toc = [], postTitle } = Astro.props;
-const tocMode = activeSlug !== undefined && toc.length >= 2;
+const tocMode = activeSlug !== undefined && toc.length >= 1;
 const path = Astro.url.pathname;
 const section = path.startsWith('/projects/') ? 'projects' : path === '/about-me/' ? 'about' : 'blog';
 const activeProject = path.match(/^\/projects\/([^/]+)\//)?.[1];
@@ -50,8 +50,8 @@ const titles = posts.map((p) => ({ t: p.data.title, h: `/posts/${p.id}/`, d: iso
     <link rel="canonical" href={canonical} />
     <link rel="alternate" type="application/rss+xml" title={site.name} href="/feed.xml" />
     <script is:inline>
-      // Restore the list-panel state before first paint (no flash).
-      try { document.documentElement.dataset.side = localStorage.getItem('side') === 'hidden' ? 'hidden' : 'shown'; } catch { document.documentElement.dataset.side = 'shown'; }
+      // Restore the list-panel state before first paint (no flash). Post pages always open expanded.
+      try { document.documentElement.dataset.side = !location.pathname.startsWith('/posts/') && localStorage.getItem('side') === 'hidden' ? 'hidden' : 'shown'; } catch { document.documentElement.dataset.side = 'shown'; }
     </script>
   </head>
   <body data-view={view} data-section={section}>
@@ -169,7 +169,10 @@ const titles = posts.map((p) => ({ t: p.data.title, h: `/posts/${p.id}/`, d: iso
       };
       const setSide = (hidden: boolean) => {
         root.dataset.side = hidden ? 'hidden' : 'shown';
-        try { localStorage.setItem('side', hidden ? 'hidden' : 'shown'); } catch { /* storage unavailable */ }
+        // On posts the choice lasts only until navigation; the saved list preference is left alone.
+        if (!location.pathname.startsWith('/posts/')) {
+          try { localStorage.setItem('side', hidden ? 'hidden' : 'shown'); } catch { /* storage unavailable */ }
+        }
         if (hidden && sideEl?.contains(document.activeElement)) toggle?.focus();
         syncToggle();
       };

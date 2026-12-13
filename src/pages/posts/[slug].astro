@@ -17,7 +17,7 @@ const minutes = readingMinutes(post);
 const tocItems = headings.filter((h) => h.depth === 2 || h.depth === 3);
 const coverPath = post.data.image?.path;
 const cover = coverPath ? coverSizes[coverPath] : undefined;
-const showToc = tocItems.length >= 2;
+const showToc = tocItems.length >= 1;
 ---
 <Base title={`${post.data.title} / ${site.name}`} description={post.data.description} activeSlug={post.id} toc={tocItems} postTitle={post.data.title}>
   <article data-pagefind-body class:list={{ 'has-toc': showToc }}>

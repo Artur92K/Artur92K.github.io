@@ -5,7 +5,7 @@ interface Props { items: MarkdownHeading[] }
 const { items } = Astro.props;
 ---
 <aside class="toc" aria-label="Table of contents" data-pagefind-ignore>
-  <details class="toc-fold">
+  <details class="toc-fold" open>
     <summary class="mono">On this page</summary>
     <ol>
       {items.map((h) => <li class={h.depth === 3 ? 'sub' : undefined}><a href={`#${h.slug}`}>{h.text}</a></li>)}

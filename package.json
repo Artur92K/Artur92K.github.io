@@ -23,6 +23,7 @@
     "typescript": "^6.0.3"
   },
   "devDependencies": {
+    "@types/node": "^26.6.12",
     "pagefind": "^1.6.0"
   }
 }

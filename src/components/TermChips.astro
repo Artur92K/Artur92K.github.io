@@ -1,8 +1,9 @@
 ---
+import { t } from '../i18n';
 import { categoryPath } from '../lib/categories';
 import { chipSlot, slugify, type Post } from '../lib/posts';
 interface Props { post: Post; label?: string }
-const { post, label = 'Categories and tags' } = Astro.props;
+const { post, label = t('post.chips') } = Astro.props;
 const cats = [...new Set(post.data.categories)];
 const tags = [...new Set(post.data.tags)];
 ---

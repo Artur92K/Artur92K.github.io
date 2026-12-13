@@ -3,19 +3,20 @@ import Base from '../../layouts/Base.astro';
 import ArchiveTabs from '../../components/ArchiveTabs.astro';
 import { chipSlot, getPosts, groupTerms } from '../../lib/posts';
 import { site } from '../../data/site';
+import { t } from '../../i18n';
 
 const terms = groupTerms(await getPosts(), 'tags');
 ---
-<Base title={`Tags / ${site.name}`} description="Posts grouped by tag." activeHref="/tags/">
+<Base title={`${t('tags.title')} / ${site.name}`} description={t('tags.description')} activeHref="/tags/">
   <div class="arch">
     <ArchiveTabs current="tags" />
-    <h1>Tags</h1>
-    <p class="mono muted count">{terms.length} tags</p>
+    <h1>{t('tags.title')}</h1>
+    <p class="mono muted count">{t('count.tags', { n: terms.length })}</p>
     <ul class="cloud">
       {
-        terms.map((t) => (
+        terms.map((term) => (
           <li>
-            <a class="chip" data-c={chipSlot(t.name)} href={`/tags/${t.slug}/`}>{t.name} <span>{t.posts.length}</span></a>
+            <a class="chip" data-c={chipSlot(term.name)} href={`/tags/${term.slug}/`}>{term.name} <span>{term.posts.length}</span></a>
           </li>
         ))
       }

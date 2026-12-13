@@ -1,6 +1,7 @@
 ---
 import { render } from 'astro:content';
 import { site } from '../../data/site';
+import { t } from '../../i18n';
 import { coverSizes } from '../../data/site';
 import Toc from '../../components/Toc.astro';
 import Base from '../../layouts/Base.astro';
@@ -28,8 +29,8 @@ const showToc = tocItems.length >= 1;
         <img class="av" src={site.avatar} alt="" width="20" height="20" />
         {site.name} ·
         <time datetime={isoDay(post.data.date)}>{isoDay(post.data.date)}</time>
-        · {minutes} min read
-        {post.data.lastModified && <> · updated <time datetime={isoDay(post.data.lastModified)}>{isoDay(post.data.lastModified)}</time></>}
+        · {t('post.minRead', { n: minutes })}
+        {post.data.lastModified && <> · {t('post.updated')} <time datetime={isoDay(post.data.lastModified)}>{isoDay(post.data.lastModified)}</time></>}
       </p>
       <TermChips post={post} />
     </header>
@@ -41,7 +42,7 @@ const showToc = tocItems.length >= 1;
       )
     }
     {showToc && <Toc items={tocItems} />}
-    <div class="prose">
+    <div class="prose" data-link-label={t('post.sectionLink', { title: '{title}' })}>
       <Content />
     </div>
   </article>
@@ -54,7 +55,7 @@ const showToc = tocItems.length >= 1;
     a.className = 'hash';
     a.href = `#${h.id}`;
     a.textContent = '#';
-    a.setAttribute('aria-label', `Link to section: ${h.textContent ?? ''}`);
+    a.setAttribute('aria-label', (h.closest<HTMLElement>('.prose')?.dataset.linkLabel ?? '{title}').replace('{title}', h.textContent ?? ''));
     h.append(a);
   });
 </script>

@@ -2,11 +2,13 @@
 import '@fontsource-variable/geist';
 import '@fontsource-variable/geist-mono';
 import '../styles/global.css';
-import { projects } from '../data/projects';
 import { site } from '../data/site';
 import type { MarkdownHeading } from 'astro';
 import Pagination from '../components/Pagination.astro';
 import { getPosts, isoDay, PAGE_SIZE, pagePath } from '../lib/posts';
+import { getProjects } from '../lib/projects';
+import { t } from '../i18n';
+import { url } from '../lib/url';
 
 interface Props {
   title: string;
@@ -27,12 +29,14 @@ const path = Astro.url.pathname;
 const section = path.startsWith('/projects/') ? 'projects' : path === '/about-me/' ? 'about' : 'blog';
 const activeProject = path.match(/^\/projects\/([^/]+)\//)?.[1];
 const tabs = [
-  { label: 'Blog', href: '/', id: 'blog' },
-  { label: 'Projects', href: '/projects/', id: 'projects' },
-  { label: 'About', href: '/about-me/', id: 'about' },
+  { label: t('nav.blog'), href: url('/'), id: 'blog' },
+  { label: t('nav.projects'), href: url('/projects/'), id: 'projects' },
+  { label: t('nav.about'), href: url('/about-me/'), id: 'about' },
 ];
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const posts = await getPosts();
+const projects = section === 'projects' ? await getProjects() : [];
+const ui = { hide: t('side.hideList'), show: t('side.showList'), noIndex: t('search.noIndex'), none: t('search.none'), one: t('search.countOne', { n: '{n}' }), many: t('search.countMany', { n: '{n}' }) };
 const totalPages = Math.max(1, Math.ceil(posts.length / PAGE_SIZE));
 const activeIndex = posts.findIndex((p) => p.id === activeSlug);
 const currentPage = listPage ?? (activeIndex >= 0 ? Math.floor(activeIndex / PAGE_SIZE) + 1 : 1);
@@ -55,51 +59,51 @@ const titles = posts.map((p) => ({ t: p.data.title, h: `/posts/${p.id}/`, d: iso
     </script>
   </head>
   <body data-view={view} data-section={section}>
-    <a class="skip" href="#main">Skip to content</a>
+    <a class="skip" href="#main">{t('nav.skip')}</a>
     <header class="topbar">
-      <a class="name" href="/">Home</a>
-      <nav class="tabs" aria-label="Sections">
+      <a class="name" href={url('/')}>{t('nav.home')}</a>
+      <nav class="tabs" aria-label={t('nav.sections')}>
         {tabs.map((t) => <a href={t.href} aria-current={t.id === section ? 'page' : undefined}>{t.label}</a>)}
       </nav>
       <div class="bar-right mono social">
-        <button class="searchbtn mono" type="button" data-open-search aria-keyshortcuts="/ Control+K Meta+K">Search <kbd>&#8984;K</kbd></button>
+        <button class="searchbtn mono" type="button" data-open-search aria-keyshortcuts="/ Control+K Meta+K">{t('search.button')} <kbd>&#8984;K</kbd></button>
         <a class="icon" href={site.github} rel="me" aria-label="GitHub" title="GitHub"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.9-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.9.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02a9.5 9.5 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.69-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2z"></path></svg></a>
         <a class="icon" href={site.linkedin} rel="me" aria-label="LinkedIn" title="LinkedIn"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true" focusable="false"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.03-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"></path></svg></a>
-        <a class="icon" href="/feed.xml" rel="alternate" type="application/rss+xml" aria-label="RSS feed" title="RSS feed"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"></path><circle cx="5" cy="19" r="1.2" fill="currentColor" stroke="none"></circle></svg></a>
+        <a class="icon" href="/feed.xml" rel="alternate" type="application/rss+xml" aria-label={t('nav.rss')} title={t('nav.rss')}><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"></path><circle cx="5" cy="19" r="1.2" fill="currentColor" stroke="none"></circle></svg></a>
       </div>
     </header>
     <div class="shell">
-      <aside class="side" id="side" aria-label="Posts and projects">
+      <aside class="side" id="side" aria-label={t('nav.sidePanel')}>
         {section === 'projects' ? (
           <>
         <div class="filter">
-          <label class="sr" for="filter">Filter projects</label>
-          <input id="filter" type="search" placeholder="Filter projects" autocomplete="off" spellcheck="false" />
+          <label class="sr" for="filter">{t('filter.projects')}</label>
+          <input id="filter" type="search" placeholder={t('filter.projects')} autocomplete="off" spellcheck="false" />
         </div>
-        <nav class="list" id="list" aria-label="Projects">
-          <h2 class="label">Projects</h2>
+        <nav class="list" id="list" aria-label={t('nav.projects')}>
+          <h2 class="label">{t('nav.projects')}</h2>
           <ul id="page-list">
             {
               projects.map((p) => (
                 <li>
-                  <a class="item" href={`/projects/${p.slug}/`} aria-current={p.slug === activeProject ? 'page' : undefined}>
-                    <span class="dot" data-status={p.status} role="img" aria-label={p.status}></span>
-                    <span class="t">{p.name}</span>
-                    <span class="mono muted">{p.kind}</span>
+                  <a class="item" href={url(`/projects/${p.id}/`)} aria-current={p.id === activeProject ? 'page' : undefined}>
+                    <span class="dot" data-status={p.data.status} role="img" aria-label={p.data.status}></span>
+                    <span class="t">{p.data.title}</span>
+                    <span class="mono muted">{p.data.kind}</span>
                   </a>
                 </li>
               ))
             }
           </ul>
-          <p id="filter-empty" class="mono muted empty" hidden>No matching projects.</p>
+          <p id="filter-empty" class="mono muted empty" hidden>{t('filter.noProjects')}</p>
         </nav>
           </>
         ) : tocMode ? (
           <>
-        <nav class="toc-side" aria-label="On this page">
-          <a class="allposts mono" href={pagePath(currentPage)}>&larr; All posts</a>
+        <nav class="toc-side" aria-label={t('post.onThisPage')}>
+          <a class="allposts mono" href={pagePath(currentPage)}>&larr; {t('nav.allPosts')}</a>
           {postTitle && <p class="ptitle">{postTitle}</p>}
-          <h2 class="label">On this page</h2>
+          <h2 class="label">{t('post.onThisPage')}</h2>
           <ol>
             {toc.map((h) => <li class={h.depth === 3 ? 'sub' : undefined}><a href={`#${h.slug}`}>{h.text}</a></li>)}
           </ol>
@@ -108,11 +112,11 @@ const titles = posts.map((p) => ({ t: p.data.title, h: `/posts/${p.id}/`, d: iso
         ) : (
           <>
         <div class="filter">
-          <label class="sr" for="filter">Filter titles</label>
-          <input id="filter" type="search" placeholder="Filter titles" autocomplete="off" spellcheck="false" />
+          <label class="sr" for="filter">{t('filter.titles')}</label>
+          <input id="filter" type="search" placeholder={t('filter.titles')} autocomplete="off" spellcheck="false" />
         </div>
-        <nav class="list" id="list" aria-label="Posts and projects">
-          <h2 class="label">Writing</h2>
+        <nav class="list" id="list" aria-label={t('nav.sidePanel')}>
+          <h2 class="label">{t('home.writing')}</h2>
           <ul id="page-list">
             {
               pagePosts.map((post) => {
@@ -130,30 +134,32 @@ const titles = posts.map((p) => ({ t: p.data.title, h: `/posts/${p.id}/`, d: iso
             }
           </ul>
           <ul id="filter-list" hidden></ul>
-          <p id="filter-empty" class="mono muted empty" hidden>No matching titles.</p>
-          <p class="all mono"><a href="/archives/" aria-current={activeHref === '/archives/' ? 'page' : undefined}>Archives ({posts.length})</a></p>
+          <p id="filter-empty" class="mono muted empty" hidden>{t('filter.noTitles')}</p>
+          <p class="all mono"><a href={url('/archives/')} aria-current={activeHref === '/archives/' ? 'page' : undefined}>{t('nav.archives')} ({posts.length})</a></p>
           <Pagination currentPage={currentPage} totalPages={totalPages} />
         </nav>
           </>
         )}
       </aside>
-      <button class="side-toggle mono" id="side-toggle" type="button" aria-controls="side" aria-expanded="true" aria-label="Hide list" aria-keyshortcuts="b"><span aria-hidden="true">&lsaquo;</span></button>
+      <button class="side-toggle mono" id="side-toggle" type="button" aria-controls="side" aria-expanded="true" aria-label={t('side.hideList')} aria-keyshortcuts="b"><span aria-hidden="true">&lsaquo;</span></button>
       <div class="pane">
-        <a class="back mono" href={section === 'projects' ? (activeProject ? '/projects/' : '/') : pagePath(currentPage)} aria-label="Back to list">&larr; Back</a>
+        <a class="back mono" href={section === 'projects' ? (activeProject ? url('/projects/') : url('/')) : pagePath(currentPage)} aria-label={t('nav.backToList')}>&larr; {t('nav.back')}</a>
         <main id="main">
           <slot />
         </main>
       </div>
     </div>
-    <dialog id="search" aria-label="Search posts">
+    <dialog id="search" aria-label={t('search.posts')}>
       <form method="dialog" class="sform">
-        <input id="q" type="search" placeholder="Search posts" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list" />
+        <input id="q" type="search" placeholder={t('search.posts')} autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list" />
       </form>
-      <ul id="results" role="listbox" aria-label="Search results"></ul>
+      <ul id="results" role="listbox" aria-label={t('search.results')}></ul>
       <p id="sstatus" class="mono muted" role="status"></p>
     </dialog>
+    <script type="application/json" id="ui" set:html={JSON.stringify(ui)} />
     <script type="application/json" id="titles" set:html={JSON.stringify(titles)} />
     <script>
+      const ui: { hide: string; show: string; noIndex: string; none: string; one: string; many: string } = JSON.parse(document.getElementById('ui')?.textContent ?? '{}');
       // Hide / show the list panel; state kept in localStorage, `b` toggles.
       const root = document.documentElement;
       const toggle = document.getElementById('side-toggle');
@@ -162,7 +168,7 @@ const titles = posts.map((p) => ({ t: p.data.title, h: `/posts/${p.id}/`, d: iso
         const hidden = root.dataset.side === 'hidden';
         if (!toggle) return;
         toggle.setAttribute('aria-expanded', String(!hidden));
-        toggle.setAttribute('aria-label', hidden ? 'Show list' : 'Hide list');
+        toggle.setAttribute('aria-label', hidden ? ui.show : ui.hide);
         const glyph = toggle.firstElementChild;
         if (glyph) glyph.textContent = hidden ? '\u203A' : '\u2039';
         if (sideEl) sideEl.inert = hidden;
@@ -272,7 +278,7 @@ const titles = posts.map((p) => ({ t: p.data.title, h: `/posts/${p.id}/`, d: iso
         try {
           const url = '/pagefind/pagefind.js';
           pf = (await import(/* @vite-ignore */ url)) as Pagefind;
-        } catch { if (status) status.textContent = 'Search index not built. Run npm run index.'; }
+        } catch { if (status) status.textContent = ui.noIndex; }
         return pf;
       };
       const open = () => {
@@ -301,7 +307,7 @@ const titles = posts.map((p) => ({ t: p.data.title, h: `/posts/${p.id}/`, d: iso
           out.innerHTML = docs
             .map((d, n) => `<li role="option"><a id="r${n}" href="${esc(d.url)}"><strong>${esc(d.meta.title ?? d.url)}</strong><span>${d.excerpt}</span></a></li>`)
             .join('');
-          status.textContent = docs.length ? `${res.results.length} result${res.results.length === 1 ? '' : 's'}` : 'No results.';
+          status.textContent = docs.length ? (res.results.length === 1 ? ui.one : ui.many).replace('{n}', String(res.results.length)) : ui.none;
           q.setAttribute('aria-expanded', String(docs.length > 0));
           mark(docs.length ? 0 : -1);
         });

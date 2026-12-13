@@ -1,5 +1,6 @@
 ---
 import { pageItems, pagePath } from '../lib/posts';
+import { t } from '../i18n';
 
 interface Props {
   currentPage: number;
@@ -9,18 +10,18 @@ const { currentPage, totalPages } = Astro.props;
 ---
 {
   totalPages > 1 && (
-    <nav class="pager mono" id="pager" aria-label="Post pages">
-      {currentPage > 1 ? <a class="pg" href={pagePath(currentPage - 1)} rel="prev" aria-label="Newer posts" title="Newer posts">&lsaquo;</a> : <span class="pg off" aria-hidden="true">&lsaquo;</span>}
+    <nav class="pager mono" id="pager" aria-label={t('pager.label')}>
+      {currentPage > 1 ? <a class="pg" href={pagePath(currentPage - 1)} rel="prev" aria-label={t('pager.newer')} title={t('pager.newer')}>&lsaquo;</a> : <span class="pg off" aria-hidden="true">&lsaquo;</span>}
       {
         pageItems(currentPage, totalPages).map((n) =>
           n === null ? (
             <span class="gap" aria-hidden="true">&hellip;</span>
           ) : (
-            <a class="pg" href={pagePath(n)} aria-current={n === currentPage ? 'page' : undefined} aria-label={`Page ${n}`}>{n}</a>
+            <a class="pg" href={pagePath(n)} aria-current={n === currentPage ? 'page' : undefined} aria-label={t('pager.page', { n })}>{n}</a>
           ),
         )
       }
-      {currentPage < totalPages ? <a class="pg" href={pagePath(currentPage + 1)} rel="next" aria-label="Older posts" title="Older posts">&rsaquo;</a> : <span class="pg off" aria-hidden="true">&rsaquo;</span>}
+      {currentPage < totalPages ? <a class="pg" href={pagePath(currentPage + 1)} rel="next" aria-label={t('pager.older')} title={t('pager.older')}>&rsaquo;</a> : <span class="pg off" aria-hidden="true">&rsaquo;</span>}
     </nav>
   )
 }

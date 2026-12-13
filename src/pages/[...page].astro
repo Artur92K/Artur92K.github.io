@@ -1,6 +1,8 @@
 ---
 import Base from '../layouts/Base.astro';
 import { site } from '../data/site';
+import { t } from '../i18n';
+import { url } from '../lib/url';
 import TermChips from '../components/TermChips.astro';
 import { getPosts, isoDay, PAGE_SIZE, pagePath, readingMinutes } from '../lib/posts';
 import type { GetStaticPaths } from 'astro';
@@ -18,7 +20,7 @@ const { page } = Astro.props;
 const first = page.currentPage === 1;
 const latest = first ? (await getPosts()).slice(0, 5) : [];
 ---
-<Base title={`${site.name} | ${site.tagline}${page.currentPage > 1 ? ` (page ${page.currentPage})` : ''}`} view="list" listPage={page.currentPage} description={`${site.tagline}. Notes on Java, Kotlin, testing and architecture.`}>
+<Base title={`${site.name} | ${site.tagline}${page.currentPage > 1 ? ` (${t('home.page', { n: page.currentPage })})` : ''}`} view="list" listPage={page.currentPage} description={`${site.tagline}. Notes on Java, Kotlin, testing and architecture.`}>
   {
     first ? (
       <>
@@ -36,7 +38,7 @@ const latest = first ? (await getPosts()).slice(0, 5) : [];
         </p>
 
         <section aria-labelledby="h-latest">
-          <h2 id="h-latest" class="label">Latest posts</h2>
+          <h2 id="h-latest" class="label">{t('home.latest')}</h2>
           <ul class="posts">
             {
               latest.map((p, i) => (
@@ -50,7 +52,7 @@ const latest = first ? (await getPosts()).slice(0, 5) : [];
                     <h3><a href={`/posts/${p.id}/`}>{p.data.title}</a></h3>
                     {i === 0 && <p class="ldesc">{p.data.description}</p>}
                     <p class="mono muted lmeta">
-                      <time datetime={isoDay(p.data.date)}>{isoDay(p.data.date)}</time> &middot; {readingMinutes(p)} min read
+                      <time datetime={isoDay(p.data.date)}>{isoDay(p.data.date)}</time> &middot; {t('post.minRead', { n: readingMinutes(p) })}
                     </p>
                     <TermChips post={p} />
                   </div>
@@ -58,11 +60,11 @@ const latest = first ? (await getPosts()).slice(0, 5) : [];
               ))
             }
           </ul>
-          <p class="mono all-posts"><a href="/archives/">All posts &rarr;</a></p>
+          <p class="mono all-posts"><a href={url('/archives/')}>{t('home.allPosts')} &rarr;</a></p>
         </section>
       </>
     ) : (
-      <p class="mono muted">Pick a post from the list.</p>
+      <p class="mono muted">{t('home.pick')}</p>
     )
   }
 </Base>

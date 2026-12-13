@@ -4,6 +4,7 @@ import ArchiveTabs from '../../components/ArchiveTabs.astro';
 import PostsByYear from '../../components/PostsByYear.astro';
 import { getPosts, groupTerms } from '../../lib/posts';
 import { site } from '../../data/site';
+import { t } from '../../i18n';
 import type { GetStaticPaths } from 'astro';
 
 export const getStaticPaths = (async () => {
@@ -13,14 +14,14 @@ export const getStaticPaths = (async () => {
 
 const { term } = Astro.props;
 ---
-<Base title={`${term.name} / Tags / ${site.name}`} description={`Posts tagged ${term.name}.`} activeHref="/tags/">
+<Base title={`${term.name} / ${t('tags.title')} / ${site.name}`} description={t('tags.tagged', { name: term.name })} activeHref="/tags/">
   <div class="arch">
     <ArchiveTabs current="tags" />
-    <nav class="crumbs mono" aria-label="Breadcrumb">
-      <a href="/tags/">Tags</a><span aria-hidden="true"> &rsaquo; </span><span aria-current="page">{term.name}</span>
+    <nav class="crumbs mono" aria-label={t('nav.breadcrumb')}>
+      <a href="/tags/">{t('tags.title')}</a><span aria-hidden="true"> &rsaquo; </span><span aria-current="page">{term.name}</span>
     </nav>
     <h1>{term.name}</h1>
-    <p class="mono muted count">{term.posts.length} {term.posts.length === 1 ? 'post' : 'posts'}</p>
+    <p class="mono muted count">{t(term.posts.length === 1 ? 'count.post' : 'count.posts', { n: term.posts.length })}</p>
     <PostsByYear posts={term.posts} />
   </div>
 </Base>

@@ -5,30 +5,31 @@ import PostsByYear from '../components/PostsByYear.astro';
 import { buildCategoryTree } from '../lib/categories';
 import { getPosts } from '../lib/posts';
 import { site } from '../data/site';
+import { t } from '../i18n';
 
 const posts = await getPosts();
 const tree = buildCategoryTree(posts);
 ---
-<Base title={`Archives / ${site.name}`} description="All posts, grouped by year." activeHref="/archives/">
+<Base title={`${t('archives.title')} / ${site.name}`} description={t('archives.description')} activeHref="/archives/">
   <div class="arch">
     <ArchiveTabs current="archives" />
-    <h1>Archives</h1>
-    <div class="filters" data-pagefind-ignore data-filter data-total={posts.length}>
-      <div class="row" role="group" aria-label="Filter by category">
+    <h1>{t('archives.title')}</h1>
+    <div class="filters" data-pagefind-ignore data-filter data-total={posts.length} data-of={t('count.postsOf', { shown: '{shown}', total: '{total}' })} data-all={t('count.posts', { n: '{total}' })}>
+      <div class="row" role="group" aria-label={t('filter.category')}>
         {
-          tree.map((t) => (
-            <a class="fchip" href={`/categories/${t.slug}/`} data-key={t.slug} aria-pressed="false">
-              {t.name} <span>{t.posts.length}</span>
+          tree.map((node) => (
+            <a class="fchip" href={`/categories/${node.slug}/`} data-key={node.slug} aria-pressed="false">
+              {node.name} <span>{node.posts.length}</span>
             </a>
           ))
         }
-        <button type="button" class="clear mono" hidden>Clear</button>
+        <button type="button" class="clear mono" hidden>{t('filter.clear')}</button>
       </div>
       {
-        tree.filter((t) => t.children.length > 0).map((t) => (
-          <div class="row subrow" role="group" aria-label={`${t.name} subcategories`} data-parent={t.slug} hidden>
-            {t.children.map((c) => (
-              <a class="fchip" href={`/categories/${c.slug}/`} data-key={`${t.slug}/${c.slug}`} aria-pressed="false">
+        tree.filter((node) => node.children.length > 0).map((node) => (
+          <div class="row subrow" role="group" aria-label={t('filter.subcategories', { name: node.name })} data-parent={node.slug} hidden>
+            {node.children.map((c) => (
+              <a class="fchip" href={`/categories/${c.slug}/`} data-key={`${node.slug}/${c.slug}`} aria-pressed="false">
                 {c.name} <span>{c.posts.length}</span>
               </a>
             ))}
@@ -36,7 +37,7 @@ const tree = buildCategoryTree(posts);
         ))
       }
     </div>
-    <p class="mono muted count" id="count" aria-live="polite">{posts.length} posts</p>
+    <p class="mono muted count" id="count" aria-live="polite">{t('count.posts', { n: posts.length })}</p>
     <PostsByYear posts={posts} />
   </div>
 </Base>
@@ -69,7 +70,7 @@ const tree = buildCategoryTree(posts);
         if (match) shown++;
       });
       years.forEach((s) => { s.hidden = !s.querySelector('li:not([hidden])'); });
-      count.textContent = key ? `${shown} of ${total} posts` : `${total} posts`;
+      count.textContent = ((key ? root.dataset.of : root.dataset.all) ?? '').replace('{shown}', String(shown)).replace('{total}', String(total));
       if (push) {
         const url = new URL(location.href);
         if (key) url.searchParams.set('category', key); else url.searchParams.delete('category');

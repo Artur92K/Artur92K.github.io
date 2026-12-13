@@ -5,6 +5,7 @@ import PostsByYear from '../../components/PostsByYear.astro';
 import { buildCategoryPages } from '../../lib/categories';
 import { getPosts, chipSlot } from '../../lib/posts';
 import { site } from '../../data/site';
+import { t } from '../../i18n';
 import type { GetStaticPaths } from 'astro';
 
 export const getStaticPaths = (async () => {
@@ -15,11 +16,11 @@ export const getStaticPaths = (async () => {
 const { term } = Astro.props;
 const n = term.posts.length;
 ---
-<Base title={`${term.name} / Categories / ${site.name}`} description={`Posts in the ${term.name} category.`} activeHref="/categories/">
+<Base title={`${term.name} / ${t('categories.title')} / ${site.name}`} description={t('categories.inCategory', { name: term.name })} activeHref="/categories/">
   <div class="arch">
     <ArchiveTabs current="categories" />
-    <nav class="crumbs mono" aria-label="Breadcrumb">
-      <a href="/categories/">Categories</a>
+    <nav class="crumbs mono" aria-label={t('nav.breadcrumb')}>
+      <a href="/categories/">{t('categories.title')}</a>
       {
         term.parents.map((p, i) => (
           <>
@@ -31,10 +32,10 @@ const n = term.posts.length;
       <span aria-hidden="true"> &rsaquo; </span><span aria-current="page">{term.name}</span>
     </nav>
     <h1>{term.name}</h1>
-    <p class="mono muted count">{n} {n === 1 ? 'post' : 'posts'}</p>
+    <p class="mono muted count">{t(n === 1 ? 'count.post' : 'count.posts', { n })}</p>
     {
       term.children.length > 0 && (
-        <ul class="chips subs" aria-label="Subcategories">
+        <ul class="chips subs" aria-label={t('categories.subLabel')}>
           {term.children.map((c) => (
             <li><a class="chip" data-c={chipSlot(c.name)} href={`/categories/${c.slug}/`}>{c.name} <span>{c.count}</span></a></li>
           ))}

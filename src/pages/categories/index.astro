@@ -4,33 +4,35 @@ import ArchiveTabs from '../../components/ArchiveTabs.astro';
 import { buildCategoryTree, type CategoryNode } from '../../lib/categories';
 import { getPosts, isoDay, type Post } from '../../lib/posts';
 import { site } from '../../data/site';
+import { t } from '../../i18n';
 
 const tree = buildCategoryTree(await getPosts());
-const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
-const total = new Set(tree.flatMap((t) => t.posts)).size;
-const subCount = (t: CategoryNode) => t.children.length;
+const many = { 'count.post': 'count.posts', 'count.category': 'count.categories', 'count.subcategory': 'count.subcategories' } as const;
+const plural = (n: number, one: keyof typeof many) => t(n === 1 ? one : many[one], { n });
+const total = new Set(tree.flatMap((node) => node.posts)).size;
+const subCount = (node: CategoryNode) => node.children.length;
 const items = (posts: Post[]) => posts.map((p) => ({ id: p.id, title: p.data.title, date: isoDay(p.data.date) }));
 ---
-<Base title={`Categories / ${site.name}`} description="Posts grouped by category." activeHref="/categories/">
+<Base title={`${t('categories.title')} / ${site.name}`} description={t('categories.description')} activeHref="/categories/">
   <div class="arch">
     <ArchiveTabs current="categories" />
-    <h1>Categories</h1>
-    <p class="mono muted count">{plural(tree.length, 'category', 'categories')}, {plural(total, 'post')}</p>
+    <h1>{t('categories.title')}</h1>
+    <p class="mono muted count">{plural(tree.length, 'count.category')}, {plural(total, 'count.post')}</p>
     <div class="tree">
       {
-        tree.map((t) => (
+        tree.map((node) => (
           <details open>
             <summary>
-              <a class="n" href={`/categories/${t.slug}/`}>{t.name}</a>
+              <a class="n" href={`/categories/${node.slug}/`}>{node.name}</a>
               <span class="mono muted">
-                {plural(t.posts.length, 'post')}{subCount(t) > 0 && `, ${plural(subCount(t), 'subcategory', 'subcategories')}`}
+                {plural(node.posts.length, 'count.post')}{subCount(node) > 0 && `, ${plural(subCount(node), 'count.subcategory')}`}
               </span>
             </summary>
-            {t.children.map((c) => (
+            {node.children.map((c) => (
               <details class="sub" open>
                 <summary>
                   <a class="n" href={`/categories/${c.slug}/`}>{c.name}</a>
-                  <span class="mono muted">{plural(c.posts.length, 'post')}</span>
+                  <span class="mono muted">{plural(c.posts.length, 'count.post')}</span>
                 </summary>
                 <ul class="plist">
                   {items(c.posts).map((p) => (
@@ -42,9 +44,9 @@ const items = (posts: Post[]) => posts.map((p) => ({ id: p.id, title: p.data.tit
                 </ul>
               </details>
             ))}
-            {t.direct.length > 0 && (
+            {node.direct.length > 0 && (
               <ul class="plist direct">
-                {items(t.direct).map((p) => (
+                {items(node.direct).map((p) => (
                   <li>
                     <time class="mono muted" datetime={p.date}>{p.date}</time>
                     <a href={`/posts/${p.id}/`}>{p.title}</a>

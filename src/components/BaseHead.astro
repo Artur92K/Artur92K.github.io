@@ -3,7 +3,7 @@ import { getImage } from 'astro:assets';
 import { site } from '../data/site';
 import { coverSource } from '../lib/covers';
 import { defaultLocale } from '../i18n';
-import { url } from '../lib/url';
+import { url, feedPath } from '../lib/url';
 import Analytics from './Analytics.astro';
 
 interface Props {
@@ -42,7 +42,7 @@ const ogCover = coverFile && ogSize ? await getImage({ src: coverFile, ...ogSize
 const ogImage = abs(ogCover?.src ?? image?.path ?? site.avatar);
 const ogImageAlt = image ? (image.alt ?? title) : site.name;
 const ogLocale = 'en_US';
-const feedHref = abs(url('/feed.xml').slice(0, -1));
+const feedHref = abs(feedPath());
 const iso = (d: Date): string => d.toISOString();
 
 const author = { '@type': 'Person', name: site.name, url: abs(url('/')), sameAs: [site.github, site.linkedin] };

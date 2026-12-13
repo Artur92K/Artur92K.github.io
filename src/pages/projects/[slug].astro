@@ -1,8 +1,8 @@
 ---
 import type { GetStaticPaths } from 'astro';
 import { getProjects } from '../../lib/projects';
-import { legacyTarget } from '../../lib/legacy';
+import { url } from '../../lib/url';
 
 export const getStaticPaths = (async () => (await getProjects()).map((p) => ({ params: { slug: p.id } }))) satisfies GetStaticPaths;
-return Astro.redirect(legacyTarget(`/projects/${Astro.params.slug}/`), 301);
+return Astro.redirect(url(`/projects/${Astro.params.slug}/`), 301);
 ---

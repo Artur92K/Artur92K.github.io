@@ -2,13 +2,13 @@
 import Base from '../../../layouts/Base.astro';
 import { getProjects } from '../../../lib/projects';
 import { t } from '../../../i18n';
-import { url } from '../../../lib/url';
+import { url, projectPath } from '../../../lib/url';
 import { chipSlot } from '../../../lib/posts';
 
 const projects = await getProjects();
 const recent = projects.slice(0, 5);
 ---
-<Base title={t('projects.title')} description={t('projects.description')} view="detail" activeHref="/projects/">
+<Base title={t('projects.title')} description={t('projects.description')}>
   <h1>{t('projects.title')}</h1>
   <p class="intro">Things I build and tinker with, mostly around developer tooling, including mods for herdr.</p>
   {projects.length === 0 && <p class="muted">{t('projects.empty')}</p>}
@@ -18,7 +18,7 @@ const recent = projects.slice(0, 5);
         <li>
           <span class="dot" data-status={p.data.status} role="img" aria-label={p.data.status}></span>
           <div>
-            <a href={url(`/projects/${p.id}/`)}>{p.data.title}</a>
+            <a href={projectPath(p.id)}>{p.data.title}</a>
             <span class="mono muted"> {p.data.kind} / {p.data.status}</span>
             <p>{p.data.description}</p>
             {p.data.tags.length > 0 && <ul class="chips">{p.data.tags.map((t) => <li class="chip" data-c={chipSlot(t)}>{t}</li>)}</ul>}

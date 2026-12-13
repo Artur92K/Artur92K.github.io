@@ -1,8 +1,8 @@
 ---
 import type { GetStaticPaths } from 'astro';
 import { getPosts, groupTerms } from '../../lib/posts';
-import { legacyTarget } from '../../lib/legacy';
+import { url } from '../../lib/url';
 
 export const getStaticPaths = (async () => groupTerms(await getPosts(), 'tags').map((t) => ({ params: { slug: t.slug } }))) satisfies GetStaticPaths;
-return Astro.redirect(legacyTarget(`/tags/${Astro.params.slug}/`), 301);
+return Astro.redirect(url(`/tags/${Astro.params.slug}/`), 301);
 ---

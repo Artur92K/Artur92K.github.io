@@ -21,7 +21,6 @@ export const lastModifiedIgnoreRevs: readonly string[] = [
   '0e65e69', // Scaffold Astro project and migrate posts to content collection
   'ea4bab2', // Restore Jekyll post structure (dated filenames, front matter)
   'e6ac0bb', // placeholder cover for benefits
-  '388cd9b', // diagrams colour pass (touched anatomy-of-a-green-test)
   'c401e00', // junit6-suspend .mdx -> .md, :::warn callout (format only)
 ];
 

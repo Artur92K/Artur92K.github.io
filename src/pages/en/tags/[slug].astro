@@ -14,7 +14,7 @@ export const getStaticPaths = (async () => {
 
 const { term } = Astro.props;
 ---
-<Base title={`${term.name} / ${t('tags.title')}`} description={t('tags.tagged', { name: term.name })} activeHref="/tags/">
+<Base title={`${term.name} / ${t('tags.title')}`} description={t('tags.tagged', { name: term.name })}>
   <div class="arch">
     <ArchiveTabs current="tags" />
     <nav class="crumbs mono" aria-label={t('nav.breadcrumb')}>

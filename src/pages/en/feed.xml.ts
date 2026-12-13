@@ -4,7 +4,7 @@ import { render } from 'astro:content';
 import { site } from '../../data/site';
 import { feedHtml } from '../../lib/feed-html';
 import { getPosts } from '../../lib/posts';
-import { postPath, url } from '../../lib/url';
+import { postPath, url, feedPath } from '../../lib/url';
 
 /**
  * Atom like the old jekyll-feed output (same elements, same order; <content> now carries the rendered post as escaped HTML), so readers keep their history:
@@ -62,7 +62,7 @@ ${[...new Set(e.post.data.categories)].map((c) => `    <category term="${escapeX
     <name>${authorName}</name>
     <uri>${origin}/</uri>
   </author>
-  <link rel="self" type="application/atom+xml" href="${origin}${url('/feed.xml').slice(0, -1)}"/>
+  <link rel="self" type="application/atom+xml" href="${origin}${feedPath()}"/>
   <link rel="alternate" type="text/html" hreflang="en" href="${origin}${url('/')}"/>
   <generator uri="https://astro.build/">Astro</generator>
   <rights>© ${feedUpdated.getUTCFullYear()} ${authorName}</rights>

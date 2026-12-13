@@ -19,3 +19,7 @@ export function stripLocale(pathname: string, locale: Locale = defaultLocale): s
 export const postPath = (id: string): string => url(`/posts/${id}/`);
 export const tagPath = (slug: string): string => url(`/tags/${slug}/`);
 export const categorySlugPath = (slug: string): string => url(`/categories/${slug}/`);
+
+export const projectPath = (id: string): string => url(`/projects/${id}/`);
+/** File URL of the Atom feed (no trailing slash, unlike page URLs). */
+export const feedPath = (): string => url('/feed.xml').slice(0, -1);

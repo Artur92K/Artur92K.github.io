@@ -1,4 +1,4 @@
 ---
-import { legacyTarget } from '../lib/legacy';
-return Astro.redirect(legacyTarget('/archives/'), 301);
+import { url } from '../lib/url';
+return Astro.redirect(url('/archives/'), 301);
 ---

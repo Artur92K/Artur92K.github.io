@@ -15,7 +15,7 @@ const { Content } = await render(project);
 const { title, status, kind, tags, description, repo } = project.data;
 const link = repo ?? project.data.href ?? site.github;
 ---
-<Base title={title} description={description} view="detail" activeHref="/projects/">
+<Base title={title} description={description}>
   <p class="mono muted crumb"><a href={url('/projects/')}>{t('projects.title')}</a> /</p>
   <h1>{title}</h1>
   <p class="mono muted meta"><span class="dot" data-status={status} role="img" aria-label={status}></span> {status} / {kind}</p>

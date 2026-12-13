@@ -13,7 +13,7 @@ const total = new Set(tree.flatMap((node) => node.posts)).size;
 const subCount = (node: CategoryNode) => node.children.length;
 const items = (posts: Post[]) => posts.map((p) => ({ id: p.id, title: p.data.title, date: isoDay(p.data.date) }));
 ---
-<Base title={t('categories.title')} description={t('categories.description')} activeHref="/categories/">
+<Base title={t('categories.title')} description={t('categories.description')}>
   <div class="arch">
     <ArchiveTabs current="categories" />
     <h1>{t('categories.title')}</h1>

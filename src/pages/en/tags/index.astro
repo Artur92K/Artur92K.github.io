@@ -7,7 +7,7 @@ import { t } from '../../../i18n';
 
 const terms = groupTerms(await getPosts(), 'tags');
 ---
-<Base title={t('tags.title')} description={t('tags.description')} activeHref="/tags/">
+<Base title={t('tags.title')} description={t('tags.description')}>
   <div class="arch">
     <ArchiveTabs current="tags" />
     <h1>{t('tags.title')}</h1>

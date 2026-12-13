@@ -8,7 +8,7 @@ import { url } from './url';
 
 export type Post = CollectionEntry<'posts'>;
 
-export async function getPosts(): Promise<Post[]> {
+async function loadPosts(): Promise<Post[]> {
   const posts = await getCollection('posts', ({ data }) => data.published);
   // Front matter `lastModified`/`last_modified_at` wins; otherwise the git history (see git-lastmod.ts).
   const withDates = posts.map((post) => {
@@ -17,6 +17,10 @@ export async function getPosts(): Promise<Post[]> {
   });
   return withDates.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf() || a.id.localeCompare(b.id));
 }
+
+let postsCache: Promise<Post[]> | undefined;
+/** Published posts, newest first; loaded once per build (dev reloads so content edits show up) (front matter dates + git history are not cheap). */
+export const getPosts = (): Promise<Post[]> => (import.meta.env.DEV ? loadPosts() : (postsCache ??= loadPosts()));
 
 const minutesCache = new Map<string, Promise<number>>();
 

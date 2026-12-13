@@ -11,7 +11,7 @@ import Cover from '../components/Cover.astro';
 import { getPosts, isoDay, PAGE_SIZE, pagePath } from '../lib/posts';
 import { getProjects } from '../lib/projects';
 import { t, defaultLocale } from '../i18n';
-import { url, stripLocale, postPath } from '../lib/url';
+import { url, stripLocale, postPath, feedPath, projectPath } from '../lib/url';
 
 interface Props {
   title: string;
@@ -19,12 +19,10 @@ interface Props {
   /** 'list' = mobile shows the list full screen; 'detail' = mobile shows the page with a Back button. */
   view?: 'list' | 'detail';
   activeSlug?: string | undefined;
-  activeHref?: string | undefined;
   /** List page shown in the panel; defaults to the page containing activeSlug, else 1. */
   listPage?: number;
   /** Post page: headings (h2/h3) for the side-panel table of contents. */
   toc?: MarkdownHeading[];
-  postTitle?: string;
   /** Post page: series indicator shown above the table of contents. */
   series?: { title: string; index: number; total: number } | undefined;
   /** Head metadata, see BaseHead. */
@@ -33,8 +31,8 @@ interface Props {
   image?: ComponentProps<typeof BaseHead>['image'];
   noindex?: boolean;
 }
-const { title, description, view = 'detail', activeSlug, activeHref, listPage, toc = [], postTitle, series, home, article, image, noindex } = Astro.props;
-const tocMode = (activeSlug !== undefined || activeHref === '/about-me/') && toc.length >= 1;
+const { title, description, view = 'detail', activeSlug, listPage, toc = [], series, home, article, image, noindex } = Astro.props;
+const tocMode = toc.length >= 1;
 const path = stripLocale(Astro.url.pathname);
 const section = path.startsWith('/projects/') ? 'projects' : path === '/about-me/' ? 'about' : 'blog';
 const activeProject = path.match(/^\/projects\/([^/]+)\//)?.[1];
@@ -44,7 +42,7 @@ const tabs = [
   { label: t('nav.about'), href: url('/about-me/'), id: 'about' },
 ];
 /** File URL, no trailing slash. */
-const feedHref = url('/feed.xml').slice(0, -1);
+const feedHref = feedPath();
 const posts = await getPosts();
 const projects = section === 'projects' ? await getProjects() : [];
 const ui = { postsPrefix: url('/posts/'), hide: t('side.hideList'), show: t('side.showList'), noIndex: t('search.noIndex'), none: t('search.none'), one: t('search.countOne', { n: '{n}' }), many: t('search.countMany', { n: '{n}' }) };
@@ -52,7 +50,8 @@ const totalPages = Math.max(1, Math.ceil(posts.length / PAGE_SIZE));
 const activeIndex = posts.findIndex((p) => p.id === activeSlug);
 const currentPage = listPage ?? (activeIndex >= 0 ? Math.floor(activeIndex / PAGE_SIZE) + 1 : 1);
 const pagePosts = posts.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
-const titles = posts.map((p) => ({ t: p.data.title, h: postPath(p.id), d: isoDay(p.data.date).slice(2) }));
+const showTitles = !tocMode && section !== 'projects';
+const titles = showTitles ? posts.map((p) => ({ t: p.data.title, h: postPath(p.id), d: isoDay(p.data.date).slice(2) })) : [];
 ---
 <!doctype html>
 <html lang={defaultLocale}>
@@ -91,7 +90,7 @@ const titles = posts.map((p) => ({ t: p.data.title, h: postPath(p.id), d: isoDay
             {
               projects.map((p) => (
                 <li>
-                  <a class="item" href={url(`/projects/${p.id}/`)} aria-current={p.id === activeProject ? 'page' : undefined}>
+                  <a class="item" href={projectPath(p.id)} aria-current={p.id === activeProject ? 'page' : undefined}>
                     <span class="dot" data-status={p.data.status} role="img" aria-label={p.data.status}></span>
                     <span class="t">{p.data.title}</span>
                     <span class="mono muted">{p.data.kind}</span>
@@ -107,7 +106,7 @@ const titles = posts.map((p) => ({ t: p.data.title, h: postPath(p.id), d: isoDay
           <>
         <nav class="toc-side" aria-label={t('post.onThisPage')}>
           {activeSlug !== undefined && <a class="allposts mono" href={pagePath(currentPage)}>&larr; {t('nav.allPosts')}</a>}
-          {postTitle && <p class="ptitle">{postTitle}</p>}
+          <p class="ptitle">{title}</p>
           {series && <p class="series-side mono muted">{series.title} &middot; {t('series.part', { n: series.index + 1, total: series.total })}</p>}
           <h2 class="label">{t('post.onThisPage')}</h2>
           <ol>
@@ -141,7 +140,7 @@ const titles = posts.map((p) => ({ t: p.data.title, h: postPath(p.id), d: isoDay
           </ul>
           <ul id="filter-list" hidden></ul>
           <p id="filter-empty" class="mono muted empty" hidden>{t('filter.noTitles')}</p>
-          <p class="all mono"><a href={url('/archives/')} aria-current={activeHref === '/archives/' ? 'page' : undefined}>{t('nav.archives')} ({posts.length})</a></p>
+          <p class="all mono"><a href={url('/archives/')} aria-current={path === '/archives/' ? 'page' : undefined}>{t('nav.archives')} ({posts.length})</a></p>
           <Pagination currentPage={currentPage} totalPages={totalPages} />
         </nav>
           </>
@@ -167,7 +166,7 @@ const titles = posts.map((p) => ({ t: p.data.title, h: postPath(p.id), d: isoDay
       window.__loadPagefind = () => import(entry);
     </script>
     <script type="application/json" id="ui" set:html={JSON.stringify(ui).replace(/</g, '\\u003c')} />
-    <script type="application/json" id="titles" set:html={JSON.stringify(titles).replace(/</g, '\\u003c')} />
+    {showTitles && <script type="application/json" id="titles" set:html={JSON.stringify(titles).replace(/</g, '\\u003c')} />}
     <script>
       const ui: { postsPrefix: string; hide: string; show: string; noIndex: string; none: string; one: string; many: string } = JSON.parse(document.getElementById('ui')?.textContent ?? '{}');
       // Hide / show the list panel; state kept in localStorage, `b` toggles.
@@ -194,10 +193,11 @@ const titles = posts.map((p) => ({ t: p.data.title, h: postPath(p.id), d: isoDay
       };
       syncToggle();
       toggle?.addEventListener('click', () => setSide(root.dataset.side !== 'hidden'));
+      /** True while the user is typing in a field (single-key shortcuts must not fire). */
+      const isTyping = (t: EventTarget | null) => t instanceof HTMLElement && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
+      const plain = (e: KeyboardEvent) => !e.metaKey && !e.ctrlKey && !e.altKey;
       document.addEventListener('keydown', (e) => {
-        if (e.key !== 'b' || e.metaKey || e.ctrlKey || e.altKey) return;
-        const t = e.target;
-        if (t instanceof HTMLElement && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+        if (e.key !== 'b' || !plain(e) || isTyping(e.target)) return;
         if (document.querySelector('dialog[open]')) return;
         e.preventDefault();
         setSide(root.dataset.side !== 'hidden');
@@ -205,15 +205,11 @@ const titles = posts.map((p) => ({ t: p.data.title, h: postPath(p.id), d: isoDay
 
       // Optional keyboard nav: j / k move focus through the list, Enter opens (plain links).
       const visibleItems = () => Array.from(document.querySelectorAll<HTMLAnchorElement>('#list a.item')).filter((a) => !a.closest('[hidden]'));
-      let items = visibleItems();
       const cur = document.querySelector<HTMLAnchorElement>('#list a[aria-current="page"]');
       cur?.scrollIntoView({ block: 'nearest' });
       document.addEventListener('keydown', (e) => {
-        if (e.key !== 'j' && e.key !== 'k') return;
-        if (e.metaKey || e.ctrlKey || e.altKey) return;
-        const t = e.target;
-        items = visibleItems();
-        if (t instanceof HTMLElement && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+        if ((e.key !== 'j' && e.key !== 'k') || !plain(e) || isTyping(e.target)) return;
+        const items = visibleItems();
         if (document.querySelector('dialog[open]') || items.length === 0) return;
         const i = items.findIndex((a) => a === document.activeElement);
         const start = i >= 0 ? i : cur ? items.indexOf(cur) : -1;
@@ -231,34 +227,26 @@ const titles = posts.map((p) => ({ t: p.data.title, h: postPath(p.id), d: isoDay
       const raw = document.getElementById('titles')?.textContent;
       const all: Array<{ t: string; h: string; d: string }> = raw ? JSON.parse(raw) : [];
       const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c] ?? c);
-      if (input instanceof HTMLInputElement && pageList && !filterList && empty) {
-        // Projects panel: all entries are in the DOM; filter by name.
+      if (input instanceof HTMLInputElement && pageList && empty) {
+        // Projects panel: every entry is in the DOM, filter by text. Posts panel: search all titles (JSON) in a separate list.
         const rowsAll = Array.from(pageList.querySelectorAll('li'));
         input.addEventListener('input', () => {
           const q = input.value.trim().toLowerCase();
-          let n = 0;
-          for (const li of rowsAll) { const hit = !q || (li.textContent ?? '').toLowerCase().includes(q); li.hidden = !hit; if (hit) n++; }
-          empty.hidden = n > 0;
-          items = visibleItems();
-        });
-        input.addEventListener('keydown', (e) => {
-          if (e.key === 'Escape' && input.value) { input.value = ''; input.dispatchEvent(new Event('input')); e.stopPropagation(); }
-          if (e.key === 'ArrowDown') { visibleItems()[0]?.focus(); e.preventDefault(); }
-        });
-      }
-      if (input instanceof HTMLInputElement && pageList && filterList && empty) {
-        input.addEventListener('input', () => {
-          const q = input.value.trim().toLowerCase();
-          const active = q.length > 0;
-          const hits = active ? all.filter((p) => p.t.toLowerCase().includes(q)) : [];
-          filterList.innerHTML = hits
-            .map((p) => `<li><a class="item" href="${p.h}"><span class="t">${esc(p.t)}</span><time class="mono muted">${p.d}</time></a></li>`)
-            .join('');
-          pageList.hidden = active;
-          filterList.hidden = !active;
-          empty.hidden = !(active && hits.length === 0);
-          if (pager) pager.hidden = active;
-          items = visibleItems();
+          if (filterList) {
+            const active = q.length > 0;
+            const hits = active ? all.filter((p) => p.t.toLowerCase().includes(q)) : [];
+            filterList.innerHTML = hits
+              .map((p) => `<li><a class="item" href="${p.h}"><span class="t">${esc(p.t)}</span><time class="mono muted">${p.d}</time></a></li>`)
+              .join('');
+            pageList.hidden = active;
+            filterList.hidden = !active;
+            empty.hidden = !(active && hits.length === 0);
+            if (pager) pager.hidden = active;
+          } else {
+            let n = 0;
+            for (const li of rowsAll) { const hit = !q || (li.textContent ?? '').toLowerCase().includes(q); li.hidden = !hit; if (hit) n++; }
+            empty.hidden = n > 0;
+          }
         });
         input.addEventListener('keydown', (e) => {
           if (e.key === 'Escape' && input.value) { input.value = ''; input.dispatchEvent(new Event('input')); e.stopPropagation(); }
@@ -301,10 +289,8 @@ const titles = posts.map((p) => ({ t: p.data.title, h: postPath(p.id), d: isoDay
       };
       document.querySelectorAll('[data-open-search]').forEach((b) => b.addEventListener('click', open));
       document.addEventListener('keydown', (e) => {
-        const t = e.target;
-        const typing = t instanceof HTMLElement && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
         if ((e.key === 'k' || e.key === 'K') && (e.metaKey || e.ctrlKey)) { e.preventDefault(); open(); return; }
-        if (e.key === '/' && !typing && !e.metaKey && !e.ctrlKey && !e.altKey) { e.preventDefault(); open(); }
+        if (e.key === '/' && plain(e) && !isTyping(e.target)) { e.preventDefault(); open(); }
       });
       if (dlg instanceof HTMLDialogElement && q instanceof HTMLInputElement && out && status) {
         dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
@@ -358,10 +344,8 @@ const titles = posts.map((p) => ({ t: p.data.title, h: postPath(p.id), d: isoDay
     position: sticky; top: var(--bar-h); height: calc(100dvh - var(--bar-h)); display: flex; flex-direction: column;
     background: var(--bg-side); border-right: 1px solid var(--line); font-size: 0.875rem; line-height: 1.35;
   }
-  .side-head { display: flex; justify-content: space-between; align-items: baseline; padding: 1rem 1rem 0.6rem; }
   .name { color: var(--fg-strong); font-weight: 500; font-size: 0.875rem; text-decoration: none; }
   .name:hover { color: var(--accent); }
-  .hint { font-size: 0.6875rem; }
   .list { flex: 1; overflow-y: auto; padding: 0 0.5rem 1rem; overscroll-behavior: contain; }
   .list h2 { margin: 1.1rem 0.5rem 0.4rem; }
   .list ul { list-style: none; margin: 0; padding: 0; }
@@ -405,7 +389,6 @@ const titles = posts.map((p) => ({ t: p.data.title, h: postPath(p.id), d: isoDay
     .side { width: auto; position: static; height: auto; min-height: calc(100dvh - var(--bar-h)); border-right: 0; }
     .list { overflow: visible; }
     .item { padding-block: 0.65rem; font-size: 0.9375rem; }
-    .hint { display: none; }
     .topbar { gap: 0.8rem; }
     .bar-right { margin-left: 0.5rem; }
     body[data-view='detail'] .side { display: none; }
@@ -418,7 +401,6 @@ const titles = posts.map((p) => ({ t: p.data.title, h: postPath(p.id), d: isoDay
   }
 
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .side-head { align-items: center; }
   .searchbtn {
     background: none; border: 1px solid var(--line); border-radius: 5px; color: var(--muted);
     padding: 0.2rem 0.5rem; font-size: 0.75rem; cursor: pointer;

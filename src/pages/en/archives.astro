@@ -10,7 +10,7 @@ import { t } from '../../i18n';
 const posts = await getPosts();
 const tree = buildCategoryTree(posts);
 ---
-<Base title={t('archives.title')} description={t('archives.description')} activeHref="/archives/">
+<Base title={t('archives.title')} description={t('archives.description')}>
   <div class="arch">
     <ArchiveTabs current="archives" />
     <h1>{t('archives.title')}</h1>

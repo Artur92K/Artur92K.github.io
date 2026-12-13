@@ -30,7 +30,7 @@ const sitemapAlias = () => ({
 export default defineConfig({
   site: siteUrl,
   trailingSlash: 'always',
-  redirects: legacyRedirects(features),
+  redirects: legacyRedirects(),
   integrations: [
     mdx(),
     sitemap({

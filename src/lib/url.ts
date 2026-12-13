@@ -1,3 +1,4 @@
+import { legacyUrls } from '../data/legacy-urls';
 import { defaultLocale, type Locale } from '../i18n';
 
 /** Site-relative URL for a path under `/<locale>/`, always with a trailing slash (`trailingSlash: 'always'`). Fragments and queries are kept. */
@@ -24,8 +25,8 @@ export const projectPath = (id: string): string => url(`/projects/${id}/`);
 /** File URL of the Atom feed (no trailing slash, unlike page URLs). */
 export const feedPath = (): string => url('/feed.xml').slice(0, -1);
 
-/** Astro `redirects` map for the old root URLs (no locale prefix) -> their `/en/` pages. Dynamic params are enumerated by the target routes' getStaticPaths. */
-export function legacyRedirects(options: { projects: boolean }): Record<string, string> {
-  const pairs = ['/', '/about-me/', '/archives/', '/tags/', '/categories/', '/projects/', '/posts/[slug]/', '/tags/[slug]/', '/categories/[slug]/', '/projects/[slug]/'].filter((p) => options.projects || !p.startsWith('/projects/'));
-  return Object.fromEntries(pairs.map((from) => [from === '/' ? from : from.slice(0, -1), from === '/' ? url(from) : url(from).slice(0, -1)]));
+/** Astro `redirects` map: every URL of the old site (src/data/legacy-urls.ts, no locale prefix) -> its `/en/` page. */
+export function legacyRedirects(): Record<string, string> {
+  const strip = (path: string): string => (path === '/' ? path : path.slice(0, -1));
+  return Object.fromEntries(legacyUrls.map((from) => [strip(from), strip(url(from))]));
 }

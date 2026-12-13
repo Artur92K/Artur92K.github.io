@@ -4,7 +4,8 @@ import { site } from '../../data/site';
 import Avatar from '../../components/Avatar.astro';
 import { experience, jobSlug } from '../../data/experience';
 import { groupSlug, skills } from '../../data/skills';
-import { navIcons } from '../../lib/nav-icons';
+import Icon from '../../components/Icon.astro';
+import type { TocItem } from '../../lib/toc';
 import { conferences } from '../../data/conferences';
 import { certificates } from '../../data/certificates';
 
@@ -12,16 +13,27 @@ const links = [
   { label: 'GitHub', href: site.github },
   { label: 'LinkedIn', href: site.linkedin },
 ];
-const toc = [
-  { depth: 2, slug: 'welcome', text: 'Welcome!', icon: 'hand' as const },
-  { depth: 2, slug: 'experience', text: 'Experience', icon: 'briefcase' as const },
-  ...experience.map((job) => ({ depth: 3, slug: jobSlug(job), text: job.company, ...(job.logo ? { logo: job.logo } : {}) })),
-  { depth: 2, slug: 'skills', text: 'Skills', icon: 'cog' as const },
-  ...skills.map((g) => ({ depth: 3, slug: groupSlug(g), text: g.name, icon: g.icon })),
-  { depth: 2, slug: 'certificates', text: 'Certificates', icon: 'award' as const },
-  { depth: 2, slug: 'conferences', text: 'Conferences', icon: 'mic' as const },
-  { depth: 2, slug: 'more-about-me', text: 'More About Me', icon: 'dumbbell' as const },
-  { depth: 2, slug: 'achievements', text: 'Achievements', icon: 'trophy' as const },
+/** Each section is declared once: its heading on the page and its table-of-contents entry both come from here. */
+const sections = {
+  welcome: { text: 'Welcome!', icon: 'hand' },
+  experience: { text: 'Experience', icon: 'briefcase' },
+  skills: { text: 'Skills', icon: 'cog' },
+  certificates: { text: 'Certificates', icon: 'award' },
+  conferences: { text: 'Conferences', icon: 'mic' },
+  'more-about-me': { text: 'More About Me', icon: 'dumbbell' },
+  achievements: { text: 'Achievements', icon: 'trophy' },
+} as const;
+const entry = (id: keyof typeof sections): TocItem => ({ depth: 2, slug: id, ...sections[id] });
+const toc: TocItem[] = [
+  entry('welcome'),
+  entry('experience'),
+  ...experience.map((job): TocItem => ({ depth: 3, slug: jobSlug(job), text: job.company, ...(job.logo ? { logo: job.logo } : {}) })),
+  entry('skills'),
+  ...skills.map((g): TocItem => ({ depth: 3, slug: groupSlug(g), text: g.name, icon: g.icon })),
+  entry('certificates'),
+  entry('conferences'),
+  entry('more-about-me'),
+  entry('achievements'),
 ];
 ---
 <Base title="About me" toc={toc}>
@@ -40,7 +52,7 @@ const toc = [
 
     <article class="prose">
       <h1 class="sr">About me</h1>
-      <h2 class="lead" id="welcome"><svg class="ico ico-hand" viewBox="0 0 24 24" aria-hidden="true" focusable="false" set:html={navIcons.hand} />Welcome!</h2>
+      <h2 class="lead" id="welcome"><Icon name={sections.welcome.icon} />{sections.welcome.text}</h2>
       <p>
         Senior Software Engineer and Tech Lead with 10+ years of experience building and leading backend platforms on the JVM (Kotlin, Java, Spring).
         Currently working on the core subscription platform of HBO Max / Max, operating across multiple regions.
@@ -59,7 +71,7 @@ const toc = [
       </p>
       <p>I am also available for mentoring, with over 3 years of experience helping others grow their professional skills in software development and leadership.</p>
 
-      <h2 id="experience"><svg class="ico ico-briefcase" viewBox="0 0 24 24" aria-hidden="true" focusable="false" set:html={navIcons.briefcase} />Experience</h2>
+      <h2 id="experience"><Icon name={sections["experience"].icon} />{sections["experience"].text}</h2>
       <div class="timeline">
         {experience.map((job) => (
           <section class="job">
@@ -74,11 +86,11 @@ const toc = [
         ))}
       </div>
 
-      <h2 id="skills"><svg class="ico ico-cog" viewBox="0 0 24 24" aria-hidden="true" focusable="false" set:html={navIcons.cog} />Skills</h2>
+      <h2 id="skills"><Icon name={sections["skills"].icon} />{sections["skills"].text}</h2>
       <div class="skills">
         {skills.map((g) => (
           <section>
-            <h3 id={groupSlug(g)}><svg class={`ico ico-${g.icon}`} viewBox="0 0 24 24" aria-hidden="true" focusable="false" set:html={navIcons[g.icon]} />{g.name}</h3>
+            <h3 id={groupSlug(g)}><Icon name={g.icon} />{g.name}</h3>
             <ul class="skill-list">
               {g.items.map((item) => (
                 <li class="skill">
@@ -91,17 +103,17 @@ const toc = [
         ))}
       </div>
 
-      <h2 id="certificates"><svg class="ico ico-award" viewBox="0 0 24 24" aria-hidden="true" focusable="false" set:html={navIcons.award} />Certificates</h2>
+      <h2 id="certificates"><Icon name={sections["certificates"].icon} />{sections["certificates"].text}</h2>
       <ul>
         {certificates.map((c) => <li>{c.name}</li>)}
       </ul>
 
-      <h2 id="conferences"><svg class="ico ico-mic" viewBox="0 0 24 24" aria-hidden="true" focusable="false" set:html={navIcons.mic} />Conferences</h2>
+      <h2 id="conferences"><Icon name={sections["conferences"].icon} />{sections["conferences"].text}</h2>
       <ul class="skill-list">
         {conferences.map((c) => <li class="skill">{c.logo && <img class="conf-logo" src={`/assets/icons/conf/${c.logo}`} alt="" width="20" height="20" loading="lazy" decoding="async" />}{c.name}{c.years && <span class="mono muted"> {c.years.join(', ')}</span>}</li>)}
       </ul>
 
-      <h2 id="more-about-me"><svg class="ico ico-dumbbell" viewBox="0 0 24 24" aria-hidden="true" focusable="false" set:html={navIcons.dumbbell} />More About Me</h2>
+      <h2 id="more-about-me"><Icon name={sections["more-about-me"].icon} />{sections["more-about-me"].text}</h2>
       <p>
         Outside of work, I am passionate about martial arts, holding a brown belt in Brazilian Jiu-Jitsu.<br />
         I am an enthusiast of biohacking and maximizing human potential.<br />
@@ -111,7 +123,7 @@ const toc = [
 
       <hr />
 
-      <h2 id="achievements"><svg class="ico ico-trophy" viewBox="0 0 24 24" aria-hidden="true" focusable="false" set:html={navIcons.trophy} />Achievements</h2>
+      <h2 id="achievements"><Icon name={sections["achievements"].icon} />{sections["achievements"].text}</h2>
       <ul>
         <li>
           <p>

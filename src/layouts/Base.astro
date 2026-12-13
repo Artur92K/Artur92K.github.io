@@ -6,7 +6,8 @@ import '../styles/shell.css';
 import { features, site } from '../data/site';
 import type { ComponentProps } from 'astro/types';
 import type { TocItem } from '../lib/toc';
-import { navIcons, type NavIcon } from '../lib/nav-icons';
+import type { NavIcon } from '../lib/nav-icons';
+import Icon from '../components/Icon.astro';
 import BaseHead from '../components/BaseHead.astro';
 import SideProjects from '../components/side/SideProjects.astro';
 import SideToc from '../components/side/SideToc.astro';
@@ -72,9 +73,9 @@ const titles = showTitles ? posts.map((p) => ({ t: p.data.title, h: postPath(p.i
     <a class="skip" href="#main">{t('nav.skip')}</a>
     <header class="topbar">
       <div class="bar-nav">
-        <a class="name" href={url('/')} data-reveal-side><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" set:html={navIcons.home} />{t('nav.home')}</a>
+        <a class="name" href={url('/')} data-reveal-side><Icon name="home" />{t('nav.home')}</a>
         <nav class="tabs" aria-label={t('nav.sections')}>
-          {tabs.map((t) => <a href={t.href} aria-current={t.id === section ? 'page' : undefined} data-reveal-side={t.id !== 'about' ? '' : undefined}><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" set:html={navIcons[t.icon]} />{t.label}</a>)}
+          {tabs.map((t) => <a href={t.href} aria-current={t.id === section ? 'page' : undefined} data-reveal-side={t.id !== 'about' ? '' : undefined}><Icon name={t.icon} />{t.label}</a>)}
         </nav>
       </div>
       <div class="bar-right mono social">

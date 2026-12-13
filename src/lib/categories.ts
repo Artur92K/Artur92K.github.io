@@ -1,13 +1,8 @@
 import { slugify, type Post } from './posts';
 import { categorySlugPath, tagPath } from './url';
 
-/** URL slug of a category name (same rule as tags: lowercase, non-alphanumerics -> '-'). */
-export function categorySlug(name: string): string {
-  return slugify(name);
-}
-
 export function categoryPath(name: string): string {
-  return categorySlugPath(categorySlug(name));
+  return categorySlugPath(slugify(name));
 }
 
 /** `/tags/<slug>/` for a tag name. */
@@ -47,7 +42,7 @@ export function buildCategoryTree(posts: Post[]): CategoryNode[] {
   for (const post of posts) {
     const [top, sub] = post.data.categories;
     if (!top) continue;
-    const topSlug = categorySlug(top);
+    const topSlug = slugify(top);
     const node = tops.get(topSlug) ?? { name: top, slug: topSlug, posts: [], direct: [], children: [] };
     tops.set(topSlug, node);
     node.posts.push(post);
@@ -55,7 +50,7 @@ export function buildCategoryTree(posts: Post[]): CategoryNode[] {
       node.direct.push(post);
       continue;
     }
-    const subSlug = categorySlug(sub);
+    const subSlug = slugify(sub);
     let child = node.children.find((c) => c.slug === subSlug);
     if (!child) {
       child = { name: sub, slug: subSlug, posts: [], direct: [], children: [] };
@@ -106,6 +101,6 @@ export function buildCategoryPages(posts: Post[]): CategoryPage[] {
 export function categoryTokens(post: Post): string[] {
   const [top, sub] = post.data.categories;
   if (!top) return [];
-  const t = categorySlug(top);
-  return sub ? [t, `${t}/${categorySlug(sub)}`] : [t];
+  const t = slugify(top);
+  return sub ? [t, `${t}/${slugify(sub)}`] : [t];
 }

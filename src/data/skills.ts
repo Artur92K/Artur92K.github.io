@@ -1,4 +1,5 @@
 import type { NavIcon } from '../lib/nav-icons';
+import { slugify } from '../lib/slug';
 
 /** Skills for the About page (from the CV), grouped. `icon` = file in public/assets/icons/tech/ (`.svg` unless the name has its own extension) (brand colours; Simple Icons CC0 / Devicon; near-black marks lightened for the dark page). */
 export interface Skill { name: string; icon?: string }
@@ -27,4 +28,4 @@ export const skills: readonly SkillGroup[] = groups.map((g) => ({
 }));
 
 /** Anchor id for a skill group heading (also its table-of-contents entry). */
-export const groupSlug = (g: SkillGroup): string => `skills-${g.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}`;
+export const groupSlug = (g: SkillGroup): string => `skills-${slugify(g.name)}`;

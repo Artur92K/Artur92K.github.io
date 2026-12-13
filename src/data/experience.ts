@@ -1,3 +1,5 @@
+import { slugify } from '../lib/slug';
+
 /** Career timeline for the About page (from the CV; no internal company metrics, by decision). */
 export interface Job {
   company: string;
@@ -11,7 +13,7 @@ export interface Job {
 }
 
 /** Anchor id for a job heading (also its table-of-contents entry). */
-export const jobSlug = (job: Job): string => job.company.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+export const jobSlug = (job: Job): string => slugify(job.company);
 
 export const experience: readonly Job[] = [
   { company: 'Warner Bros.', role: 'Senior Software Engineer', period: 'Nov 2021 – now', logo: '/assets/logos/warner-bros.png', highlights: [

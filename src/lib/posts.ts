@@ -70,10 +70,8 @@ export function chipSlot(name: string): number {
   return h % 6;
 }
 
-/** URL slug for a category/tag name (lowercase, non-alphanumerics collapsed to '-'), as Jekyll/Chirpy did. */
-export function slugify(name: string): string {
-  return name.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-+|-+$/g, '');
-}
+export { slugify } from './slug';
+import { slugify } from './slug';
 
 export interface Term { name: string; slug: string; posts: Post[] }
 

@@ -1,7 +1,7 @@
 ---
 import type { TocItem } from '../../lib/toc';
 import { groupToc } from '../../lib/toc';
-import { navIcons } from '../../lib/nav-icons';
+import TocLink from './TocLink.astro';
 import { t } from '../../i18n';
 import { pagePath } from '../../lib/posts';
 
@@ -27,7 +27,7 @@ const foldable = groups.some((g) => g.children.length > 0);
       groups.map(({ item, children }, n) => (
         <li class:list={[item.depth === 3 && 'sub', children.length > 0 && 'has-children']}>
           <div class="toc-row">
-            <a href={`#${item.slug}`}>{item.icon && <svg class={`ico ico-${item.icon}`} viewBox="0 0 24 24" aria-hidden="true" focusable="false" set:html={navIcons[item.icon]} />}{item.logo && <img class="toc-logo" src={item.logo} alt="" width="20" height="20" loading="lazy" decoding="async" />}{item.text}</a>
+            <TocLink item={item} />
             {children.length > 0 && (
               <button class="toc-fold-btn" type="button" aria-expanded="false" aria-controls={`toc-sub-${n}`} data-name={item.text} aria-label={t('toc.expand', { name: item.text })}>
                 <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m9 6 6 6-6 6" /></svg>
@@ -38,7 +38,7 @@ const foldable = groups.some((g) => g.children.length > 0);
             <div class="toc-sub" id={`toc-sub-${n}`}>
             <ol>
               {children.map((c) => (
-                <li class="sub"><a href={`#${c.slug}`}>{c.icon && <svg class={`ico ico-${c.icon}`} viewBox="0 0 24 24" aria-hidden="true" focusable="false" set:html={navIcons[c.icon]} />}{c.logo && <img class="toc-logo" src={c.logo} alt="" width="20" height="20" loading="lazy" decoding="async" />}{c.text}</a></li>
+                <li class="sub"><TocLink item={c} /></li>
               ))}
             </ol>
             </div>

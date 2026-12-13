@@ -6,8 +6,8 @@ const postsDir = new URL('../content/posts/', import.meta.url);
 /** Front matter value of a top-level scalar key, or undefined. */
 function frontMatterValue(text: string, key: string): string | undefined {
   const block = /^---\r?\n([\s\S]*?)\r?\n---/.exec(text)?.[1] ?? '';
-  const m = new RegExp(`^${key}:\\s*(.+?)\\s*$`, 'm').exec(block);
-  return m?.[1]?.replace(/^["']|["']$/g, '');
+  const m = new RegExp(`^${key}:\\s*(.+?)\\s*(?:#.*)?$`, 'm').exec(block);
+  return m?.[1]?.replace(/^["']|["']$/g, '').trim();
 }
 
 /**

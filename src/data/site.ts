@@ -1,5 +1,8 @@
 export const site = {
   name: 'Artur K',
+  /** Current role line (About page, left of the tagline facts). */
+  role: 'Senior Software Engineer | Tech Lead',
+  stack: 'Java/Kotlin · Spring · Distributed Systems',
   tagline: 'Software Engineer | AI Enthusiast | Problem Solver | Clarity Advocate | Philosophy Explorer',
   avatar: '/assets/img/avatar/avatar.jpg',
   github: 'https://github.com/Artur92K',

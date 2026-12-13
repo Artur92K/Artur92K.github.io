@@ -2,6 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import { site } from '../../data/site';
 import Avatar from '../../components/Avatar.astro';
+import { experience, selectedWork } from '../../data/experience';
 
 const facts = site.tagline.split('|').map((s) => s.trim());
 const links = [
@@ -10,6 +11,8 @@ const links = [
 ];
 const toc = [
   { depth: 2, slug: 'welcome', text: 'Welcome!' },
+  { depth: 2, slug: 'experience', text: 'Experience' },
+  { depth: 2, slug: 'selected-work', text: 'Selected work' },
   { depth: 2, slug: 'more-about-me', text: 'More About Me' },
   { depth: 2, slug: 'achievements', text: 'Achievements' },
 ];
@@ -19,14 +22,15 @@ const toc = [
     <Avatar size={96} />
     <div>
       <p class="name">{site.name}</p>
-      <p class="role">{facts[0]}</p>
+      <p class="role">{site.role}</p>
+      <p class="stack mono muted">{site.stack}</p>
       <ul class="links">
         {links.map((l) => <li><a href={l.href} rel="me noopener">{l.label}<span aria-hidden="true"> ↗</span></a></li>)}
       </ul>
     </div>
   </header>
   <ul class="facts">
-    {facts.slice(1).map((f) => <li>{f}</li>)}
+    {facts.map((f) => <li>{f}</li>)}
   </ul>
 
     <article class="prose">
@@ -46,6 +50,21 @@ const toc = [
         where I shared knowledge and stayed engaged with the latest trends in software engineering.
       </p>
       <p>I am also available for mentoring, with over 3 years of experience helping others grow their professional skills in software development and leadership.</p>
+
+      <h2 id="experience">Experience</h2>
+      <ul class="timeline">
+        {experience.map((job) => (
+          <li>
+            <p class="mono muted period">{job.period}</p>
+            <p><strong>{job.company}</strong>, {job.role}<br />{job.summary}</p>
+          </li>
+        ))}
+      </ul>
+
+      <h2 id="selected-work">Selected work</h2>
+      <ul>
+        {selectedWork.map((w) => <li><strong>{w.title}.</strong> {w.text}</li>)}
+      </ul>
 
       <h2 id="more-about-me">More About Me</h2>
       <p>
@@ -90,6 +109,11 @@ const toc = [
   .who { display: flex; gap: 1.5rem; align-items: center; margin-bottom: 1.5rem; }
   .who :global(img) { display: block; width: 6rem; height: 6rem; flex: none; border-radius: 50%; object-fit: cover; border: 1px solid var(--line); }
   .name { margin: 0 0 0.25rem; font-size: 1.5rem; line-height: 1.15; font-weight: 600; letter-spacing: -0.02em; color: var(--fg-strong); }
+  .stack { margin: 0.15rem 0 0; font-size: 0.8125rem; }
+  .timeline { list-style: none; padding: 0; }
+  .timeline li { margin: 0 0 1.1em; }
+  .timeline p { margin: 0; }
+  .timeline .period { font-size: 0.8125rem; }
   .role { margin: 0; color: var(--muted); font-size: 0.9375rem; }
   ul.links, ul.facts { list-style: none; margin: 0.75rem 0 0; padding: 0; font-size: 0.875rem; }
   ul.links { display: flex; flex-wrap: wrap; gap: 0.35rem 1rem; }

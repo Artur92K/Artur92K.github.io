@@ -32,7 +32,7 @@ const posts = defineCollection({
     comments: z.boolean().default(true),
     /** Shows an "Updated" line (when at least a day after `date`). */
     lastModified: z.coerce.date().optional(),
-  }),
+  }).strict(),
 });
 
 const projects = defineCollection({

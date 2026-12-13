@@ -11,11 +11,10 @@ import { rehypeImg } from './src/plugins/rehype-img.ts';
 import remarkDirective from 'remark-directive';
 import { remarkCallouts } from './src/plugins/remark-callouts.ts';
 import { remarkReadingTime } from './src/plugins/remark-reading-time.ts';
-import { nofollowHosts, siteHost } from './src/data/site.ts';
+import { nofollowHosts, siteHost, siteUrl } from './src/data/site.ts';
 import { url } from './src/lib/url.ts';
 
-const SITE = 'https://patodev.pl';
-const lastmods = postLastmods(SITE);
+const lastmods = postLastmods(siteUrl);
 
 /** Old Google-known address: /sitemap.xml = copy of the generated sitemap-index.xml (which points at sitemap-0.xml). Must run after sitemap(). */
 const sitemapAlias = () => ({
@@ -29,7 +28,7 @@ const sitemapAlias = () => ({
 });
 
 export default defineConfig({
-  site: 'https://patodev.pl',
+  site: siteUrl,
   trailingSlash: 'always',
   integrations: [
     mdx(),

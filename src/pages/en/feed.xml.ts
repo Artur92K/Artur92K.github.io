@@ -1,7 +1,7 @@
 import type { APIContext } from 'astro';
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { render } from 'astro:content';
-import { site } from '../../data/site';
+import { site, siteUrl } from '../../data/site';
 import { feedHtml } from '../../lib/feed-html';
 import { getPosts } from '../../lib/posts';
 import { postPath, url, feedPath } from '../../lib/url';
@@ -19,7 +19,7 @@ const atomDate = (d: Date): string => d.toISOString().replace(/\.\d{3}Z$/, '+00:
 const authorName = 'ArturK';
 
 export async function GET(context: APIContext) {
-  const origin = (context.site ?? new URL('https://patodev.pl')).origin;
+  const origin = (context.site ?? new URL(siteUrl)).origin;
   const posts = await getPosts();
   // Rendered through the Container API (https://docs.astro.build/en/reference/container-reference/), so remark/rehype plugins apply.
   const container = await AstroContainer.create();

@@ -1,6 +1,6 @@
 ---
 import { getImage } from 'astro:assets';
-import { site } from '../data/site';
+import { site, siteUrl } from '../data/site';
 import { coverSource } from '../lib/covers';
 import { defaultLocale } from '../i18n';
 import { url, feedPath } from '../lib/url';
@@ -20,7 +20,7 @@ interface Props {
 }
 
 const { title, description = site.tagline, home = false, article, image, noindex = false } = Astro.props;
-const origin = Astro.site ?? new URL('https://patodev.pl');
+const origin = Astro.site ?? new URL(siteUrl);
 const abs = (path: string): string => new URL(path, origin).href;
 const canonical = abs(Astro.url.pathname);
 const fullTitle = title === site.name ? site.name : `${title} | ${site.name}`;

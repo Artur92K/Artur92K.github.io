@@ -6,8 +6,10 @@ export const site = {
   linkedin: 'https://www.linkedin.com/in/arturkej/',
 } as const;
 
+/** Canonical origin of the site; the single place the domain is written (astro.config.mjs reads it too). */
+export const siteUrl = 'https://patodev.pl';
 /** Canonical hostname of the site (links to it are internal). */
-export const siteHost = 'patodev.pl';
+export const siteHost = new URL(siteUrl).hostname;
 
 /** External hosts (and their subdomains) whose links in post bodies get `rel="nofollow"`. */
 export const nofollowHosts: readonly string[] = ['bairesdev.com'];

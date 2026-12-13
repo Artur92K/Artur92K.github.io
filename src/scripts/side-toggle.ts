@@ -30,3 +30,11 @@ document.addEventListener('keydown', (e) => {
   e.preventDefault();
   setSide(root.dataset.side !== 'hidden');
 });
+
+// Home / Blog / Projects always open with the list panel visible: forget a saved "hidden" before navigating.
+document.querySelectorAll<HTMLAnchorElement>('a[data-reveal-side]').forEach((a) =>
+  a.addEventListener('click', () => {
+    try { localStorage.setItem('side', 'shown'); } catch { /* storage unavailable */ }
+    if (root.dataset.side === 'hidden') setSide(false);
+  }),
+);

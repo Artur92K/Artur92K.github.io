@@ -1,5 +1,6 @@
 ---
 import type { TocItem } from '../../lib/toc';
+import { navIcons } from '../../lib/nav-icons';
 import { t } from '../../i18n';
 import { pagePath } from '../../lib/posts';
 
@@ -19,6 +20,6 @@ const { title, toc, series, activeSlug, currentPage } = Astro.props;
   {series && <p class="series-side mono muted">{series.title} &middot; {t('series.part', { n: series.index + 1, total: series.total })}</p>}
   <h2 class="label">{t('post.onThisPage')}</h2>
   <ol>
-    {toc.map((h) => <li class={h.depth === 3 ? 'sub' : undefined}><a href={`#${h.slug}`}>{h.logo && <img class="toc-logo" src={h.logo} alt="" width="20" height="20" loading="lazy" decoding="async" />}{h.text}</a></li>)}
+    {toc.map((h) => <li class={h.depth === 3 ? 'sub' : undefined}><a href={`#${h.slug}`}>{h.icon && <svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" set:html={navIcons[h.icon]} />}{h.logo && <img class="toc-logo" src={h.logo} alt="" width="20" height="20" loading="lazy" decoding="async" />}{h.text}</a></li>)}
   </ol>
 </nav>

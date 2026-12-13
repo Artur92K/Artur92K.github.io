@@ -1,7 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
 import { site } from '../data/site';
-import { projects, recentActivity } from '../data/projects';
 import { chipSlot, getPosts, isoDay, PAGE_SIZE, pagePath, readingMinutes } from '../lib/posts';
 import type { GetStaticPaths } from 'astro';
 
@@ -15,105 +14,80 @@ export const getStaticPaths = (async ({ paginate }) => {
 }) satisfies GetStaticPaths;
 
 const { page } = Astro.props;
-const latest = page.currentPage === 1 ? (await getPosts())[0] : undefined;
+const first = page.currentPage === 1;
+const latest = first ? (await getPosts()).slice(0, 5) : [];
 ---
-<Base title={`${site.name} | ${site.tagline}${page.currentPage > 1 ? ` (page ${page.currentPage})` : ''}`} view="list" listPage={page.currentPage} description={`${site.tagline}. Notes on Java, Kotlin, testing and architecture, plus open-source projects.`}>
-  <div class="who">
-    <img src={site.avatar} alt="" width="72" height="72" />
-    <div>
-      <h1>{site.name}</h1>
-      <p class="tagline mono muted">{site.tagline}</p>
-    </div>
-  </div>
-  <p class="cta mono social">
-    <a href={site.github} rel="me">GitHub</a> &middot; <a href={site.linkedin} rel="me">LinkedIn</a> &middot; <a href="/feed.xml">RSS</a>
-  </p>
-  <p class="intro">
-    Software engineer and tech lead. Java, Kotlin, distributed systems.
-    Currently at Warner Bros. Discovery (HBO Max). I write here about testing,
-    architecture and the odd JVM detail, and tinker with small tools in the open.
-  </p>
-  <p class="mono muted tip">Pick a post from the list. Keyboard: j / k, then Enter.</p>
-
+<Base title={`${site.name} | ${site.tagline}${page.currentPage > 1 ? ` (page ${page.currentPage})` : ''}`} view="list" listPage={page.currentPage} description={`${site.tagline}. Notes on Java, Kotlin, testing and architecture.`}>
   {
-    latest && (
-      <section aria-labelledby="h-latest">
-        <h2 id="h-latest" class="label">Latest</h2>
-        <article class="latest">
-          {latest.data.image && (
-            <a class="lcover" href={`/posts/${latest.id}/`} tabindex="-1" aria-hidden="true">
-              <img src={latest.data.image.path} alt="" loading="lazy" decoding="async" />
-            </a>
-          )}
-          <h3><a href={`/posts/${latest.id}/`}>{latest.data.title}</a></h3>
-          <p class="ldesc">{latest.data.description}</p>
-          <p class="mono muted lmeta">
-            <time datetime={isoDay(latest.data.date)}>{isoDay(latest.data.date)}</time> &middot; {readingMinutes(latest)} min read
-          </p>
-          <ul class="chips">
-            {[...new Set([...latest.data.categories, ...latest.data.tags])].map((c) => <li class="chip" data-c={chipSlot(c)}>{c}</li>)}
+    first ? (
+      <>
+        <div class="who">
+          <img src={site.avatar} alt="" width="72" height="72" />
+          <div>
+            <h1>{site.name}</h1>
+            <p class="tagline mono muted">{site.tagline}</p>
+          </div>
+        </div>
+        <p class="intro">
+          Software engineer and tech lead. Java, Kotlin, distributed systems.
+          Currently at Warner Bros. Discovery (HBO Max). I write here about testing,
+          architecture and the odd JVM detail.
+        </p>
+
+        <section aria-labelledby="h-latest">
+          <h2 id="h-latest" class="label">Latest posts</h2>
+          <ul class="posts">
+            {
+              latest.map((p, i) => (
+                <li class:list={{ lead: i === 0 }}>
+                  {p.data.image && (
+                    <a class="cover" href={`/posts/${p.id}/`} tabindex="-1" aria-hidden="true">
+                      <img src={p.data.image.path} alt="" loading="lazy" decoding="async" />
+                    </a>
+                  )}
+                  <div class="body">
+                    <h3><a href={`/posts/${p.id}/`}>{p.data.title}</a></h3>
+                    {i === 0 && <p class="ldesc">{p.data.description}</p>}
+                    <p class="mono muted lmeta">
+                      <time datetime={isoDay(p.data.date)}>{isoDay(p.data.date)}</time> &middot; {readingMinutes(p)} min read
+                    </p>
+                    <ul class="chips">
+                      {[...new Set([...p.data.categories, ...p.data.tags])].map((c) => <li class="chip" data-c={chipSlot(c)}>{c}</li>)}
+                    </ul>
+                  </div>
+                </li>
+              ))
+            }
           </ul>
-        </article>
-      </section>
+          <p class="mono all-posts"><a href="/archives/">All posts &rarr;</a></p>
+        </section>
+      </>
+    ) : (
+      <p class="mono muted">Pick a post from the list.</p>
     )
   }
-
-  <section aria-labelledby="h-projects">
-    <h2 id="h-projects" class="label">Projects</h2>
-    <ul class="rows">
-      {
-        projects.map((p) => (
-          <li>
-            <a class="mono" href={p.href}>{p.name}</a>
-            <span>{p.description}</span>
-            <span class="mono muted" data-status={p.status}>{p.status}</span>
-          </li>
-        ))
-      }
-    </ul>
-  </section>
-
-  <section aria-labelledby="h-activity">
-    <h2 id="h-activity" class="label">Recent activity</h2>
-    <ul class="rows act">
-      {
-        recentActivity.map((a) => (
-          <li>
-            <time class="mono muted" datetime={a.date}>{a.date}</time>
-            <span><a href={a.href}>{a.repo}</a> <span class="muted">{a.text}</span></span>
-          </li>
-        ))
-      }
-    </ul>
-  </section>
 </Base>
 
 <style>
   .who { display: flex; gap: 1.2rem; align-items: center; margin: 0 0 0.9rem; }
   .who img { width: 72px; height: 72px; border-radius: 50%; flex: none; }
   h1 { font-size: 2.6rem; line-height: 1.05; letter-spacing: -0.03em; margin: 0 0 0.4rem; }
-  .cta { margin: 0 0 1.4rem; color: var(--muted); }
-  .latest { margin-top: 0.2rem; }
-  .lcover { display: block; margin-bottom: 1rem; }
-  .lcover img { display: block; width: 100%; height: auto; max-height: 18rem; aspect-ratio: 16 / 7; object-fit: cover; border-radius: 4px; border: 0; }
-  .latest h3 { font-size: 1.6rem; line-height: 1.2; margin: 0 0 0.5rem; }
-  .latest h3 a { color: var(--fg-strong); text-decoration: none; }
-  .latest h3 a:hover { color: var(--accent); }
-  .ldesc { margin: 0 0 0.6rem; line-height: 1.6; }
-  .lmeta { margin: 0 0 0.6rem; }
   .tagline { margin: 0; font-size: 0.8125rem; line-height: 1.5; }
   .intro { font-size: 1.0625rem; line-height: 1.7; margin: 0; }
-  .tip { margin: 0.8rem 0 0; }
   section { margin-top: 2.8rem; }
-  h2 { margin: 0 0 0.7rem; }
-  .rows { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
-  .rows li a { color: var(--accent); }
-  .rows li { display: grid; grid-template-columns: 13rem 1fr auto; gap: 1rem; align-items: baseline; padding: 0.6rem 0; border-bottom: 1px solid var(--line); font-size: 0.9375rem; }
-  .rows.act li { grid-template-columns: 6.6rem 1fr; }
-  [data-status='active'] { color: var(--accent); }
-  @media (max-width: 40rem) {
-    .rows li { grid-template-columns: 1fr auto; }
-    .rows li > span:nth-child(2) { grid-column: 1 / -1; grid-row: 2; }
-    .rows.act li { grid-template-columns: 1fr; }
-  }
+  h2 { margin: 0 0 0.9rem; }
+  .posts { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+  .posts > li { display: flex; gap: 1rem; padding: 1rem 0; border-bottom: 1px solid var(--line); }
+  .cover { flex: none; display: block; }
+  .cover img { display: block; width: 88px; height: 88px; object-fit: cover; border-radius: 4px; border: 0; }
+  .body { min-width: 0; flex: 1; }
+  .posts h3 { font-size: 1.1rem; line-height: 1.3; margin: 0 0 0.3rem; }
+  .posts h3 a { color: var(--fg-strong); text-decoration: none; }
+  .posts h3 a:hover { color: var(--accent); }
+  .lmeta { margin: 0 0 0.5rem; }
+  .ldesc { margin: 0 0 0.5rem; line-height: 1.6; }
+  .lead { flex-direction: column; }
+  .lead .cover img { width: 100%; height: auto; max-height: 18rem; aspect-ratio: 16 / 7; }
+  .lead h3 { font-size: 1.5rem; line-height: 1.2; }
+  .all-posts { margin: 1.2rem 0 0; }
 </style>

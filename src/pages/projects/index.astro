@@ -1,38 +1,38 @@
 ---
 import Base from '../../layouts/Base.astro';
-import { projects, recentActivity } from '../../data/projects';
+import { projects } from '../../data/projects';
+import { chipSlot } from '../../lib/posts';
 import { site } from '../../data/site';
+
+const recent = projects.slice(0, 5);
 ---
 <Base title={`Projects / ${site.name}`} description="Tools, mods and experiments." view="detail" activeHref="/projects/">
   <h1>Projects</h1>
   <p class="intro">Things I build and tinker with, mostly around developer tooling, including mods for herdr. All entries below are <strong>placeholders</strong> until real projects land.</p>
   <ul class="plist">
     {
-      projects.map((p) => (
+      recent.map((p) => (
         <li>
           <span class="dot" data-status={p.status} role="img" aria-label={p.status}></span>
           <div>
             <a href={`/projects/${p.slug}/`}>{p.name}</a>
             <span class="mono muted"> {p.kind} / {p.status}</span>
             <p>{p.description}</p>
+            {p.tags.length > 0 && <ul class="chips">{p.tags.map((t) => <li class="chip" data-c={chipSlot(t)}>{t}</li>)}</ul>}
           </div>
         </li>
       ))
     }
   </ul>
-  <h2 class="label">Recent activity (placeholder)</h2>
-  <ul class="plain mono">
-    {recentActivity.map((a) => <li><time class="muted" datetime={a.date}>{a.date}</time> <a href={a.href}>{a.repo}</a> <span class="muted">{a.text}</span></li>)}
-  </ul>
+  {projects.length > 5 && <p class="mono"><a href="/projects/#side">All projects &rarr;</a></p>}
 </Base>
 
 <style>
   h1 { font-size: 1.9rem; margin: 0 0 0.8rem; }
   .intro { margin: 0 0 2rem; }
-  .plist, .plain { list-style: none; margin: 0 0 2.4rem; padding: 0; }
-  .plist li { display: flex; gap: 0.8rem; padding: 0.9rem 0; border-top: 1px solid var(--line); }
-  .plist li:last-child { border-bottom: 1px solid var(--line); }
+  .plist { list-style: none; margin: 0 0 1.6rem; padding: 0; }
+  .plist > li { display: flex; gap: 0.8rem; padding: 0.9rem 0; border-top: 1px solid var(--line); }
+  .plist > li:last-child { border-bottom: 1px solid var(--line); }
   .plist .dot { margin-top: 0.55rem; }
-  .plist p { margin: 0.2rem 0 0; color: var(--muted); }
-  .plain li { padding: 0.25rem 0; }
+  .plist p { margin: 0.2rem 0 0.5rem; color: var(--muted); }
 </style>

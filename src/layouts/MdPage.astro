@@ -15,9 +15,6 @@ const isAbout = Astro.url.pathname === '/about-me/';
         <div>
           <p class="name">{site.name}</p>
           <p class="tagline mono muted">{site.tagline}</p>
-          <p class="links mono social">
-            <a href={site.github} rel="me">GitHub</a> &middot; <a href={site.linkedin} rel="me">LinkedIn</a> &middot; <a href="/feed.xml">RSS</a>
-          </p>
         </div>
       </header>
     )
@@ -33,7 +30,6 @@ const isAbout = Astro.url.pathname === '/about-me/';
   .who { display: flex; gap: 1.4rem; align-items: center; margin: 0 0 2.5rem; padding-bottom: 2rem; border-bottom: 1px solid var(--line); }
   .who img { width: 112px; height: 112px; border-radius: 50%; flex: none; object-fit: cover; }
   .who .name { margin: 0 0 0.4rem; font-size: 2rem; line-height: 1.1; font-weight: 600; letter-spacing: -0.02em; color: var(--fg-strong); }
-  .tagline { margin: 0 0 0.7rem; font-size: 0.8125rem; line-height: 1.5; }
-  .links { margin: 0; color: var(--muted); }
+  .tagline { margin: 0; font-size: 0.8125rem; line-height: 1.5; }
   @media (max-width: 30rem) { .who { flex-direction: column; align-items: flex-start; } }
 </style>

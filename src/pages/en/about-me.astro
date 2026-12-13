@@ -4,7 +4,6 @@ import { site } from '../../data/site';
 import Avatar from '../../components/Avatar.astro';
 import { experience, jobSlug, selectedWork } from '../../data/experience';
 
-const facts = site.tagline.split('|').map((s) => s.trim());
 const links = [
   { label: 'GitHub', href: site.github },
   { label: 'LinkedIn', href: site.linkedin },
@@ -30,9 +29,7 @@ const toc = [
       </ul>
     </div>
   </header>
-  <ul class="facts">
-    {facts.map((f) => <li>{f}</li>)}
-  </ul>
+  <p class="facts">{site.tagline}</p>
 
     <article class="prose">
       <h1 class="sr">About me</h1>
@@ -121,11 +118,10 @@ const toc = [
   .job p { margin: 0 0 0.3em; }
   .job .period { font-size: 0.8125rem; }
   .role { margin: 0; color: var(--muted); font-size: 0.9375rem; }
-  ul.links, ul.facts { list-style: none; margin: 0.75rem 0 0; padding: 0; font-size: 0.875rem; }
+  ul.links { list-style: none; margin: 0.75rem 0 0; padding: 0; font-size: 0.875rem; }
   ul.links { display: flex; flex-wrap: wrap; gap: 0.35rem 1rem; }
   ul.links a { color: var(--accent); text-decoration: none; }
   ul.links a:hover { text-decoration: underline; }
-  ul.facts { margin: 0 0 2rem; padding: 0 0 1.5rem; border-bottom: 1px solid var(--line); color: var(--muted); }
-  ul.facts li + li { margin-top: 0.4rem; }
+  .facts { margin: 0 0 2rem; padding: 0 0 1.5rem; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 0.875rem; }
   .prose > :first-child { margin-top: 0; }
 </style>

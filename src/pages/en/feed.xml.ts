@@ -1,21 +1,68 @@
-import rss from '@astrojs/rss';
 import type { APIContext } from 'astro';
 import { site } from '../../data/site';
 import { getPosts } from '../../lib/posts';
-import { postPath } from '../../lib/url';
+import { postPath, url } from '../../lib/url';
+
+/**
+ * Atom 1:1 with the old jekyll-feed output (same elements, same order), so readers keep their history:
+ * - entry <id> keeps the OLD address `https://patodev.pl/posts/<slug>/` (readers dedupe by id); <link> is the new /en/ URL.
+ * - <updated> = lastModified, else date (never the build time), so the feed is reproducible.
+ */
+const escapeXml = (s: string): string =>
+  s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;');
+/** `2026-10-18T07:00:00+00:00`, the format jekyll-feed used. */
+const atomDate = (d: Date): string => d.toISOString().replace(/\.\d{3}Z$/, '+00:00');
+/** The old feed named the author "ArturK" (Chirpy social name), not the site name "Artur K"; kept for reader continuity. */
+const authorName = 'ArturK';
 
 export async function GET(context: APIContext) {
+  const origin = (context.site ?? new URL('https://patodev.pl')).origin;
   const posts = await getPosts();
-  return rss({
-    title: site.name,
-    description: site.tagline,
-    site: context.site ?? 'https://patodev.pl',
-    items: posts.map((post) => ({
+  const entries = posts.map((post) => {
+    const link = `${origin}${postPath(post.id)}`;
+    return {
       title: post.data.title,
-      description: post.data.description,
-      pubDate: post.data.date,
-      link: postPath(post.id),
-      categories: post.data.tags,
-    })),
+      link,
+      id: `${origin}/posts/${post.id}/`,
+      published: post.data.date,
+      updated: post.data.lastModified ?? post.data.date,
+      post,
+    };
   });
+  const feedUpdated = entries.reduce((max, e) => (e.updated > max ? e.updated : max), new Date(0));
+  const entryXml = entries
+    .map(
+      (e) => `  <entry>
+    <title>${escapeXml(e.title)}</title>
+    <link href="${escapeXml(e.link)}" rel="alternate" type="text/html" title="${escapeXml(e.title)}"/>
+    <published>${atomDate(e.published)}</published>
+    <updated>${atomDate(e.updated)}</updated>
+    <id>${escapeXml(e.id)}</id>
+    <content type="text/html" src="${escapeXml(e.link)}"/>
+    <author>
+      <name>${authorName}</name>
+    </author>
+${[...new Set(e.post.data.categories)].map((c) => `    <category term="${escapeXml(c)}"/>\n`).join('')}    <summary>${escapeXml(e.post.data.description)}</summary>
+  </entry>`,
+    )
+    .join('\n');
+  const xml = `<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <id>${origin}/</id>
+  <title>${escapeXml(site.name)}</title>
+  <subtitle>${escapeXml(site.tagline)}</subtitle>
+  <updated>${atomDate(feedUpdated)}</updated>
+  <author>
+    <name>${authorName}</name>
+    <uri>${origin}/</uri>
+  </author>
+  <link rel="self" type="application/atom+xml" href="${origin}${url('/feed.xml').slice(0, -1)}"/>
+  <link rel="alternate" type="text/html" hreflang="en" href="${origin}${url('/')}"/>
+  <generator uri="https://astro.build/">Astro</generator>
+  <rights>© ${feedUpdated.getUTCFullYear()} ${authorName}</rights>
+  <icon>${origin}/assets/img/favicons/favicon.ico</icon>
+${entryXml}
+</feed>
+`;
+  return new Response(xml, { headers: { 'Content-Type': 'application/atom+xml; charset=utf-8' } });
 }

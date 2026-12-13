@@ -2,6 +2,6 @@
 export interface Certificate { name: string }
 
 export const certificates: readonly Certificate[] = [
-  { name: 'Certificate: AI Skills of Tomorrow 3.0' },
+  { name: 'AI Skills of Tomorrow 3.0' },
   { name: 'Equinix Secure Software Development Training' },
 ];

@@ -21,7 +21,7 @@ const foldable = groups.some((g) => g.children.length > 0);
   {activeSlug !== undefined && <a class="allposts mono" href={pagePath(currentPage)}>&larr; {t('nav.allPosts')}</a>}
   <p class="ptitle">{title}</p>
   {series && <p class="series-side mono muted">{series.title} &middot; {t('series.part', { n: series.index + 1, total: series.total })}</p>}
-  {foldable && <button class="toc-all mono" type="button" aria-pressed="false">{t('toc.expandAll')}</button>}
+  {foldable && <button class="toc-all mono" type="button">{t('toc.expandAll')}</button>}
   <ol>
     {
       groups.map(({ item, children }, n) => (
@@ -35,7 +35,7 @@ const foldable = groups.some((g) => g.children.length > 0);
             )}
           </div>
           {children.length > 0 && (
-            <div class="toc-sub" id={`toc-sub-${n}`} data-open="false" inert>
+            <div class="toc-sub" id={`toc-sub-${n}`}>
             <ol>
               {children.map((c) => (
                 <li class="sub"><a href={`#${c.slug}`}>{c.icon && <svg class={`ico ico-${c.icon}`} viewBox="0 0 24 24" aria-hidden="true" focusable="false" set:html={navIcons[c.icon]} />}{c.logo && <img class="toc-logo" src={c.logo} alt="" width="20" height="20" loading="lazy" decoding="async" />}{c.text}</a></li>

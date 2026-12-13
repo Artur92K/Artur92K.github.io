@@ -64,6 +64,17 @@ html[data-side='hidden'] .side-toggle { left: 0; border-left: 0; border-radius: 
 .back { display: none; }
 main { width: min(100% - 4rem, var(--measure)); margin: 0 auto; padding: 4rem 0 6rem; }
 
+/* The centred 3-column bar needs about 56rem; below that, one flex row with the icons at the right edge. */
+@media (max-width: 56rem) {
+  .topbar { display: flex; gap: 0.8rem; }
+  .bar-nav { gap: 0.8rem; }
+  .bar-right { margin-left: auto; }
+}
+/* Phones: icons next to Home / Blog / About would push the right-hand icons out of view. */
+@media (max-width: 40rem) {
+  .bar-nav .ico { display: none; }
+}
+
 @media (max-width: 52rem) {
   .shell { display: block; }
   .side-toggle { display: none; }
@@ -71,10 +82,6 @@ main { width: min(100% - 4rem, var(--measure)); margin: 0 auto; padding: 4rem 0 
   .side { width: auto; position: static; height: auto; min-height: calc(100dvh - var(--bar-h)); border-right: 0; }
   .list { overflow: visible; }
   .item { padding-block: 0.65rem; font-size: 0.9375rem; }
-  /* Narrow screens: no room to centre, back to a single row. */
-  .topbar { display: flex; gap: 0.8rem; }
-  .bar-nav { gap: 0.8rem; }
-  .bar-right { margin-left: auto; }
   body[data-view='detail'] .side { display: none; }
   body[data-view='list'] .pane { display: none; }
   .back {
@@ -114,8 +121,9 @@ main { width: min(100% - 4rem, var(--measure)); margin: 0 auto; padding: 4rem 0 
 .toc-row > a { flex: 1; min-width: 0; }
 .toc-side ol ol { margin: 0; }
 /* Smooth fold: the wrapper animates its row from 0fr to 1fr, the list inside clips its content. */
-.toc-sub { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows 0.32s ease, opacity 0.25s ease; }
-.toc-sub[data-open='true'] { grid-template-rows: 1fr; opacity: 1; }
+.toc-sub { display: grid; grid-template-rows: 1fr; transition: grid-template-rows 0.32s ease, opacity 0.25s ease; }
+/* Folded only when scripts run (`js` on <html>, set in the head); without them every entry stays visible. */
+.js .toc-sub:not([data-open='true']) { grid-template-rows: 0fr; opacity: 0; }
 .toc-sub > ol { min-height: 0; overflow: hidden; }
 @media (prefers-reduced-motion: reduce) { .toc-sub { transition: none; } }
 .toc-fold-btn {

@@ -63,7 +63,8 @@ const titles = showTitles ? posts.map((p) => ({ t: p.data.title, h: postPath(p.i
   <head>
     <BaseHead title={title} description={description} home={home} article={article} image={image} noindex={noindex} />
     <script is:inline define:vars={{ postsPrefix: url('/posts/'), aboutPath: url('/about-me/') }}>
-      // Restore the list-panel state before first paint (no flash). Post pages always open expanded.
+      // `js` lets CSS fold ToC sections only when scripts can unfold them; then restore the list-panel state before first paint (no flash). Post pages always open expanded.
+      document.documentElement.classList.add('js');
       try { document.documentElement.dataset.side = !location.pathname.startsWith(postsPrefix) && location.pathname !== aboutPath && localStorage.getItem('side') === 'hidden' ? 'hidden' : 'shown'; } catch { document.documentElement.dataset.side = 'shown'; }
     </script>
   </head>

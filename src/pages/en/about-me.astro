@@ -20,7 +20,6 @@ const toc = [
   ...skills.map((g) => ({ depth: 3, slug: groupSlug(g), text: g.name, icon: g.icon })),
   { depth: 2, slug: 'certificates', text: 'Certificates', icon: 'award' as const },
   { depth: 2, slug: 'conferences', text: 'Conferences', icon: 'mic' as const },
-  { depth: 2, slug: 'looking-for', text: "What I'm looking for", icon: 'target' as const },
   { depth: 2, slug: 'more-about-me', text: 'More About Me', icon: 'dumbbell' as const },
   { depth: 2, slug: 'achievements', text: 'Achievements', icon: 'trophy' as const },
 ];
@@ -50,6 +49,10 @@ const toc = [
       <p>
         Focus: event-driven architecture, Kubernetes/AWS, observability, and mentoring. I shape architecture decisions across teams
         and drive AI-assisted engineering adoption (agentic workflows, MCP integrations, shared skills and plugins).
+      </p>
+      <p>
+        What I'm looking for: a JVM platform (Java/Kotlin) role with microservices and a modern tech stack, in a multicultural environment with high-caliber engineers.
+        Open to employment contracts (UoP) or B2B, remote or hybrid in Warsaw, or fully remote across EU/US.
       </p>
       <p>
         I hold a Master of Science degree in Electronics and Telecommunications from the Military University of Technology in Warsaw.
@@ -97,10 +100,6 @@ const toc = [
       <ul class="skill-list">
         {conferences.map((c) => <li class="skill">{c.name}{c.years && <span class="mono muted"> {c.years.join(', ')}</span>}</li>)}
       </ul>
-
-      <h2 id="looking-for"><svg class="ico ico-target" viewBox="0 0 24 24" aria-hidden="true" focusable="false" set:html={navIcons.target} />What I'm looking for</h2>
-      <p>A JVM platform (Java/Kotlin) role with microservices and a modern tech stack, in a multicultural environment with high-caliber engineers.</p>
-      <p>Open to employment contracts (UoP) or B2B, remote or hybrid in Warsaw, or fully remote across EU/US.</p>
 
       <h2 id="more-about-me"><svg class="ico ico-dumbbell" viewBox="0 0 24 24" aria-hidden="true" focusable="false" set:html={navIcons.dumbbell} />More About Me</h2>
       <p>

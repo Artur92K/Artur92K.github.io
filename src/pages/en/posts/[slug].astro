@@ -6,7 +6,7 @@ import { coverSizes } from '../../../data/site';
 import Toc from '../../../components/Toc.astro';
 import Base from '../../../layouts/Base.astro';
 import TermChips from '../../../components/TermChips.astro';
-import { getPosts, isoDay, readingMinutes } from '../../../lib/posts';
+import { getPosts, isoDay, readingMinutes, updatedDate } from '../../../lib/posts';
 
 export async function getStaticPaths() {
   const posts = await getPosts();
@@ -15,7 +15,8 @@ export async function getStaticPaths() {
 
 const { post } = Astro.props;
 const { Content, headings } = await render(post);
-const minutes = readingMinutes(post);
+const minutes = await readingMinutes(post);
+const updated = updatedDate(post);
 const tocItems = headings.filter((h) => h.depth === 2 || h.depth === 3);
 const coverPath = post.data.image?.path;
 const cover = coverPath ? coverSizes[coverPath] : undefined;
@@ -30,7 +31,7 @@ const showToc = tocItems.length >= 1;
         {site.name} ·
         <time datetime={isoDay(post.data.date)}>{isoDay(post.data.date)}</time>
         · {t('post.minRead', { n: minutes })}
-        {post.data.lastModified && <> · {t('post.updated')} <time datetime={isoDay(post.data.lastModified)}>{isoDay(post.data.lastModified)}</time></>}
+        {updated && <> · {t('post.updated')} <time datetime={isoDay(updated)}>{isoDay(updated)}</time></>}
       </p>
       <TermChips post={post} />
     </header>

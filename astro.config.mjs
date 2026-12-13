@@ -1,6 +1,11 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
 import mdx from '@astrojs/mdx';
+import { unified } from '@astrojs/markdown-remark';
+import { rehypeLinks } from './src/plugins/rehype-links.ts';
+import { remarkReadingTime } from './src/plugins/remark-reading-time.ts';
+import { nofollowHosts, siteHost } from './src/data/site.ts';
+import { url } from './src/lib/url.ts';
 
 export default defineConfig({
   site: 'https://patodev.pl',
@@ -16,5 +21,12 @@ export default defineConfig({
   },
   markdown: {
     shikiConfig: { theme: 'vitesse-black', wrap: false },
+    // Sätteri (default) has no rehype plugins; unified() keeps Shiki, GFM, smartypants defaults.
+    processor: unified({
+      remarkPlugins: [remarkReadingTime],
+      rehypePlugins: [
+        [rehypeLinks, { siteHost, nofollowHosts, localizePrefixes: ['/posts/'], localize: url }],
+      ],
+    }),
   },
 });

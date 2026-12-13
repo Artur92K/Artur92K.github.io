@@ -19,6 +19,7 @@ export const getStaticPaths = (async ({ paginate }) => {
 const { page } = Astro.props;
 const first = page.currentPage === 1;
 const latest = first ? (await getPosts()).slice(0, 5) : [];
+const latestMinutes = await Promise.all(latest.map(readingMinutes));
 ---
 <Base title={`${site.name} | ${site.tagline}${page.currentPage > 1 ? ` (${t('home.page', { n: page.currentPage })})` : ''}`} view="list" listPage={page.currentPage} description={`${site.tagline}. Notes on Java, Kotlin, testing and architecture.`}>
   {
@@ -52,7 +53,7 @@ const latest = first ? (await getPosts()).slice(0, 5) : [];
                     <h3><a href={postPath(p.id)}>{p.data.title}</a></h3>
                     {i === 0 && <p class="ldesc">{p.data.description}</p>}
                     <p class="mono muted lmeta">
-                      <time datetime={isoDay(p.data.date)}>{isoDay(p.data.date)}</time> &middot; {t('post.minRead', { n: readingMinutes(p) })}
+                      <time datetime={isoDay(p.data.date)}>{isoDay(p.data.date)}</time> &middot; {t('post.minRead', { n: latestMinutes[i] ?? 1 })}
                     </p>
                     <TermChips post={p} />
                   </div>

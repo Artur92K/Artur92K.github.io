@@ -1,4 +1,6 @@
-import { getCollection, type CollectionEntry } from 'astro:content';
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import { lastModifiedIgnoreRevs } from '../data/site';
+import { gitLastModified } from './git-lastmod';
 import { warsawDay } from './jekyll-date';
 import { url } from './url';
 
@@ -6,15 +8,35 @@ export type Post = CollectionEntry<'posts'>;
 
 export async function getPosts(): Promise<Post[]> {
   const posts = await getCollection('posts', ({ data }) => data.published);
-  return posts.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf() || a.id.localeCompare(b.id));
+  // Front matter `lastModified`/`last_modified_at` wins; otherwise the git history (see git-lastmod.ts).
+  const withDates = posts.map((post) => {
+    const lastModified = post.data.lastModified ?? (post.filePath ? gitLastModified(post.filePath, lastModifiedIgnoreRevs) : undefined);
+    return lastModified ? { ...post, data: { ...post.data, lastModified } } : post;
+  });
+  return withDates.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf() || a.id.localeCompare(b.id));
 }
 
-export function wordCount(post: Post): number {
-  return (post.body ?? '').split(/\s+/).filter(Boolean).length;
+const minutesCache = new Map<string, Promise<number>>();
+
+/** Reading time in minutes, computed by the `remarkReadingTime` plugin (stored as `minutesRead` in the rendered frontmatter). */
+export function readingMinutes(post: Post): Promise<number> {
+  let minutes = minutesCache.get(post.id);
+  if (!minutes) {
+    minutes = render(post).then(({ remarkPluginFrontmatter }) => {
+      const n = Number(remarkPluginFrontmatter['minutesRead']);
+      return Number.isFinite(n) && n > 0 ? n : 1;
+    });
+    minutesCache.set(post.id, minutes);
+  }
+  return minutes;
 }
 
-export function readingMinutes(post: Post): number {
-  return Math.max(1, Math.round(wordCount(post) / 220));
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** `lastModified` when it is at least one day later than `date`; otherwise undefined (no "Updated" line). */
+export function updatedDate(post: Post): Date | undefined {
+  const { date, lastModified } = post.data;
+  return lastModified && lastModified.valueOf() - date.valueOf() >= DAY_MS ? lastModified : undefined;
 }
 
 export function isoDay(date: Date): string {

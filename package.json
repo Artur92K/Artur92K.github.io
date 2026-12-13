@@ -9,21 +9,31 @@
     "preview": "astro preview",
     "check": "astro check",
     "astro": "astro",
+    "test": "node --test tests/",
     "check:urls": "node scripts/check-urls.ts",
     "index": "astro build --outDir node_modules/.cache/pf-site && pagefind --site node_modules/.cache/pf-site --output-path public/pagefind",
     "predev": "test -d public/pagefind || npm run index"
   },
   "dependencies": {
     "@astrojs/check": "^0.9.12",
+    "@astrojs/markdown-remark": "^7.4.0",
     "@astrojs/mdx": "^8.2.0",
     "@astrojs/rss": "^4.0.20",
+    "@astrojs/sitemap": "^3.7.8",
     "@fontsource-variable/geist": "^5.3.1",
     "@fontsource-variable/geist-mono": "^5.3.1",
     "astro": "^7.5.1",
+    "mdast-util-to-string": "^4.0.0",
+    "reading-time": "^1.5.0",
     "typescript": "^6.0.3"
   },
   "devDependencies": {
+    "@types/hast": "^3.0.5",
+    "@types/mdast": "^4.0.4",
     "@types/node": "^26.6.12",
-    "pagefind": "^1.6.0"
+    "@types/unist": "^3.0.3",
+    "pagefind": "^1.6.0",
+    "unist-util-visit": "^5.2.0",
+    "vfile": "^6.0.3"
   }
 }

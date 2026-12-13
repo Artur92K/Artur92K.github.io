@@ -9,7 +9,7 @@ const groups: readonly SkillGroup[] = [
   { name: 'Architecture & design', items: [s('Microservices'), s('Event-driven architecture'), s('Domain-driven design'), s('Hexagonal architecture'), s('CQRS'), s('Modular monolith'), s('C4 model'), s('Resilient systems design')] },
   { name: 'APIs & integration', items: [s('REST'), s('OpenAPI', 'openapiinitiative'), s('gRPC', 'grpc'), s('Consumer-driven contracts')] },
   { name: 'Messaging & data', items: [s('Apache Kafka', 'apachekafka'), s('PostgreSQL', 'postgresql'), s('DynamoDB', 'dynamodb'), s('Neo4j', 'neo4j'), s('Redis', 'redis'), s('Flyway', 'flyway')] },
-  { name: 'Cloud & infrastructure', items: [s('AWS', 'aws'), s('Kubernetes', 'kubernetes'), s('Istio', 'istio'), s('Docker', 'docker'), s('Terraform', 'terraform'), s('Terragrunt'), s('CloudFormation'), s('Ansible', 'ansible'), s('HashiCorp Vault', 'vault')] },
+  { name: 'Cloud & infrastructure', items: [s('AWS', 'aws'), s('Kubernetes', 'kubernetes'), s('Istio', 'istio'), s('Docker', 'docker'), s('Terraform', 'terraform'), s('Terragrunt', 'terragrunt'), s('CloudFormation', 'cloudformation'), s('Ansible', 'ansible'), s('HashiCorp Vault', 'vault')] },
   { name: 'CI/CD', items: [s('Jenkins', 'jenkins'), s('GitHub Actions', 'githubactions'), s('GitLab CI', 'gitlab'), s('ArgoCD', 'argo')] },
   { name: 'Observability', items: [s('Prometheus', 'prometheus'), s('Grafana', 'grafana'), s('Kibana (ELK)', 'kibana'), s('AppDynamics', 'appdynamics'), s('PagerDuty', 'pagerduty'), s('Alerting and incident response')] },
   { name: 'Testing', items: [s('JUnit', 'junit5'), s('Mockito', 'mockito.png'), s('WireMock', 'wiremock.png'), s('BDD'), s('Contract testing')] },

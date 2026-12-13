@@ -158,6 +158,7 @@ const titles = posts.map((p) => ({ t: p.data.title, h: postPath(p.id), d: isoDay
       </form>
       <ul id="results" role="listbox" aria-label={t('search.results')}></ul>
       <p id="sstatus" class="mono muted" role="status"></p>
+      <p class="mono muted shint" aria-hidden="true">&uarr;&darr; · Enter · Esc</p>
     </dialog>
     <script type="application/json" id="ui" set:html={JSON.stringify(ui).replace(/</g, '\\u003c')} />
     <script type="application/json" id="titles" set:html={JSON.stringify(titles).replace(/</g, '\\u003c')} />
@@ -452,4 +453,6 @@ const titles = posts.map((p) => ({ t: p.data.title, h: postPath(p.id), d: isoDay
   #results a[aria-selected='true'], #results a:hover { background: var(--wash-strong); }
   #results mark { background: none; color: var(--accent); }
   #sstatus { margin: 0.5rem 0.2rem 0; font-size: 0.75rem; }
+  .shint { margin: 0.2rem 0.2rem 0; font-size: 0.7rem; }
+  #results a span { display: block; margin-top: 0.15rem; color: var(--muted); line-height: 1.45; }
 </style>

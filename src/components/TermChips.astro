@@ -9,7 +9,7 @@ const { post, label = t('post.chips') } = Astro.props;
 const cats = [...new Set(post.data.categories)].slice(0, 2);
 const tags = [...new Set(post.data.tags)];
 ---
-<ul class="chips" aria-label={label}>
+<ul class="chips" aria-label={label} data-pagefind-ignore>
   {cats.map((c) => <li><a class="chip" data-c={chipSlot(c)} href={categoryPath(c)}>{c}</a></li>)}
   {tags.map((t) => <li><a class="chip" data-c={chipSlot(t)} href={tagPath(slugify(t))}>{t}</a></li>)}
 </ul>

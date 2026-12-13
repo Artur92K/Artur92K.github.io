@@ -25,8 +25,8 @@ const showToc = tocItems.length >= 1;
 <Base title={post.data.title} description={post.data.description} article={{ published: post.data.date, modified: post.data.lastModified, tags: post.data.tags, section: post.data.categories[0] }} image={post.data.image} activeSlug={post.id} toc={tocItems} postTitle={post.data.title}>
   <article data-pagefind-body class:list={{ 'has-toc': showToc }}>
     <header>
-      <h1>{post.data.title}</h1>
-      <p class="mono muted meta">
+      <h1 data-pagefind-weight="10">{post.data.title}</h1>
+      <p class="mono muted meta" data-pagefind-ignore>
         <img class="av" src={site.avatar} alt="" width="20" height="20" />
         {site.name} ·
         <time datetime={isoDay(post.data.date)}>{isoDay(post.data.date)}</time>

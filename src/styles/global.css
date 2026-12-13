@@ -1,13 +1,13 @@
-/* Tokens derived from the list-detail pattern: near-black canvas, ~12% white hairlines,
+/* Tokens derived from the list-detail pattern: dark graphite canvas (#1b1b1e, as on the old Chirpy blog), ~12% white hairlines,
    ~3% white hover/active wash, compact 14px list rhythm, 17px reading text. */
 :root {
   color-scheme: dark;
-  --bg: #0b0b0c;
-  --bg-side: #0b0b0c;
-  --fg: #b9b9bc;
-  --fg-strong: #ececee;
-  --muted: #86868b;
-  --line: #222224;
+  --bg: #1b1b1e;
+  --bg-side: #202024;
+  --fg: #c6c7ca;
+  --fg-strong: #f2f2f4;
+  --muted: #9d9ea4;
+  --line: #333338;
   --wash: rgba(255, 255, 255, 0.045);
   --wash-strong: rgba(255, 255, 255, 0.08);
   --accent: #b9a2f2;
@@ -15,8 +15,8 @@
   --warn: #c9a24a;
   --tip: #5fb6c9;
   --danger: #c27a72;
-  --code-bg: #111113;
-  --line-strong: #3a3a3e;
+  --code-bg: #151518;
+  --line-strong: #4a4a50;
   /* Diagram tones (override per diagram if needed): stroke colour + translucent fill */
   --d-discovery: #5fb6c9;  --d-discovery-fill: rgb(95 182 201 / 0.14);
   --d-execution: #b9a2f2;  --d-execution-fill: rgb(185 162 242 / 0.14);
@@ -25,7 +25,7 @@
   --d-fail: #e06c75;       --d-fail-fill: rgb(224 108 117 / 0.14);
   --d-neutral: #6e6e74;    --d-neutral-fill: rgb(255 255 255 / 0.04);
   --side-w: 400px;
-  --measure: 68ch;
+  --measure: 78ch;
   --sans: 'Geist Variable', Inter, ui-sans-serif, system-ui, sans-serif;
   --mono: 'Geist Mono Variable', ui-monospace, SFMono-Regular, Menlo, monospace;
 }

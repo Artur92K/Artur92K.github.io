@@ -19,7 +19,7 @@ export const experience: readonly Job[] = [
       { title: 'Financial reporting system', text: 'Built a Spring WebFlux and Kafka reporting system integrating two streaming platforms with SAP, replacing Excel-based reporting.' },
       { title: 'DynamoDB-to-Kafka outbox publisher', text: 'Compared options, chose and implemented the solution, documented it in ADRs and shipped it as a shared library used by several teams.' },
     ], summary: 'Core subscription platform of HBO Max / Max on Kotlin, Spring, Kafka, AWS and Kubernetes; architecture decisions across teams, mentoring and AI-assisted engineering adoption.' },
-  { company: 'Equinix', role: 'Staff Software Engineer / Senior Software Engineer', period: 'Jul 2019 – Oct 2021', logo: '/assets/logos/equinix.png', highlights: [
+  { company: 'Equinix', role: 'Staff Software Engineer (since Mar 2021), earlier Senior Software Engineer', period: 'Jul 2019 – Oct 2021', logo: '/assets/logos/equinix.png', highlights: [
       { title: 'Hexagonal architecture across microservices', text: 'Started and set the direction for refactoring a ten-microservice system into one consistent hexagonal architecture with shared OpenAPI communication standards, which meant fewer production bugs and, after query optimisation, much faster data-heavy endpoints.' },
       { title: 'Cycle time reduction', text: 'Contributed to the Cycle Time Reduction project for the Direct Connect service, cutting time to market and moving releases from a few per quarter to a few per week.' },
       { title: 'Shared email-sending library', text: 'Built a library for sending email that other teams adopted as a shared dependency.' },

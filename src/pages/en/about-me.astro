@@ -5,6 +5,8 @@ import Avatar from '../../components/Avatar.astro';
 import { experience, jobSlug } from '../../data/experience';
 import { groupSlug, skills } from '../../data/skills';
 import { navIcons } from '../../lib/nav-icons';
+import { conferences } from '../../data/conferences';
+import { certificates } from '../../data/certificates';
 
 const links = [
   { label: 'GitHub', href: site.github },
@@ -16,6 +18,9 @@ const toc = [
   ...experience.map((job) => ({ depth: 3, slug: jobSlug(job), text: job.company, ...(job.logo ? { logo: job.logo } : {}) })),
   { depth: 2, slug: 'skills', text: 'Skills', icon: 'cog' as const },
   ...skills.map((g) => ({ depth: 3, slug: groupSlug(g), text: g.name, icon: g.icon })),
+  { depth: 2, slug: 'certificates', text: 'Certificates', icon: 'award' as const },
+  { depth: 2, slug: 'conferences', text: 'Conferences', icon: 'mic' as const },
+  { depth: 2, slug: 'looking-for', text: "What I'm looking for", icon: 'target' as const },
   { depth: 2, slug: 'more-about-me', text: 'More About Me', icon: 'dumbbell' as const },
   { depth: 2, slug: 'achievements', text: 'Achievements', icon: 'trophy' as const },
 ];
@@ -38,17 +43,16 @@ const toc = [
       <h1 class="sr">About me</h1>
       <h2 class="lead" id="welcome"><svg class="ico ico-hand" viewBox="0 0 24 24" aria-hidden="true" focusable="false" set:html={navIcons.hand} />Welcome!</h2>
       <p>
-        My name is Artur, a seasoned software engineer and technical team leader with over 10 years of experience in the IT industry.<br />
-        I specialize in Java and Kotlin programming, microservices architecture, and modern software development practices.<br />
-        Currently, I work at Warner Bros. Discovery (HBO Max), focusing on scalable systems using technologies such as Spring Boot, Kafka, gRPC, Kubernetes, and AWS.
+        Senior Software Engineer and Tech Lead with 10+ years of experience building and leading backend platforms on the JVM (Kotlin, Java, Spring).
+        Currently working on the core subscription platform of HBO Max / Max, operating across multiple regions.
+        Led the Account Sharing project through a staged, region-by-region rollout.
       </p>
       <p>
-        I hold a Master of Science degree in Electronics and Telecommunications from the Military University of Technology in Warsaw.<br />
-        Over the years, I have gained deep expertise in building and leading software teams, designing system architectures with a focus on scalability, performance, and security in real-world projects.
+        Focus: event-driven architecture, Kubernetes/AWS, observability, and mentoring. I shape architecture decisions across teams
+        and drive AI-assisted engineering adoption (agentic workflows, MCP integrations, shared skills and plugins).
       </p>
       <p>
-        Throughout my career, I have participated in several notable technology conferences, including 4developers.net and various AWS Summit events,<br />
-        where I shared knowledge and stayed engaged with the latest trends in software engineering.
+        I hold a Master of Science degree in Electronics and Telecommunications from the Military University of Technology in Warsaw.
       </p>
       <p>I am also available for mentoring, with over 3 years of experience helping others grow their professional skills in software development and leadership.</p>
 
@@ -83,6 +87,20 @@ const toc = [
           </section>
         ))}
       </div>
+
+      <h2 id="certificates"><svg class="ico ico-award" viewBox="0 0 24 24" aria-hidden="true" focusable="false" set:html={navIcons.award} />Certificates</h2>
+      <ul>
+        {certificates.map((c) => <li>{c.name}</li>)}
+      </ul>
+
+      <h2 id="conferences"><svg class="ico ico-mic" viewBox="0 0 24 24" aria-hidden="true" focusable="false" set:html={navIcons.mic} />Conferences</h2>
+      <ul class="skill-list">
+        {conferences.map((c) => <li class="skill">{c.name}{c.years && <span class="mono muted"> {c.years.join(', ')}</span>}</li>)}
+      </ul>
+
+      <h2 id="looking-for"><svg class="ico ico-target" viewBox="0 0 24 24" aria-hidden="true" focusable="false" set:html={navIcons.target} />What I'm looking for</h2>
+      <p>A JVM platform (Java/Kotlin) role with microservices and a modern tech stack, in a multicultural environment with high-caliber engineers.</p>
+      <p>Open to employment contracts (UoP) or B2B, remote or hybrid in Warsaw, or fully remote across EU/US.</p>
 
       <h2 id="more-about-me"><svg class="ico ico-dumbbell" viewBox="0 0 24 24" aria-hidden="true" focusable="false" set:html={navIcons.dumbbell} />More About Me</h2>
       <p>

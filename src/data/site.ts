@@ -11,4 +11,5 @@ export const coverSizes: Record<string, { w: number; h: number }> = {
   '/assets/images/junit6-suspend-img.png': { w: 1024, h: 1024 },
   '/assets/images/legacy-greenfield-img.png': { w: 723, h: 624 },
   '/assets/images/umiejetnosci-jutra-ai-intro.png': { w: 1024, h: 572 },
+  '/assets/images/benefits-cover-placeholder.png': { w: 1024, h: 572 },
 };

@@ -16,6 +16,13 @@ const isKind = (name: string): name is Kind => Object.hasOwn(calloutLabels, name
  */
 export function remarkCallouts() {
   return (tree: Root): void => {
+    // `Use JUnit:suspend` is not a directive: give inline/leaf directive syntax back as the literal text.
+    visit(tree, (node, index, parent) => {
+      if ((node.type !== 'textDirective' && node.type !== 'leafDirective') || !parent || index === undefined) return;
+      const label = node.children.length > 0 ? `[${toString(node)}]` : '';
+      const prefix = node.type === 'leafDirective' ? '::' : ':';
+      parent.children.splice(index, 1, { type: 'text', value: `${prefix}${node.name}${label}` });
+    });
     visit(tree, 'containerDirective', (node: ContainerDirective) => {
       if (!isKind(node.name)) return;
       const [first, ...rest] = node.children;

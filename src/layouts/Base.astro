@@ -47,7 +47,7 @@ const tabs = [
 const feedHref = url('/feed.xml').slice(0, -1);
 const posts = await getPosts();
 const projects = section === 'projects' ? await getProjects() : [];
-const ui = { postsPrefix: url('/posts/'), pagefind: '/pagefind/pagefind.js', hide: t('side.hideList'), show: t('side.showList'), noIndex: t('search.noIndex'), none: t('search.none'), one: t('search.countOne', { n: '{n}' }), many: t('search.countMany', { n: '{n}' }) };
+const ui = { postsPrefix: url('/posts/'), hide: t('side.hideList'), show: t('side.showList'), noIndex: t('search.noIndex'), none: t('search.none'), one: t('search.countOne', { n: '{n}' }), many: t('search.countMany', { n: '{n}' }) };
 const totalPages = Math.max(1, Math.ceil(posts.length / PAGE_SIZE));
 const activeIndex = posts.findIndex((p) => p.id === activeSlug);
 const currentPage = listPage ?? (activeIndex >= 0 ? Math.floor(activeIndex / PAGE_SIZE) + 1 : 1);
@@ -169,7 +169,7 @@ const titles = posts.map((p) => ({ t: p.data.title, h: postPath(p.id), d: isoDay
     <script type="application/json" id="ui" set:html={JSON.stringify(ui).replace(/</g, '\\u003c')} />
     <script type="application/json" id="titles" set:html={JSON.stringify(titles).replace(/</g, '\\u003c')} />
     <script>
-      const ui: { postsPrefix: string; pagefind: string; hide: string; show: string; noIndex: string; none: string; one: string; many: string } = JSON.parse(document.getElementById('ui')?.textContent ?? '{}');
+      const ui: { postsPrefix: string; hide: string; show: string; noIndex: string; none: string; one: string; many: string } = JSON.parse(document.getElementById('ui')?.textContent ?? '{}');
       // Hide / show the list panel; state kept in localStorage, `b` toggles.
       const root = document.documentElement;
       const toggle = document.getElementById('side-toggle');

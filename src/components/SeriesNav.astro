@@ -11,7 +11,7 @@ const { series, index, total, prev, next } = info;
 <nav class="series" aria-label={t('series.label')} data-pagefind-ignore>
   <p class="mono muted head">{t('series.part', { n: index + 1, total })} &middot; {series.title}</p>
   <div class="links">
-    {prev ? <a class="prev" href={postPath(prev.id)}><span class="mono muted">&larr; {t('series.prev')}</span> {prev.data.title}</a> : <span />}
+    {prev ? <a class="prev" href={postPath(prev.id)}><span class="mono muted">&larr; {t('series.prev')}</span> {prev.data.title}</a> : <span class="gap" />}
     {next ? <a class="next" href={postPath(next.id)}><span class="mono muted">{t('series.next')} &rarr;</span> {next.data.title}</a> : <span />}
   </div>
 </nav>
@@ -22,5 +22,5 @@ const { series, index, total, prev, next } = info;
   .links a { display: flex; flex-direction: column; gap: 0.15rem; color: var(--accent); text-decoration: none; overflow-wrap: anywhere; }
   .links a:hover { text-decoration: underline; }
   .next { text-align: right; align-items: flex-end; }
-  @media (max-width: 600px) { .links { grid-template-columns: 1fr; } .next { text-align: left; align-items: flex-start; } }
+  @media (max-width: 600px) { .links { grid-template-columns: 1fr; } .gap { display: none; } .next { text-align: left; align-items: flex-start; } }
 </style>

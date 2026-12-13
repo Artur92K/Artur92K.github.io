@@ -8,7 +8,10 @@ export function feedHtml(html: string, origin: string, postUrl: string): string 
   };
   return html
     .replace(/<script\b[\s\S]*?<\/script\s*>/gi, '')
-    .replace(/(\s(?:href|src|poster)=)(["'])(.*?)\2/gi, (_m, attr: string, q: string, v: string) => `${attr}${q}${abs(v)}${q}`)
-    .replace(/(\ssrcset=)(["'])(.*?)\2/gi, (_m, attr: string, q: string, v: string) =>
-      `${attr}${q}${v.split(',').map((c) => c.trim().replace(/^\S+/, abs)).join(', ')}${q}`);
+    // Only inside real tags: code samples are HTML-escaped, so their `<` never starts a tag here.
+    .replace(/<[a-z][^>]*>/gi, (tag) =>
+      tag
+        .replace(/(\s(?:href|src|poster)=)(["'])(.*?)\2/gi, (_m, attr: string, q: string, v: string) => `${attr}${q}${abs(v)}${q}`)
+        .replace(/(\ssrcset=)(["'])(.*?)\2/gi, (_m, attr: string, q: string, v: string) =>
+          `${attr}${q}${v.split(',').map((c) => c.trim().replace(/^\S+/, abs)).join(', ')}${q}`));
 }

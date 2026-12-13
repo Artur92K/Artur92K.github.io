@@ -12,7 +12,7 @@ const links = [
   <div class="about">
     <aside class="who" aria-label="Profile">
       <img src={site.avatar} alt={site.name} width="758" height="758" decoding="async" />
-      <h1 class="name">{site.name}</h1>
+      <p class="name">{site.name}</p>
       <p class="role">{facts[0]}</p>
       <ul class="links">
         {links.map((l) => <li><a href={l.href} rel="me noopener">{l.label}<span aria-hidden="true"> ↗</span></a></li>)}
@@ -23,7 +23,8 @@ const links = [
     </aside>
 
     <article class="prose">
-      <h4>Welcome!</h4>
+      <h1 class="sr-only">About me</h1>
+      <h2 class="lead">Welcome!</h2>
       <p>
         My name is Artur, a seasoned software engineer and technical team leader with over 10 years of experience in the IT industry.<br />
         I specialize in Java and Kotlin programming, microservices architecture, and modern software development practices.<br />
@@ -79,6 +80,8 @@ const links = [
 </Base>
 
 <style>
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .prose h2.lead { font-size: 1rem; border-top: 0; padding-top: 0; margin-top: 0; }
   .about { display: grid; grid-template-columns: 13rem minmax(0, 1fr); gap: 3rem; align-items: start; }
   .who { position: sticky; top: calc(var(--bar-h) + 1.5rem); }
   .who img { display: block; width: 100%; height: auto; aspect-ratio: 1; border-radius: 50%; object-fit: cover; border: 1px solid var(--line); }

@@ -20,7 +20,7 @@ test('feedHtml makes URLs absolute and strips scripts', () => {
 test('built feed is well-formed Atom, entry ids keep the old /posts/<slug>/ address', { skip: !existsSync('dist/en/feed.xml') }, () => {
   const xml = readFileSync('dist/en/feed.xml', 'utf8');
   assert.equal(XMLValidator.validate(xml), true);
-  const feed = new XMLParser({ ignoreAttributes: false }).parse(xml) as {
+  const feed = new XMLParser({ ignoreAttributes: false, isArray: (name) => name === 'entry' }).parse(xml) as {
     feed: { entry: { id: string; link: { '@_href': string }; content: { '#text': string; '@_type': string } }[] };
   };
   const slugs = readdirSync('src/content/posts')

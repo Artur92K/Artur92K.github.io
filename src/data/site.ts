@@ -22,6 +22,7 @@ export const lastModifiedIgnoreRevs: readonly string[] = [
   'ea4bab2', // Restore Jekyll post structure (dated filenames, front matter)
   'e6ac0bb', // placeholder cover for benefits
   '388cd9b', // diagrams colour pass (touched anatomy-of-a-green-test)
+  'c401e00', // junit6-suspend .mdx -> .md, :::warn callout (format only)
 ];
 
 /** Google Analytics 4 measurement ID (the same property the Jekyll blog used). */

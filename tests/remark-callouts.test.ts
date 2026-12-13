@@ -32,3 +32,7 @@ test('multiple blocks stay inside the body; unknown directives are untouched', (
   assert.match(compact(html(':::tip\nOne\n\n- two\n:::')), /<div class="body"><p>One<\/p><ul><li>two<\/li><\/ul><\/div>/);
   assert.doesNotMatch(html(':::other\nx\n:::'), /callout/);
 });
+
+test('text directive lookalikes stay literal text', () => {
+  assert.equal(html('Use JUnit:suspend support'), '<p>Use JUnit:suspend support</p>');
+});

@@ -7,8 +7,10 @@ const pageList = document.getElementById('page-list');
 const filterList = document.getElementById('filter-list');
 const empty = document.getElementById('filter-empty');
 const pager = document.getElementById('pager');
-const raw = document.getElementById('titles')?.textContent;
-const all: Array<{ t: string; h: string; d: string }> = raw ? JSON.parse(raw) : [];
+type Title = { t: string; h: string; d: string };
+let titles: Title[] | undefined;
+/** The inlined titles JSON is parsed on first use, not on every page load. */
+const allTitles = (): Title[] => (titles ??= JSON.parse(document.getElementById('titles')?.textContent ?? '[]') as Title[]);
 if (input instanceof HTMLInputElement && pageList && empty) {
   // Projects panel: every entry is in the DOM, filter by text. Posts panel: search all titles (JSON) in a separate list.
   const rowsAll = Array.from(pageList.querySelectorAll('li'));
@@ -16,7 +18,7 @@ if (input instanceof HTMLInputElement && pageList && empty) {
     const q = input.value.trim().toLowerCase();
     if (filterList) {
       const active = q.length > 0;
-      const hits = active ? all.filter((p) => p.t.toLowerCase().includes(q)) : [];
+      const hits = active ? allTitles().filter((p) => p.t.toLowerCase().includes(q)) : [];
       filterList.innerHTML = hits
         .map((p) => `<li><a class="item" href="${p.h}"><span class="t">${esc(p.t)}</span><time class="mono muted">${p.d}</time></a></li>`)
         .join('');

@@ -1,4 +1,5 @@
 ---
+import { categoryTokens } from '../lib/categories';
 import { isoDay, type Post } from '../lib/posts';
 interface Props { posts: Post[] }
 const { posts } = Astro.props;
@@ -6,12 +7,12 @@ const years = Map.groupBy(posts, (p) => p.data.date.getUTCFullYear());
 ---
 {
   [...years].map(([year, items]) => (
-    <section aria-labelledby={`y${year}`}>
+    <section aria-labelledby={`y${year}`} data-year>
       <h2 id={`y${year}`} class="label">{year}</h2>
       <ul class="plist">
         {
           items.map((p) => (
-            <li>
+            <li data-cats={categoryTokens(p).join(' ')}>
               <time class="mono muted" datetime={isoDay(p.data.date)}>{isoDay(p.data.date).slice(5)}</time>
               <a href={`/posts/${p.id}/`}>{p.data.title}</a>
             </li>

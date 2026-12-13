@@ -16,9 +16,18 @@ const { term } = Astro.props;
 <Base title={`${term.name} / Tags / ${site.name}`} description={`Posts tagged ${term.name}.`} activeHref="/tags/">
   <div class="arch">
     <ArchiveTabs current="tags" />
-    <a class="back-all mono" href="/tags/">&larr; all tags</a>
+    <nav class="crumbs mono" aria-label="Breadcrumb">
+      <a href="/tags/">Tags</a><span aria-hidden="true"> &rsaquo; </span><span aria-current="page">{term.name}</span>
+    </nav>
     <h1>{term.name}</h1>
     <p class="mono muted count">{term.posts.length} {term.posts.length === 1 ? 'post' : 'posts'}</p>
     <PostsByYear posts={term.posts} />
   </div>
 </Base>
+
+<style>
+  .crumbs { margin: 0 0 1rem; font-size: 0.8125rem; color: var(--muted); }
+  .crumbs a { color: var(--accent); text-decoration: none; }
+  .crumbs a:hover { text-decoration: underline; }
+  .crumbs [aria-current] { color: var(--fg-strong); }
+</style>

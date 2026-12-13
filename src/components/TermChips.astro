@@ -1,0 +1,18 @@
+---
+import { categoryPath } from '../lib/categories';
+import { chipSlot, slugify, type Post } from '../lib/posts';
+interface Props { post: Post; label?: string }
+const { post, label = 'Categories and tags' } = Astro.props;
+const cats = [...new Set(post.data.categories)];
+const tags = [...new Set(post.data.tags)];
+---
+<ul class="chips" aria-label={label}>
+  {cats.map((c) => <li><a class="chip" data-c={chipSlot(c)} href={categoryPath(c)}>{c}</a></li>)}
+  {tags.map((t) => <li><a class="chip" data-c={chipSlot(t)} href={`/tags/${slugify(t)}/`}>{t}</a></li>)}
+</ul>
+
+<style is:global>
+  .chips li { list-style: none; }
+  .chips a.chip { text-decoration: none; }
+  .chips a.chip:hover, .chips a.chip:focus-visible { outline: 1px solid hsl(var(--h) 38% 70%); }
+</style>

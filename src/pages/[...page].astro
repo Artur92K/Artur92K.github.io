@@ -1,7 +1,8 @@
 ---
 import Base from '../layouts/Base.astro';
 import { site } from '../data/site';
-import { chipSlot, getPosts, isoDay, PAGE_SIZE, pagePath, readingMinutes } from '../lib/posts';
+import TermChips from '../components/TermChips.astro';
+import { getPosts, isoDay, PAGE_SIZE, pagePath, readingMinutes } from '../lib/posts';
 import type { GetStaticPaths } from 'astro';
 
 // Page 1 lives at `/` (no /page/1/ duplicate); the rest at /page/N/.
@@ -51,9 +52,7 @@ const latest = first ? (await getPosts()).slice(0, 5) : [];
                     <p class="mono muted lmeta">
                       <time datetime={isoDay(p.data.date)}>{isoDay(p.data.date)}</time> &middot; {readingMinutes(p)} min read
                     </p>
-                    <ul class="chips">
-                      {[...new Set([...p.data.categories, ...p.data.tags])].map((c) => <li class="chip" data-c={chipSlot(c)}>{c}</li>)}
-                    </ul>
+                    <TermChips post={p} />
                   </div>
                 </li>
               ))

@@ -58,9 +58,9 @@ const titles = posts.map((p) => ({ t: p.data.title, h: postPath(p.id), d: isoDay
 <html lang={defaultLocale}>
   <head>
     <BaseHead title={title} description={description} home={home} article={article} image={image} noindex={noindex} />
-    <script is:inline define:vars={{ postsPrefix: url('/posts/') }}>
+    <script is:inline define:vars={{ postsPrefix: url('/posts/'), aboutPath: url('/about-me/') }}>
       // Restore the list-panel state before first paint (no flash). Post pages always open expanded.
-      try { document.documentElement.dataset.side = !location.pathname.startsWith(postsPrefix) && localStorage.getItem('side') === 'hidden' ? 'hidden' : 'shown'; } catch { document.documentElement.dataset.side = 'shown'; }
+      try { document.documentElement.dataset.side = !location.pathname.startsWith(postsPrefix) && location.pathname !== aboutPath && localStorage.getItem('side') === 'hidden' ? 'hidden' : 'shown'; } catch { document.documentElement.dataset.side = 'shown'; }
     </script>
   </head>
   <body data-view={view} data-section={section}>
@@ -186,7 +186,7 @@ const titles = posts.map((p) => ({ t: p.data.title, h: postPath(p.id), d: isoDay
       const setSide = (hidden: boolean) => {
         root.dataset.side = hidden ? 'hidden' : 'shown';
         // On posts the choice lasts only until navigation; the saved list preference is left alone.
-        if (!location.pathname.startsWith(ui.postsPrefix)) {
+        if (!location.pathname.startsWith(ui.postsPrefix) && document.body.dataset['section'] !== 'about') {
           try { localStorage.setItem('side', hidden ? 'hidden' : 'shown'); } catch { /* storage unavailable */ }
         }
         if (hidden && sideEl?.contains(document.activeElement)) toggle?.focus();
@@ -351,7 +351,6 @@ const titles = posts.map((p) => ({ t: p.data.title, h: postPath(p.id), d: isoDay
     .dot { flex: none; width: 7px; height: 7px; border-radius: 50%; align-self: center; border: 1px solid var(--muted); }
   .dot[data-status='active'] { background: var(--accent); border-color: var(--accent); }
   .dot[data-status='archived'] { background: var(--muted); opacity: 0.5; }
-  body[data-section='about'] .side, body[data-section='about'] .side-toggle { display: none; }
   .shell { display: flex; min-height: calc(100dvh - var(--bar-h)); overflow-x: clip; }
   .side {
     flex: none; width: var(--side-w); align-self: flex-start; margin-left: 0;

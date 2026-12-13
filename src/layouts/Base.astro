@@ -160,6 +160,9 @@ const titles = posts.map((p) => ({ t: p.data.title, h: postPath(p.id), d: isoDay
       <p id="sstatus" class="mono muted" role="status"></p>
       <p class="mono muted shint" aria-hidden="true">&uarr;&darr; · Enter · Esc</p>
     </dialog>
+    <script is:inline type="module" define:vars={{ entry: '/pagefind/pagefind.js' }}>
+      window.__loadPagefind = () => import(entry);
+    </script>
     <script type="application/json" id="ui" set:html={JSON.stringify(ui).replace(/</g, '\\u003c')} />
     <script type="application/json" id="titles" set:html={JSON.stringify(titles).replace(/</g, '\\u003c')} />
     <script>
@@ -280,8 +283,10 @@ const titles = posts.map((p) => ({ t: p.data.title, h: postPath(p.id), d: isoDay
       const load = async () => {
         if (pf) return pf;
         try {
-          const entry = ui.pagefind;
-          pf = (await import(/* @vite-ignore */ entry)) as Pagefind;
+          // Loaded by the is:inline script below: Vite dev refuses to import files from /public.
+          const loader = (window as unknown as { __loadPagefind?: () => Promise<Pagefind> }).__loadPagefind;
+          if (!loader) throw new Error('pagefind loader missing');
+          pf = await loader();
         } catch { if (status) status.textContent = ui.noIndex; }
         return pf;
       };

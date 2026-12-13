@@ -1,0 +1,99 @@
+---
+import Base from '../../layouts/Base.astro';
+import { site } from '../../data/site';
+
+const facts = site.tagline.split('|').map((s) => s.trim());
+const links = [
+  { label: 'GitHub', href: site.github },
+  { label: 'LinkedIn', href: site.linkedin },
+];
+---
+<Base title="About me" activeHref="/about-me/">
+  <div class="about">
+    <aside class="who" aria-label="Profile">
+      <img src={site.avatar} alt={site.name} width="758" height="758" decoding="async" />
+      <h1 class="name">{site.name}</h1>
+      <p class="role">{facts[0]}</p>
+      <ul class="links">
+        {links.map((l) => <li><a href={l.href} rel="me noopener">{l.label}<span aria-hidden="true"> ↗</span></a></li>)}
+      </ul>
+      <ul class="facts">
+        {facts.slice(1).map((f) => <li>{f}</li>)}
+      </ul>
+    </aside>
+
+    <article class="prose">
+      <h4>Welcome!</h4>
+      <p>
+        My name is Artur, a seasoned software engineer and technical team leader with over 10 years of experience in the IT industry.<br />
+        I specialize in Java and Kotlin programming, microservices architecture, and modern software development practices.<br />
+        Currently, I work at Warner Bros. Discovery (HBO Max), focusing on scalable systems using technologies such as Spring Boot, Kafka, gRPC, Kubernetes, and AWS.
+      </p>
+      <p>
+        I hold a Master of Science degree in Electronics and Telecommunications from the Military University of Technology in Warsaw.<br />
+        Over the years, I have gained deep expertise in building and leading software teams, designing system architectures with a focus on scalability, performance, and security in real-world projects.
+      </p>
+      <p>
+        Throughout my career, I have participated in several notable technology conferences, including 4developers.net and various AWS Summit events,<br />
+        where I shared knowledge and stayed engaged with the latest trends in software engineering.
+      </p>
+      <p>I am also available for mentoring, with over 3 years of experience helping others grow their professional skills in software development and leadership.</p>
+
+      <h3>More About Me</h3>
+      <p>
+        Outside of work, I am passionate about martial arts, holding a brown belt in Brazilian Jiu-Jitsu.<br />
+        I am an enthusiast of biohacking and maximizing human potential.<br />
+        Additionally, I actively enhance my financial knowledge through smart asset management and continuous learning.<br />
+        These interests help me maintain balance and continuously improve both personally and professionally.
+      </p>
+
+      <hr />
+
+      <h3>Achievements</h3>
+      <ul>
+        <li>
+          <p>
+            Winner of the Discovery Internal Hackathon 2022 in the category "Drive Efficiency, Scale, and Excellence" with the project Disco Infra Graph Search (DIGS). Technologies used include Kubernetes, Spring Boot, Neo4j, React, and Neovis.js.<br />
+            <a href="https://discoverydtctechblog.com/discovery-inc-hosted-its-inaugural-global-hackathon-bfacabf4788e#:~:text=1.%20Disco%20Infra%20Graph%20Search%20(DIGS)">Read more</a>
+          </p>
+        </li>
+        <li>
+          <p>
+            Awarded Hit of the Year 2020 in the category Insurance and other financial institutions for work on the Polish PPK application at PKO Finat.<br />
+            <a href="https://www.gb.pl/nagrody-hit-roku-2020-przyznane-pnews-3246.html">Read more</a>
+          </p>
+        </li>
+        <li>
+          <p>
+            Recipient of the Złoty Laur Konsumenta (Golden Consumer Laurel) for Employee Capital Plans (PKO TFI).<br />
+            <a href="https://www.pkotfi.pl/aktualnosci/zloty-laur-konsumenta-dla-pracowniczych-planow-kapitalowych-pko-tfi/">Read more</a>
+          </p>
+        </li>
+      </ul>
+
+      <hr />
+
+      <p>Thank you for visiting my blog. I hope you find valuable insights here to assist you in your journey as a software developer.</p>
+    </article>
+  </div>
+</Base>
+
+<style>
+  .about { display: grid; grid-template-columns: 13rem minmax(0, 1fr); gap: 3rem; align-items: start; }
+  .who { position: sticky; top: calc(var(--bar-h) + 1.5rem); }
+  .who img { display: block; width: 100%; height: auto; aspect-ratio: 1; border-radius: 50%; object-fit: cover; border: 1px solid var(--line); }
+  .name { margin: 1.25rem 0 0.25rem; font-size: 1.5rem; line-height: 1.15; font-weight: 600; letter-spacing: -0.02em; color: var(--fg-strong); }
+  .role { margin: 0; color: var(--muted); font-size: 0.9375rem; }
+  ul.links, ul.facts { list-style: none; margin: 1.25rem 0 0; padding: 0; font-size: 0.875rem; }
+  ul.links { display: flex; flex-wrap: wrap; gap: 0.35rem 1rem; }
+  ul.links a { color: var(--accent); text-decoration: none; }
+  ul.links a:hover { text-decoration: underline; }
+  ul.facts { padding-top: 1.25rem; border-top: 1px solid var(--line); color: var(--muted); }
+  ul.facts li + li { margin-top: 0.4rem; }
+  .prose > :first-child { margin-top: 0; }
+  @media (max-width: 52rem) {
+    .about { grid-template-columns: minmax(0, 1fr); gap: 2rem; }
+    .who { position: static; }
+    .who img { width: 8rem; }
+  }
+</style>

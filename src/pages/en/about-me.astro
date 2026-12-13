@@ -3,6 +3,7 @@ import Base from '../../layouts/Base.astro';
 import { site } from '../../data/site';
 import Avatar from '../../components/Avatar.astro';
 import { experience, jobSlug } from '../../data/experience';
+import { skills } from '../../data/skills';
 
 const links = [
   { label: 'GitHub', href: site.github },
@@ -12,6 +13,7 @@ const toc = [
   { depth: 2, slug: 'welcome', text: 'Welcome!' },
   { depth: 2, slug: 'experience', text: 'Experience' },
   ...experience.map((job) => ({ depth: 3, slug: jobSlug(job), text: job.company })),
+  { depth: 2, slug: 'skills', text: 'Skills' },
   { depth: 2, slug: 'more-about-me', text: 'More About Me' },
   { depth: 2, slug: 'achievements', text: 'Achievements' },
 ];
@@ -63,6 +65,16 @@ const toc = [
         ))}
       </div>
 
+      <h2 id="skills">Skills</h2>
+      <dl class="skills">
+        {skills.map((g) => (
+          <>
+            <dt>{g.name}</dt>
+            <dd>{g.items.join(', ')}</dd>
+          </>
+        ))}
+      </dl>
+
       <h2 id="more-about-me">More About Me</h2>
       <p>
         Outside of work, I am passionate about martial arts, holding a brown belt in Brazilian Jiu-Jitsu.<br />
@@ -107,6 +119,9 @@ const toc = [
   .who :global(img) { display: block; width: 6rem; height: 6rem; flex: none; border-radius: 50%; object-fit: cover; border: 1px solid var(--line); }
   .name { margin: 0 0 0.25rem; font-size: 1.5rem; line-height: 1.15; font-weight: 600; letter-spacing: -0.02em; color: var(--fg-strong); }
   .stack { margin: 0.15rem 0 0; font-size: 0.8125rem; }
+  .skills { margin: 0; }
+  .skills dt { margin-top: 1rem; color: var(--fg-strong); font-weight: 600; font-size: 0.9375rem; }
+  .skills dd { margin: 0.15rem 0 0; color: var(--fg); }
   .job { margin: 0 0 1.6em; }
   .prose .job h3 { display: flex; align-items: center; gap: 0.75rem; margin: 0 0 0.35rem; font-size: 1.1rem; }
   .logo { display: grid; place-items: center; width: 3.5rem; height: 3.5rem; flex: none; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--code-bg); color: var(--accent); font-size: 1.1rem; font-weight: 600; }

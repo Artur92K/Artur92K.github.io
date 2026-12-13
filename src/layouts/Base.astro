@@ -25,8 +25,6 @@ interface Props {
   /** Post page: headings (h2/h3) for the side-panel table of contents. */
   toc?: MarkdownHeading[];
   postTitle?: string;
-  /** Adds room for a left column (e.g. About profile) so the text keeps the usual measure. */
-  wide?: boolean;
   /** Post page: series indicator shown above the table of contents. */
   series?: { title: string; index: number; total: number } | undefined;
   /** Head metadata, see BaseHead. */
@@ -35,7 +33,7 @@ interface Props {
   image?: ComponentProps<typeof BaseHead>['image'];
   noindex?: boolean;
 }
-const { title, description, view = 'detail', activeSlug, activeHref, listPage, toc = [], postTitle, wide = false, series, home, article, image, noindex } = Astro.props;
+const { title, description, view = 'detail', activeSlug, activeHref, listPage, toc = [], postTitle, series, home, article, image, noindex } = Astro.props;
 const tocMode = activeSlug !== undefined && toc.length >= 1;
 const path = stripLocale(Astro.url.pathname);
 const section = path.startsWith('/projects/') ? 'projects' : path === '/about-me/' ? 'about' : 'blog';
@@ -105,6 +103,8 @@ const titles = posts.map((p) => ({ t: p.data.title, h: postPath(p.id), d: isoDay
           <p id="filter-empty" class="mono muted empty" hidden>{t('filter.noProjects')}</p>
         </nav>
           </>
+        ) : section === 'about' && Astro.slots.has('side') ? (
+          <slot name="side" />
         ) : tocMode ? (
           <>
         <nav class="toc-side" aria-label={t('post.onThisPage')}>
@@ -152,7 +152,7 @@ const titles = posts.map((p) => ({ t: p.data.title, h: postPath(p.id), d: isoDay
       <button class="side-toggle mono" id="side-toggle" type="button" aria-controls="side" aria-expanded="true" aria-label={t('side.hideList')} aria-keyshortcuts="b"><span aria-hidden="true">&lsaquo;</span></button>
       <div class="pane">
         <a class="back mono" href={section === 'projects' ? (activeProject ? url('/projects/') : url('/')) : pagePath(currentPage)} aria-label={t('nav.backToList')}>&larr; {t('nav.back')}</a>
-        <main id="main" class:list={{ wide }}>
+        <main id="main">
           <slot />
         </main>
       </div>
@@ -400,7 +400,6 @@ const titles = posts.map((p) => ({ t: p.data.title, h: postPath(p.id), d: isoDay
   .pane { min-width: 0; flex: 1; }
   .back { display: none; }
   main { width: min(100% - 4rem, var(--measure)); margin: 0 auto; padding: 4rem 0 6rem; }
-  main.wide { width: min(100% - 4rem, calc(var(--measure) + 16rem)); }
 
   @media (max-width: 52rem) {
     .shell { display: block; }
@@ -413,13 +412,14 @@ const titles = posts.map((p) => ({ t: p.data.title, h: postPath(p.id), d: isoDay
     .topbar { gap: 0.8rem; }
     .bar-right { margin-left: 0.5rem; }
     body[data-view='detail'] .side { display: none; }
+    body[data-section='about'][data-view='detail'] .side { display: block; min-height: 0; }
+    body[data-section='about'] .back { display: none; }
     body[data-view='list'] .pane { display: none; }
     .back {
       display: block; position: sticky; top: var(--bar-h); z-index: 5; padding: 0.8rem 1rem;
       background: var(--bg); border-bottom: 1px solid var(--line); color: var(--fg-strong); text-decoration: none;
     }
     main { width: min(100% - 2rem, var(--measure)); padding: 1.8rem 0 4rem; }
-    main.wide { width: min(100% - 2rem, var(--measure)); }
   }
 
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

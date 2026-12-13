@@ -1,9 +1,9 @@
 ---
 title: "Greenfield vs Legacy Projects: Pain is Temporary"
-date: 2026-01-31T00:00:00+01:00
+date: 2026-01-31 00:00:00 +/-0200
 description: Greenfield vs legacy software projects. Learn when to suffer, how to refactor effectively, and why alternating between both makes you a better engineer. Includes AI tools guide.
-categories: [Software, Architecture]
-tags: [job, architecture]
+categories: [ Software, Architecture ]
+tags: [ job, architecture ]
 image:
   path: /assets/images/legacy-greenfield-img.png
 ---

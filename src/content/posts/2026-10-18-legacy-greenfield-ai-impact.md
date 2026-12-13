@@ -1,11 +1,12 @@
 ---
 title: "Greenfield vs Legacy Projects: AI Changes the Tools, Not the Rules"
-date: 2026-10-18T07:00:00+02:00
+date: 2026-10-18 07:00:00
 description: How AI tools change greenfield and legacy software work differently. Where they speed you up, where they add hidden debt, and how to use them on legacy code without breaking it.
-categories: [Software, Architecture]
-tags: [job, architecture, ai]
+categories: [ Software, Architecture ]
+tags: [ job, architecture, ai ]
 image:
   path: /assets/images/legacy-greenfield-img.png
+published: true
 ---
 
 ## TL;DR

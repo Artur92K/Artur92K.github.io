@@ -1,11 +1,12 @@
 ---
 title: "Umiejętności Jutra AI: Review of Google's Free AI Course"
-date: 2026-10-18T09:00:00+02:00
+date: 2026-10-18 09:00:00 +0200
 description: "A developer's review of Google's free Umiejętności Jutra AI course: what each of the five weeks covers and who should take it."
-categories: [AI, Career]
-tags: [ai, productivity, google, gemini, prompting, automation, business]
+categories: [ AI, Career ]
+tags: [ ai, productivity, google, gemini, prompting, automation, business ]
 image:
   path: /assets/images/umiejetnosci-jutra-ai-intro.png
+published: true
 ---
 
 ## TL;DR

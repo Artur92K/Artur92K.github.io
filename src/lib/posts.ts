@@ -1,10 +1,11 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
+import { warsawDay } from './jekyll-date';
 
 export type Post = CollectionEntry<'posts'>;
 
 export async function getPosts(): Promise<Post[]> {
-  const posts = await getCollection('posts', ({ data }) => !data.draft);
-  return posts.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+  const posts = await getCollection('posts', ({ data }) => data.published);
+  return posts.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf() || a.id.localeCompare(b.id));
 }
 
 export function wordCount(post: Post): number {
@@ -16,7 +17,7 @@ export function readingMinutes(post: Post): number {
 }
 
 export function isoDay(date: Date): string {
-  return date.toISOString().slice(0, 10);
+  return warsawDay(date);
 }
 
 export const PAGE_SIZE = 10;

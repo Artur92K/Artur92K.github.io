@@ -6,6 +6,7 @@ import Toc from '../../../components/Toc.astro';
 import Base from '../../../layouts/Base.astro';
 import TermChips from '../../../components/TermChips.astro';
 import Cover from '../../../components/Cover.astro';
+import Comments from '../../../components/Comments.astro';
 import { getPosts, isoDay, readingMinutes, updatedDate } from '../../../lib/posts';
 
 export async function getStaticPaths() {
@@ -46,6 +47,7 @@ const showToc = tocItems.length >= 1;
       <Content />
     </div>
   </article>
+  <Comments slug={post.id} enabled={post.data.published !== false && post.data.comments !== false} />
 </Base>
 
 <script>

@@ -2,7 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import { site } from '../../data/site';
 import Avatar from '../../components/Avatar.astro';
-import { experience, jobSlug, selectedWork } from '../../data/experience';
+import { experience, jobSlug } from '../../data/experience';
 
 const links = [
   { label: 'GitHub', href: site.github },
@@ -12,7 +12,6 @@ const toc = [
   { depth: 2, slug: 'welcome', text: 'Welcome!' },
   { depth: 2, slug: 'experience', text: 'Experience' },
   ...experience.map((job) => ({ depth: 3, slug: jobSlug(job), text: job.company })),
-  { depth: 2, slug: 'selected-work', text: 'Selected work' },
   { depth: 2, slug: 'more-about-me', text: 'More About Me' },
   { depth: 2, slug: 'achievements', text: 'Achievements' },
 ];
@@ -59,14 +58,10 @@ const toc = [
             </h3>
             <p class="mono muted period">{job.role} · {job.period}</p>
             <p>{job.summary}</p>
+            {job.highlights && <ul>{job.highlights.map((h) => <li><strong>{h.title}.</strong> {h.text}</li>)}</ul>}
           </section>
         ))}
       </div>
-
-      <h2 id="selected-work">Selected work</h2>
-      <ul>
-        {selectedWork.map((w) => <li><strong>{w.title}.</strong> {w.text}</li>)}
-      </ul>
 
       <h2 id="more-about-me">More About Me</h2>
       <p>

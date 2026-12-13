@@ -23,6 +23,7 @@ Nothing in your build tool knows what a `@Test` is. Gradle, Maven or the IDE bui
   label="Build tool sends a discovery request to the Launcher, which asks each engine and receives a tree of test descriptors"
   caption="Figure 1. Discovery produces a tree, not a list."
   viewBox="0 0 640 170"
+  tone="discovery"
 >
   <rect class="box" x="10" y="60" width="130" height="50" rx="3" />
   <text class="t mid" x="75" y="90">Gradle / IDE</text>
@@ -30,11 +31,11 @@ Nothing in your build tool knows what a `@Test` is. Gradle, Maven or the IDE bui
   <text class="t mid" x="240" y="90">Launcher</text>
   <rect class="box" x="340" y="60" width="130" height="50" rx="3" />
   <text class="t mid" x="405" y="90">TestEngine</text>
-  <rect class="box accent" x="505" y="60" width="125" height="50" rx="3" />
+  <rect class="box" x="505" y="60" width="125" height="50" rx="3" />
   <text class="t mid" x="567" y="90">TestDescriptor</text>
   <path class="line draw" d="M140 85 H175" />
   <path class="line draw" d="M305 85 H340" />
-  <path class="line draw accent" d="M470 85 H505" />
+  <path class="line draw" d="M470 85 H505" />
   <text class="tm mid" x="157" y="55">request</text>
   <text class="tm mid" x="322" y="55">discover()</text>
   <text class="tm mid" x="487" y="55">tree</text>
@@ -52,6 +53,7 @@ The launcher now tells each engine to execute its tree. Jupiter walks it depth f
   label="Lifecycle of one Jupiter test: BeforeAll, new instance, BeforeEach, test, AfterEach, AfterAll"
   caption="Figure 2. The default PER_METHOD lifecycle."
   viewBox="0 0 640 120"
+  tone="execution"
   steps={[
     "@BeforeAll runs once for the class, on a static method (or any method with PER_CLASS).",
     "Jupiter creates a fresh instance of the test class. Fields never leak between tests.",
@@ -64,7 +66,7 @@ The launcher now tells each engine to execute its tree. Jupiter walks it depth f
   <g data-step="1"><rect class="box" x="0" y="35" width="90" height="46" rx="3" /><text class="t mid" x="45" y="62">@BeforeAll</text></g>
   <g data-step="2"><rect class="box" x="110" y="35" width="90" height="46" rx="3" /><text class="t mid" x="155" y="62">new instance</text></g>
   <g data-step="3"><rect class="box" x="220" y="35" width="90" height="46" rx="3" /><text class="t mid" x="265" y="62">@BeforeEach</text></g>
-  <g data-step="4"><rect class="box accent" x="330" y="35" width="90" height="46" rx="3" /><text class="t mid" x="375" y="62">@Test</text></g>
+  <g data-step="4"><rect class="box" x="330" y="35" width="90" height="46" rx="3" /><text class="t mid" x="375" y="62">@Test</text></g>
   <g data-step="5"><rect class="box" x="440" y="35" width="90" height="46" rx="3" /><text class="t mid" x="485" y="62">@AfterEach</text></g>
   <g data-step="6"><rect class="box" x="550" y="35" width="90" height="46" rx="3" /><text class="t mid" x="595" y="62">@AfterAll</text></g>
   <path class="line draw" d="M90 58 H110" />
@@ -72,7 +74,7 @@ The launcher now tells each engine to execute its tree. Jupiter walks it depth f
   <path class="line draw" d="M310 58 H330" />
   <path class="line draw" d="M420 58 H440" />
   <path class="line draw" d="M530 58 H550" />
-  <path class="line accent" d="M375 35 V15 H265 V35" />
+  <path class="line draw" d="M375 35 V15 H265 V35" />
   <text class="tm mid" x="320" y="10">repeats per test</text>
 </Steps>
 
@@ -91,6 +93,7 @@ While executing, the engine does not print anything. It calls an `EngineExecutio
   label="The engine emits execution events to the Launcher, which fans them out to the IDE, an XML report and the console"
   caption="Figure 3. One event stream, several consumers."
   viewBox="0 0 640 190"
+  tone="reporting"
 >
   <rect class="box" x="10" y="70" width="120" height="50" rx="3" />
   <text class="t mid" x="70" y="100">TestEngine</text>
@@ -98,17 +101,17 @@ While executing, the engine does not print anything. It calls an `EngineExecutio
   <text class="t mid" x="300" y="100">Launcher</text>
   <rect class="box" x="500" y="10" width="130" height="40" rx="3" />
   <text class="t mid" x="565" y="35">IDE tree</text>
-  <rect class="box accent" x="500" y="75" width="130" height="40" rx="3" />
+  <rect class="box" data-tone="pass" x="500" y="75" width="130" height="40" rx="3" />
   <text class="t mid" x="565" y="100">XML report</text>
   <rect class="box" x="500" y="140" width="130" height="40" rx="3" />
   <text class="t mid" x="565" y="165">Console</text>
   <path class="line draw" d="M130 95 H230" />
   <path class="line draw" d="M370 95 C435 95 435 30 500 30" />
-  <path class="line draw accent" d="M370 95 H500" />
+  <path class="line draw" data-tone="pass" d="M370 95 H500" />
   <path class="line draw" d="M370 95 C435 95 435 160 500 160" />
   <text class="tm mid" x="180" y="85">started / finished</text>
   <circle class="dot" r="3.5" data-path="M130 95 H230" data-dur="1.6s" />
-  <circle class="dot" r="3.5" data-path="M370 95 H500" data-dur="1.6s" data-delay="0.8s" />
+  <circle class="dot" data-tone="pass" r="3.5" data-path="M370 95 H500" data-dur="1.6s" data-delay="0.8s" />
 </Diagram>
 </Reveal>
 

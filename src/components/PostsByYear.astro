@@ -3,7 +3,7 @@ import { categoryTokens } from '../lib/categories';
 import { isoDay, type Post } from '../lib/posts';
 interface Props { posts: Post[] }
 const { posts } = Astro.props;
-const years = Map.groupBy(posts, (p) => p.data.date.getUTCFullYear());
+const years = Map.groupBy(posts, (p) => Number(isoDay(p.data.date).slice(0, 4)));
 ---
 {
   [...years].map(([year, items]) => (

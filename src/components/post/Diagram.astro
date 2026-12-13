@@ -4,19 +4,23 @@
  *   .box (rect), .t (label), .tm (small mono label), .line (path),
  *   .draw (path drawn on scroll; use pathLength="1"), .accent (accent colour),
  *   .dot data-path="M..." (dot travelling along a path), [data-step="n"] (see Steps).
+ * Colour: `tone` prop sets the default stage colour; any element or <g> can override it with
+ *   data-tone="discovery|execution|reporting|pass|fail|neutral". Boxes, drawn lines and dots follow it.
  * Click or tap opens an enlarged view in a <dialog>; Esc closes it.
  */
+export type Tone = 'discovery' | 'execution' | 'reporting' | 'pass' | 'fail' | 'neutral';
 interface Props {
   label: string;
+  tone?: Tone | undefined;
   caption?: string | undefined;
   viewBox?: string | undefined;
 }
-const { label, caption, viewBox = '0 0 640 220' } = Astro.props;
+const { label, caption, viewBox = '0 0 640 220', tone = 'neutral' } = Astro.props;
 ---
 <figure class="diagram">
   <diagram-view>
     <button type="button" class="zoom" aria-label={`Enlarge diagram: ${label}`}>
-      <svg viewBox={viewBox} role="img" aria-label={label} xmlns="http://www.w3.org/2000/svg">
+      <svg viewBox={viewBox} data-tone={tone} role="img" aria-label={label} xmlns="http://www.w3.org/2000/svg">
         <slot />
       </svg>
     </button>
@@ -33,18 +37,24 @@ const { label, caption, viewBox = '0 0 640 220' } = Astro.props;
   }
   .diagram .zoom:hover { border-color: #3a3a3a; }
   .diagram svg, .zoom-dialog svg { display: block; width: 100%; height: auto; }
-  .diagram svg .box, .zoom-dialog svg .box { fill: var(--bg); stroke: #3d3d3d; stroke-width: 1; transition: opacity 0.3s, stroke 0.3s; }
+  [data-tone='discovery'] { --tone: var(--d-discovery); --tone-fill: var(--d-discovery-fill); }
+  [data-tone='execution'] { --tone: var(--d-execution); --tone-fill: var(--d-execution-fill); }
+  [data-tone='reporting'] { --tone: var(--d-reporting); --tone-fill: var(--d-reporting-fill); }
+  [data-tone='pass'] { --tone: var(--d-pass); --tone-fill: var(--d-pass-fill); }
+  [data-tone='fail'] { --tone: var(--d-fail); --tone-fill: var(--d-fail-fill); }
+  [data-tone='neutral'] { --tone: var(--d-neutral); --tone-fill: var(--d-neutral-fill); }
+  .diagram svg .box, .zoom-dialog svg .box { fill: var(--tone-fill); stroke: var(--tone); stroke-width: 1; color: var(--tone); transition: opacity 0.3s, stroke 0.3s; }
   .diagram svg .t, .zoom-dialog svg .t { fill: var(--fg-strong); font: 500 13px var(--sans); }
   .diagram svg .mid, .zoom-dialog svg .mid { text-anchor: middle; }
   .diagram svg .tm, .zoom-dialog svg .tm { fill: var(--muted); font: 11px var(--mono); }
-  .diagram svg .line, .zoom-dialog svg .line { fill: none; stroke: #565656; stroke-width: 1.5; }
-  .diagram svg .accent.line, .zoom-dialog svg .accent.line { stroke: var(--accent); }
-  .diagram svg .box.accent, .zoom-dialog svg .box.accent { stroke: var(--accent); }
-  .diagram svg .dot, .zoom-dialog svg .dot { fill: var(--accent); display: none; }
+  .diagram svg .line, .zoom-dialog svg .line { fill: none; stroke: var(--line-strong); stroke-width: 1.5; }
+  .diagram svg .line.draw, .zoom-dialog svg .line.draw { stroke: var(--tone); }
+  .diagram svg .dot, .zoom-dialog svg .dot { fill: var(--tone); display: none; }
   .diagram svg .dot[data-motion], .zoom-dialog svg .dot[data-motion] { display: inline; }
   .diagram svg [data-step], .zoom-dialog svg [data-step] { transition: opacity 0.3s; }
-  svg.has-active [data-step]:not(.on) { opacity: 0.25; }
-  svg.has-active .on .box { stroke: var(--accent); }
+  svg.has-active [data-step]:not(.on) { opacity: 0.35; }
+  svg.has-active [data-step]:not(.on) .box { stroke: var(--d-neutral); }
+  svg.has-active .on .box { stroke-width: 2.25; }
 
   diagram-view[data-armed]:not([data-inview]) .draw { stroke-dashoffset: 1; }
   diagram-view .draw { stroke-dasharray: 1; stroke-dashoffset: 0; }

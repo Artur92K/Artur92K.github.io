@@ -1,5 +1,5 @@
 ---
-import Diagram from './Diagram.astro';
+import Diagram, { type Tone } from './Diagram.astro';
 /**
  * Diagram with a step-by-step player. Mark parts of the SVG with data-step="1".."n";
  * `steps` holds one sentence per step. Without JS the steps render as a plain list.
@@ -9,14 +9,16 @@ interface Props {
   steps: string[];
   caption?: string | undefined;
   viewBox?: string | undefined;
+  tone?: Tone | undefined;
 }
-const { label, steps, caption, viewBox } = Astro.props;
+const { label, steps, caption, viewBox, tone } = Astro.props;
 ---
 <step-player data-count={steps.length}>
-  <Diagram label={label} caption={caption} viewBox={viewBox}><slot /></Diagram>
+  <Diagram label={label} caption={caption} viewBox={viewBox} tone={tone}><slot /></Diagram>
   <div class="controls" hidden>
     <button type="button" data-prev>Prev</button>
     <span class="mono muted" data-pos aria-hidden="true"></span>
+    <span class="stage mono" data-stage></span>
     <button type="button" data-next>Next</button>
     <p class="current" data-text aria-live="polite"></p>
   </div>
@@ -28,7 +30,7 @@ const { label, steps, caption, viewBox } = Astro.props;
 <style is:global>
   step-player { display: block; }
   step-player .controls {
-    display: grid; grid-template-columns: auto auto auto 1fr; gap: 0.8rem; align-items: baseline;
+    display: grid; grid-template-columns: auto auto auto auto 1fr; gap: 0.8rem; align-items: baseline;
     margin-top: -0.6rem; margin-bottom: 1.6rem;
   }
   step-player .controls[hidden] { display: none; }
@@ -38,11 +40,13 @@ const { label, steps, caption, viewBox } = Astro.props;
   }
   step-player .controls button:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
   step-player .controls button:disabled { color: var(--muted); cursor: default; }
+  step-player .stage { font-size: 0.75rem; color: var(--tone, var(--muted)); border: 1px solid var(--tone, var(--line)); border-radius: 3px; padding: 0 0.4rem; }
+  step-player .stage:empty { display: none; }
   step-player .current { margin: 0; color: var(--fg); font-size: 0.9rem; }
   step-player .fallback { color: var(--fg); font-size: 0.9rem; }
   step-player[data-ready] .fallback { display: none; }
   @media (max-width: 34rem) {
-    step-player .controls { grid-template-columns: auto auto auto; }
+    step-player .controls { grid-template-columns: auto auto auto auto; }
     step-player .current { grid-column: 1 / -1; }
   }
 </style>
@@ -56,9 +60,10 @@ const { label, steps, caption, viewBox } = Astro.props;
       const prev = this.querySelector<HTMLButtonElement>('[data-prev]');
       const next = this.querySelector<HTMLButtonElement>('[data-next]');
       const pos = this.querySelector<HTMLElement>('[data-pos]');
+      const stage = this.querySelector<HTMLElement>('[data-stage]');
       const text = this.querySelector<HTMLElement>('[data-text]');
       const items = Array.from(this.querySelectorAll<HTMLElement>('[data-text-item]'));
-      if (!svg || !controls || !prev || !next || !pos || !text || count < 1) return;
+      if (!svg || !controls || !prev || !next || !pos || !stage || !text || count < 1) return;
 
       let current = 1;
       const show = (n: number): void => {
@@ -68,6 +73,14 @@ const { label, steps, caption, viewBox } = Astro.props;
           el.classList.toggle('on', Number(el.dataset['step']) === current);
         });
         pos.textContent = `${current} / ${count}`;
+        const tone = svg.querySelector<SVGElement>(`[data-step="${current}"]`)?.closest<SVGElement>('[data-tone]')?.dataset['tone'];
+        if (tone && tone !== 'neutral') {
+          stage.dataset['tone'] = tone;
+          stage.textContent = tone;
+        } else {
+          delete stage.dataset['tone'];
+          stage.textContent = '';
+        }
         text.textContent = items[current - 1]?.textContent ?? '';
         prev.disabled = current === 1;
         next.disabled = current === count;

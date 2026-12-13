@@ -1,0 +1,181 @@
+---
+import Base from '../../layouts/Base.astro';
+import { site } from '../../data/site';
+import Avatar from '../../components/Avatar.astro';
+import { experience, jobSlug } from '../../data/experience';
+import { groupSlug, skills } from '../../data/skills';
+import Icon from '../../components/Icon.astro';
+import type { TocItem } from '../../lib/toc';
+import { conferences } from '../../data/conferences';
+import { certificates } from '../../data/certificates';
+
+const links = [
+  { label: 'GitHub', href: site.github },
+  { label: 'LinkedIn', href: site.linkedin },
+];
+/** Each section is declared once: its heading on the page and its table-of-contents entry both come from here. */
+const sections = {
+  welcome: { text: 'Welcome!', icon: 'hand' },
+  experience: { text: 'Experience', icon: 'briefcase' },
+  skills: { text: 'Skills', icon: 'cog' },
+  certificates: { text: 'Certificates', icon: 'award' },
+  conferences: { text: 'Conferences', icon: 'mic' },
+  'more-about-me': { text: 'More About Me', icon: 'dumbbell' },
+  achievements: { text: 'Achievements', icon: 'trophy' },
+} as const;
+const entry = (id: keyof typeof sections): TocItem => ({ depth: 2, slug: id, ...sections[id] });
+const toc: TocItem[] = [
+  entry('welcome'),
+  entry('experience'),
+  ...experience.map((job): TocItem => ({ depth: 3, slug: jobSlug(job), text: job.company, ...(job.logo ? { logo: job.logo } : {}) })),
+  entry('skills'),
+  ...skills.map((g): TocItem => ({ depth: 3, slug: groupSlug(g), text: g.name, icon: g.icon })),
+  entry('certificates'),
+  entry('conferences'),
+  entry('more-about-me'),
+  entry('achievements'),
+];
+---
+<Base title="About me" toc={toc}>
+  <header class="who">
+    <Avatar size={96} />
+    <div>
+      <p class="name">{site.name}</p>
+      <p class="role">{site.role}</p>
+      <p class="stack mono muted">{site.stack}</p>
+      <ul class="links">
+        {links.map((l) => <li><a href={l.href} rel="me noopener">{l.label}<span aria-hidden="true"> ↗</span></a></li>)}
+      </ul>
+    </div>
+  </header>
+  <p class="facts">{site.tagline}</p>
+
+    <article class="prose">
+      <h1 class="sr">About me</h1>
+      <h2 class="lead" id="welcome"><Icon name={sections.welcome.icon} />{sections.welcome.text}</h2>
+      <p>
+        Senior Software Engineer and Tech Lead with 10+ years of experience building and leading backend platforms on the JVM (Kotlin, Java, Spring).
+        Currently working on the core subscription platform of HBO Max / Max, operating across multiple regions.
+        Led the Account Sharing project through a staged, region-by-region rollout.
+      </p>
+      <p>
+        Focus: event-driven architecture, Kubernetes/AWS, observability, and mentoring. I shape architecture decisions across teams
+        and drive AI-assisted engineering adoption (agentic workflows, MCP integrations, shared skills and plugins).
+      </p>
+      <p>
+        What I'm looking for: a JVM platform (Java/Kotlin) role with microservices and a modern tech stack, in a multicultural environment with high-caliber engineers.
+        Open to employment contracts (UoP) or B2B, remote or hybrid in Warsaw, or fully remote across EU/US.
+      </p>
+      <p>
+        I hold a Master of Science degree in Electronics and Telecommunications from the Military University of Technology in Warsaw.
+      </p>
+      <p>I am also available for mentoring, with over 3 years of experience helping others grow their professional skills in software development and leadership.</p>
+
+      <h2 id="experience"><Icon name={sections["experience"].icon} />{sections["experience"].text}</h2>
+      <div class="timeline">
+        {experience.map((job) => (
+          <section class="job">
+            <h3 id={jobSlug(job)}>
+              {job.logo ? <img class="logo" src={job.logo} alt="" width="56" height="56" loading="lazy" decoding="async" /> : <span class="logo mono" aria-hidden="true">{job.company.slice(0, 1)}</span>}
+              {job.company}
+            </h3>
+            <p class="mono muted period">{job.role} · {job.period}</p>
+            <p>{job.summary}</p>
+            {job.highlights && <ul>{job.highlights.map((h) => <li><strong>{h.title}.</strong> {h.text}</li>)}</ul>}
+          </section>
+        ))}
+      </div>
+
+      <h2 id="skills"><Icon name={sections["skills"].icon} />{sections["skills"].text}</h2>
+      <div class="skills">
+        {skills.map((g) => (
+          <section>
+            <h3 id={groupSlug(g)}><Icon name={g.icon} />{g.name}</h3>
+            <ul class="skill-list">
+              {g.items.map((item) => (
+                <li class="skill">
+                  {item.icon && <img src={`/assets/icons/tech/${item.icon.includes('.') ? item.icon : `${item.icon}.svg`}`} alt="" width="16" height="16" loading="lazy" decoding="async" />}
+                  {item.name}
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
+      </div>
+
+      <h2 id="certificates"><Icon name={sections["certificates"].icon} />{sections["certificates"].text}</h2>
+      <ul>
+        {certificates.map((c) => <li>{c.name}</li>)}
+      </ul>
+
+      <h2 id="conferences"><Icon name={sections["conferences"].icon} />{sections["conferences"].text}</h2>
+      <ul class="skill-list">
+        {conferences.map((c) => <li class="skill">{c.logo && <img class="conf-logo" src={`/assets/icons/conf/${c.logo}`} alt="" width="20" height="20" loading="lazy" decoding="async" />}{c.name}{c.years && <span class="mono muted"> {c.years.join(', ')}</span>}</li>)}
+      </ul>
+
+      <h2 id="more-about-me"><Icon name={sections["more-about-me"].icon} />{sections["more-about-me"].text}</h2>
+      <p>
+        Outside of work, I am passionate about martial arts, holding a brown belt in Brazilian Jiu-Jitsu.<br />
+        I am an enthusiast of biohacking and maximizing human potential.<br />
+        Additionally, I actively enhance my financial knowledge through smart asset management and continuous learning.<br />
+        These interests help me maintain balance and continuously improve both personally and professionally.
+      </p>
+
+      <hr />
+
+      <h2 id="achievements"><Icon name={sections["achievements"].icon} />{sections["achievements"].text}</h2>
+      <ul>
+        <li>
+          <p>
+            Winner of the Discovery Internal Hackathon 2022 in the category "Drive Efficiency, Scale, and Excellence" with the project Disco Infra Graph Search (DIGS). Technologies used include Kubernetes, Spring Boot, Neo4j, React, and Neovis.js.<br />
+            <a href="https://discoverydtctechblog.com/discovery-inc-hosted-its-inaugural-global-hackathon-bfacabf4788e#:~:text=1.%20Disco%20Infra%20Graph%20Search%20(DIGS)">Read more</a>
+          </p>
+        </li>
+        <li>
+          <p>
+            Awarded Hit of the Year 2020 in the category Insurance and other financial institutions for work on the Polish PPK application at PKO Finat.<br />
+            <a href="https://www.gb.pl/nagrody-hit-roku-2020-przyznane-pnews-3246.html">Read more</a>
+          </p>
+        </li>
+        <li>
+          <p>
+            Recipient of the Złoty Laur Konsumenta (Golden Consumer Laurel) for Employee Capital Plans (PKO TFI).<br />
+            <a href="https://www.pkotfi.pl/aktualnosci/zloty-laur-konsumenta-dla-pracowniczych-planow-kapitalowych-pko-tfi/">Read more</a>
+          </p>
+        </li>
+      </ul>
+
+      <hr />
+
+      <p>Thank you for visiting my blog. I hope you find valuable insights here to assist you in your journey as a software developer.</p>
+    </article>
+</Base>
+
+<style>
+  .prose h2:has(.ico) { display: flex; align-items: center; gap: 0.5rem; }
+  .prose h2 .ico { width: 1.15rem; height: 1.15rem; }
+  .prose h2.lead { font-size: 1rem; border-top: 0; padding-top: 0; margin-top: 0; }
+  .who { display: flex; gap: 1.5rem; align-items: center; margin-bottom: 1.5rem; }
+  .who :global(img) { display: block; width: 6rem; height: 6rem; flex: none; border-radius: 50%; object-fit: cover; border: 1px solid var(--line); }
+  .name { margin: 0 0 0.25rem; font-size: 1.5rem; line-height: 1.15; font-weight: 600; letter-spacing: -0.02em; color: var(--fg-strong); }
+  .stack { margin: 0.15rem 0 0; font-size: 0.8125rem; }
+  .prose .skills h3 { display: flex; align-items: center; gap: 0.5rem; margin: 1.2rem 0 0.5rem; font-size: 0.9375rem; }
+  .skill-list { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0; padding: 0; list-style: none; }
+  .skill { display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.25rem 0.65rem; border: 1px solid var(--line-strong); border-radius: 999px; font-size: 0.8125rem; color: var(--fg); }
+  .skill .conf-logo { width: 1.25rem; height: 1.25rem; border-radius: 4px; object-fit: contain; }
+  .skill img { width: 1rem; height: 1rem; flex: none; }
+  .job { margin: 0 0 1.6em; }
+  .prose .job h3 { display: flex; align-items: center; gap: 0.75rem; margin: 0 0 0.35rem; font-size: 1.1rem; }
+  .logo { display: grid; place-items: center; width: 3.5rem; height: 3.5rem; flex: none; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--code-bg); color: var(--accent); font-size: 1.1rem; font-weight: 600; }
+  /* Logos are square marks (favicon / app icon of each company). */
+  img.logo { width: 3.5rem; height: 3.5rem; padding: 0; border: 0; border-radius: 8px; object-fit: contain; background: none; }
+  .job p { margin: 0 0 0.3em; }
+  .job .period { font-size: 0.8125rem; }
+  .role { margin: 0; color: var(--muted); font-size: 0.9375rem; }
+  ul.links { list-style: none; margin: 0.75rem 0 0; padding: 0; font-size: 0.875rem; }
+  ul.links { display: flex; flex-wrap: wrap; gap: 0.35rem 1rem; }
+  ul.links a { color: var(--accent); text-decoration: none; }
+  ul.links a:hover { text-decoration: underline; }
+  .facts { margin: 0 0 2rem; padding: 0 0 1.5rem; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 0.875rem; }
+  .prose > :first-child { margin-top: 0; }
+</style>

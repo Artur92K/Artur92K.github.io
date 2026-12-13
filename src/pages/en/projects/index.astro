@@ -1,0 +1,45 @@
+---
+import Base from '../../../layouts/Base.astro';
+import { getProjects } from '../../../lib/projects';
+import StatusDot from '../../../components/StatusDot.astro';
+import { t } from '../../../i18n';
+import { url, projectPath } from '../../../lib/url';
+import { chipSlot } from '../../../lib/posts';
+import { features } from '../../../data/site';
+
+// Projects are switched off in `features` (src/data/site.ts): send visitors home instead of showing an empty page.
+if (!features.projects) return Astro.redirect(url('/'));
+const projects = await getProjects();
+const recent = projects.slice(0, 5);
+---
+<Base title={t('projects.title')} description={t('projects.description')}>
+  <h1>{t('projects.title')}</h1>
+  <p class="intro">Things I build and tinker with, mostly around developer tooling, including mods for herdr.</p>
+  {projects.length === 0 && <p class="muted">{t('projects.empty')}</p>}
+  {projects.length > 0 && <ul class="plist">
+    {
+      recent.map((p) => (
+        <li>
+          <StatusDot status={p.data.status} />
+          <div>
+            <a href={projectPath(p.id)}>{p.data.title}</a>
+            <span class="mono muted"> {p.data.kind} / {p.data.status}</span>
+            <p>{p.data.description}</p>
+            {p.data.tags.length > 0 && <ul class="chips">{p.data.tags.map((t) => <li class="chip" data-c={chipSlot(t)}>{t}</li>)}</ul>}
+          </div>
+        </li>
+      ))
+    }
+  </ul>}
+  {projects.length > 5 && <p class="mono"><a href={url('/projects/#side')}>{t('projects.all')} &rarr;</a></p>}
+</Base>
+
+<style>
+  h1 { font-size: 1.9rem; margin: 0 0 0.8rem; }
+  .intro { margin: 0 0 2rem; }
+  .plist { list-style: none; margin: 0 0 1.6rem; padding: 0; }
+  .plist > li { display: flex; gap: 0.8rem; padding: 0.9rem 0; border-top: 1px solid var(--line); }
+  .plist > li:last-child { border-bottom: 1px solid var(--line); }
+  .plist .dot { margin-top: 0.55rem; }
+  .plist p { margin: 0.2rem 0 0.5rem; color: var(--muted); }
+</style>

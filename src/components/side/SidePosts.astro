@@ -1,0 +1,46 @@
+---
+import Pagination from '../Pagination.astro';
+import Cover from '../Cover.astro';
+import { isoDay } from '../../lib/posts';
+import type { getPosts } from '../../lib/posts';
+import { t } from '../../i18n';
+import { url, postPath } from '../../lib/url';
+
+interface Props {
+  /** Posts shown on the current list page. */
+  pagePosts: Awaited<ReturnType<typeof getPosts>>;
+  total: number;
+  activeSlug: string | undefined;
+  currentPage: number;
+  totalPages: number;
+  archivesCurrent: boolean;
+}
+const { pagePosts, total, activeSlug, currentPage, totalPages, archivesCurrent } = Astro.props;
+---
+<div class="filter">
+  <label class="sr" for="filter">{t('filter.titles')}</label>
+  <input id="filter" type="search" placeholder={t('filter.titles')} autocomplete="off" spellcheck="false" />
+</div>
+<nav class="list" id="list" aria-label={t('nav.sidePanel')}>
+  <h2 class="label">{t('home.writing')}</h2>
+  <ul id="page-list">
+    {
+      pagePosts.map((post) => {
+        const current = post.id === activeSlug;
+        return (
+          <li>
+            <a class="item" href={postPath(post.id)} aria-current={current ? 'page' : undefined}>
+              <span class="th">{post.data.image && <Cover path={post.data.image.path} alt="" variant="mini" />}</span>
+              <span class="t">{post.data.title}</span>
+              <time class="mono muted" datetime={isoDay(post.data.date)}>{isoDay(post.data.date).slice(2)}</time>
+            </a>
+          </li>
+        );
+      })
+    }
+  </ul>
+  <ul id="filter-list" hidden></ul>
+  <p id="filter-empty" class="mono muted empty" hidden>{t('filter.noTitles')}</p>
+  <p class="all mono"><a href={url('/archives/')} aria-current={archivesCurrent ? 'page' : undefined}>{t('nav.archives')} ({total})</a></p>
+  <Pagination currentPage={currentPage} totalPages={totalPages} />
+</nav>

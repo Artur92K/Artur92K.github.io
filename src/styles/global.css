@@ -1,0 +1,120 @@
+/* Tokens derived from the list-detail pattern: dark graphite canvas (#1b1b1e, as on the old Chirpy blog), ~12% white hairlines,
+   ~3% white hover/active wash, compact 14px list rhythm, 17px reading text. */
+:root {
+  color-scheme: dark;
+  --bg: #1b1b1e;
+  --bg-side: #202024;
+  --fg: #c6c7ca;
+  --fg-strong: #f2f2f4;
+  --muted: #9d9ea4;
+  --line: #333338;
+  --wash: rgba(255, 255, 255, 0.045);
+  --wash-strong: rgba(255, 255, 255, 0.08);
+  --accent: #b9a2f2;
+  --accent-strong: #7c5cd6;
+  --warn: #c9a24a;
+  --tip: #5fb6c9;
+  --danger: #c27a72;
+  --code-bg: #151518;
+  --line-strong: #4a4a50;
+  /* Diagram tones (override per diagram if needed): stroke colour + translucent fill */
+  --d-discovery: #5fb6c9;  --d-discovery-fill: rgb(95 182 201 / 0.14);
+  --d-execution: #b9a2f2;  --d-execution-fill: rgb(185 162 242 / 0.14);
+  --d-reporting: #c9a24a;  --d-reporting-fill: rgb(201 162 74 / 0.14);
+  --d-pass: #6fcf97;       --d-pass-fill: rgb(111 207 151 / 0.13);
+  --d-fail: #e06c75;       --d-fail-fill: rgb(224 108 117 / 0.14);
+  --d-neutral: #6e6e74;    --d-neutral-fill: rgb(255 255 255 / 0.04);
+  --bar-h: 44px;
+  --side-w: 400px;
+  --measure: 78ch;
+  --sans: 'Geist Variable', Inter, ui-sans-serif, system-ui, sans-serif;
+  --mono: 'Geist Mono Variable', ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+@media (max-width: 1279px) { :root { --side-w: 340px; } }
+
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--bg); -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--fg);
+  font: 400 1rem/1.6 var(--sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: var(--accent); text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--accent) 35%, transparent);
+  text-underline-offset: 0.2em; transition: text-decoration-color 0.15s ease, color 0.15s ease;
+}
+a:hover { text-decoration-color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
+
+.skip { position: absolute; left: 1rem; top: -4rem; background: var(--fg-strong); color: var(--bg); padding: 0.4rem 0.8rem; z-index: 10; }
+.skip:focus { top: 1rem; }
+
+h1, h2, h3, h4 { color: var(--fg-strong); line-height: 1.25; font-weight: 600; letter-spacing: -0.01em; }
+
+.mono { font-family: var(--mono); font-size: 0.8125rem; }
+.muted { color: var(--muted); }
+.label { font: 500 0.6875rem/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+
+/* Post prose: 17px, wide comfortable column */
+.prose { font-size: 1.0625rem; line-height: 1.7; overflow-wrap: break-word; }
+.prose > * + * { margin-top: 1.1em; }
+.prose h1, .prose h2 { font-size: 1.3rem; margin-top: 2.2em; padding-top: 1.3em; border-top: 1px solid var(--line); }
+.prose hr + h1, .prose hr + h2 { border-top: 0; padding-top: 0; margin-top: 1.2em; }
+.prose h3 { font-size: 1.1rem; margin-top: 1.9em; }
+.prose h4 { font-size: 1rem; margin-top: 1.6em; }
+.prose ul, .prose ol { padding-left: 1.3em; }
+.prose li + li { margin-top: 0.3em; }
+.prose li::marker { color: var(--muted); }
+.prose img { max-width: 100%; height: auto; display: block; border: 1px solid var(--line); }
+.prose blockquote { margin-inline: 0; padding-left: 1em; border-left: 2px solid var(--accent); color: var(--fg); }
+.prose hr { border: 0; border-top: 1px solid var(--line); margin-block: 2em; }
+.prose table { width: 100%; border-collapse: collapse; font-size: 0.9rem; display: block; overflow-x: auto; }
+.prose th, .prose td { text-align: left; padding: 0.4em 0.8em 0.4em 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+.prose th { color: var(--fg-strong); font-weight: 600; }
+.prose strong { color: var(--fg-strong); font-weight: 600; }
+.prose :not(pre) > code { font: 0.86em var(--mono); color: var(--fg-strong); background: var(--wash-strong); padding: 0.1em 0.35em; border-radius: 4px; }
+.prose pre {
+  font: 0.8125rem/1.6 var(--mono); background: var(--code-bg) !important;
+  border: 1px solid var(--line); border-radius: 6px; padding: 0.9rem 1rem; overflow-x: auto; tab-size: 2;
+}
+.prose pre code { background: none; padding: 0; font: inherit; }
+
+.prose h2 .hash { margin-left: 0.5em; color: var(--accent); text-decoration: none; opacity: 0; font-weight: 400; transition: opacity 0.12s ease; }
+.prose h2:hover .hash, .prose h2 .hash:focus-visible { opacity: 1; }
+.prose a { text-decoration-thickness: 1px; }
+
+/* Category / tag chips: fixed 6-slot muted palette, slot chosen by name */
+.chips { display: inline-flex; flex-wrap: wrap; gap: 0.3rem; margin: 0; padding: 0; list-style: none; }
+.chip {
+  --h: 200; display: inline-block; padding: 0.1rem 0.45rem; border-radius: 4px; font: 500 0.6875rem/1.5 var(--mono);
+  color: hsl(var(--h) 38% 70%); background: hsl(var(--h) 22% 17%); white-space: nowrap;
+}
+/* Chip with a trailing post count (tag cloud, subcategory list) */
+.chip.counted { font-size: 0.8125rem; padding: 0.25rem 0.65rem; text-decoration: none; }
+.chip.counted span { opacity: 0.7; margin-left: 0.25rem; }
+.chip.counted:hover { outline: 1px solid hsl(var(--h) 38% 70%); }
+.chip[data-c='0'] { --h: 210; }
+.chip[data-c='1'] { --h: 0; }
+.chip[data-c='2'] { --h: 330; }
+.chip[data-c='3'] { --h: 270; }
+.chip[data-c='4'] { --h: 20; }
+.chip[data-c='5'] { --h: 180; }
+
+/* Social links (GitHub / LinkedIn / RSS): muted by default, accent on hover/focus */
+.social a { color: var(--muted); }
+.social a:hover, .social a:focus-visible { color: var(--accent); text-decoration-color: var(--accent); }
+@media (prefers-reduced-motion: no-preference) {
+  .social a { transition: color 0.15s ease; }
+}
+
+/* Callouts: used by Callout.astro (MDX) and by remark-callouts (`:::warn` in Markdown), so global. */
+.callout { border-left: 2px solid var(--c, var(--muted)); padding: 0.1rem 0 0.1rem 1rem; margin-block: 1.4em; }
+.callout.info { --c: var(--accent); }
+.callout.tip { --c: var(--tip); }
+.callout.warn { --c: var(--warn); }
+.callout.error { --c: var(--danger); }
+.callout .tag { margin: 0 0 0.2rem; color: var(--c); text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.72rem; }
+.callout .body > :first-child { margin-top: 0; }
+.callout .body > :last-child { margin-bottom: 0; }

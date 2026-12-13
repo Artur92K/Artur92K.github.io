@@ -1,0 +1,30 @@
+---
+import { t } from '../i18n';
+interface Props {
+  /** Archive root the trail starts at. */
+  root: { label: string; href: string };
+  /** Intermediate links (categories: the parents). The first follows ' › ', the rest ' / '. */
+  parents?: Array<{ name: string; href: string }>;
+  current: string;
+}
+const { root, parents = [], current } = Astro.props;
+---
+<nav class="crumbs mono" aria-label={t('nav.breadcrumb')}>
+  <a href={root.href}>{root.label}</a>
+  {
+    parents.map((p, i) => (
+      <>
+        {i === 0 ? <span aria-hidden="true"> &rsaquo; </span> : <span class="muted"> / </span>}
+        <a href={p.href}>{p.name}</a>
+      </>
+    ))
+  }
+  <span aria-hidden="true"> &rsaquo; </span><span aria-current="page">{current}</span>
+</nav>
+
+<style>
+  .crumbs { margin: 0 0 1rem; font-size: 0.8125rem; color: var(--muted); }
+  .crumbs a { color: var(--accent); text-decoration: none; }
+  .crumbs a:hover { text-decoration: underline; }
+  .crumbs [aria-current] { color: var(--fg-strong); }
+</style>

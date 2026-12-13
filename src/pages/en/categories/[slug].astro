@@ -1,0 +1,42 @@
+---
+import { url, categorySlugPath } from '../../../lib/url';
+import Base from '../../../layouts/Base.astro';
+import ArchiveTabs from '../../../components/ArchiveTabs.astro';
+import PostsByYear from '../../../components/PostsByYear.astro';
+import { buildCategoryPages } from '../../../lib/categories';
+import Crumbs from '../../../components/Crumbs.astro';
+import TermChip from '../../../components/TermChip.astro';
+import { getPosts } from '../../../lib/posts';
+import { t } from '../../../i18n';
+import type { GetStaticPaths } from 'astro';
+
+export const getStaticPaths = (async () => {
+  const pages = buildCategoryPages(await getPosts());
+  return pages.map((term) => ({ params: { slug: term.slug }, props: { term } }));
+}) satisfies GetStaticPaths;
+
+const { term } = Astro.props;
+const n = term.posts.length;
+---
+<Base title={`${term.name} / ${t('categories.title')}`} description={t('categories.inCategory', { name: term.name })}>
+  <div class="arch">
+    <ArchiveTabs current="categories" />
+    <Crumbs root={{ label: t('categories.title'), href: url('/categories/') }} parents={term.parents.map((p) => ({ name: p.name, href: categorySlugPath(p.slug) }))} current={term.name} />
+    <h1>{term.name}</h1>
+    <p class="mono muted count">{t(n === 1 ? 'count.post' : 'count.posts', { n })}</p>
+    {
+      term.children.length > 0 && (
+        <ul class="chips subs" aria-label={t('categories.subLabel')}>
+          {term.children.map((c) => (
+            <li><TermChip name={c.name} href={categorySlugPath(c.slug)} count={c.count} /></li>
+          ))}
+        </ul>
+      )
+    }
+    <PostsByYear posts={term.posts} />
+  </div>
+</Base>
+
+<style>
+  .subs { margin: 0 0 1.5rem; }
+</style>

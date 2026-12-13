@@ -1,0 +1,87 @@
+---
+import { t } from '../i18n';
+import { giscus, commentsTerm } from '../data/comments';
+
+interface Props {
+  slug: string;
+  title?: string;
+  /** Pass `post.data.published !== false && post.data.comments !== false`. */
+  enabled?: boolean;
+}
+const { slug, title, enabled = true } = Astro.props;
+const headingId = `comments-${slug}`;
+---
+{enabled && (
+  <section class="comments" aria-labelledby={headingId} data-pagefind-ignore>
+    <h2 id={headingId}>{t('comments.title')}</h2>
+    <div
+      class="giscus-host"
+      data-repo={giscus.repo}
+      data-repo-id={giscus.repoId}
+      data-category={giscus.category}
+      data-category-id={giscus.categoryId}
+      data-term={commentsTerm(slug)}
+      data-strict={giscus.strict}
+      data-reactions-enabled={giscus.reactionsEnabled}
+      data-input-position={giscus.inputPosition}
+      data-theme={giscus.theme}
+      data-lang={giscus.lang}
+      data-title={title}
+    >
+      <noscript><p>{t('comments.noscript')}</p></noscript>
+    </div>
+  </section>
+)}
+
+<style>
+  .comments { margin-block-start: 3rem; }
+  .giscus-host { min-height: 12rem; }
+</style>
+
+<script>
+  // Inject the giscus client once the container is near the viewport.
+  // https://github.com/giscus/giscus/blob/main/ADVANCED-USAGE.md
+  const host = document.querySelector<HTMLElement>('.giscus-host');
+  if (host) {
+    const load = (): void => {
+      const d = host.dataset;
+      const script = document.createElement('script');
+      script.src = 'https://giscus.app/client.js';
+      const attrs: Record<string, string | undefined> = {
+        'data-repo': d.repo,
+        'data-repo-id': d.repoId,
+        'data-category': d.category,
+        'data-category-id': d.categoryId,
+        'data-mapping': 'specific',
+        'data-term': d.term,
+        'data-strict': d.strict,
+        'data-reactions-enabled': d.reactionsEnabled,
+        'data-emit-metadata': '0',
+        'data-input-position': d.inputPosition,
+        'data-theme': d.theme,
+        'data-lang': d.lang,
+        'data-loading': 'lazy',
+        crossorigin: 'anonymous',
+      };
+      for (const [name, value] of Object.entries(attrs)) {
+        if (value !== undefined) script.setAttribute(name, value);
+      }
+      script.async = true;
+      host.append(script);
+    };
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((e) => e.isIntersecting)) {
+            io.disconnect();
+            load();
+          }
+        },
+        { rootMargin: '400px 0px' },
+      );
+      io.observe(host);
+    } else {
+      load();
+    }
+  }
+</script>

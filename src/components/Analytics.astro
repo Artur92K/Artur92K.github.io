@@ -1,0 +1,18 @@
+---
+import { gaId } from '../data/site';
+import { defaultLocale } from '../i18n';
+---
+{
+  // Production build only: never loaded by `astro dev`.
+  import.meta.env.PROD && (
+    <>
+      <script is:inline async src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`}></script>
+      <script is:inline define:vars={{ gaId, language: defaultLocale }}>
+        window.dataLayer = window.dataLayer || [];
+        function gtag() { dataLayer.push(arguments); }
+        gtag('js', new Date());
+        gtag('config', gaId, { language });
+      </script>
+    </>
+  )
+}

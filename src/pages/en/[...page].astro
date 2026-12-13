@@ -1,0 +1,100 @@
+---
+import Base from '../../layouts/Base.astro';
+import { site } from '../../data/site';
+import { t } from '../../i18n';
+import { url, postPath } from '../../lib/url';
+import TermChips from '../../components/TermChips.astro';
+import Avatar from '../../components/Avatar.astro';
+import Cover from '../../components/Cover.astro';
+import PostDate from '../../components/PostDate.astro';
+import { getPosts, PAGE_SIZE, readingMinutes } from '../../lib/posts';
+import type { GetStaticPaths } from 'astro';
+
+// Page 1 lives at `/en/` (no /en/page/1/ duplicate); the rest at /en/page/N/.
+export const getStaticPaths = (async ({ paginate }) => {
+  const posts = await getPosts();
+  return paginate(posts, { pageSize: PAGE_SIZE }).map((route) => ({
+    ...route,
+    params: { page: route.props.page.currentPage === 1 ? undefined : `page/${route.props.page.currentPage}` },
+  }));
+}) satisfies GetStaticPaths;
+
+const { page } = Astro.props;
+const first = page.currentPage === 1;
+const latest = first ? (await getPosts()).slice(0, 5) : [];
+const latestMinutes = await Promise.all(latest.map(readingMinutes));
+---
+<Base title={page.currentPage > 1 ? t('home.page', { n: page.currentPage }) : site.name} home={first} view="list" noindex={page.currentPage > 1} listPage={page.currentPage} description={`${site.tagline}. Notes on Java, Kotlin, testing and architecture.`}>
+  {
+    first ? (
+      <>
+        <div class="who">
+          <Avatar size={72} />
+          <div>
+            <h1>{site.name}</h1>
+            <p class="tagline mono muted">{site.tagline}</p>
+          </div>
+        </div>
+        <p class="intro">Senior Software Engineer and Tech Lead with 10+ years of experience building and leading backend platforms on the JVM (Kotlin, Java, Spring).</p>
+
+        <section aria-labelledby="h-latest">
+          <h2 id="h-latest" class="label">{t('home.latest')}</h2>
+          <ul class="posts">
+            {
+              latest.map((p, i) => (
+                <li class:list={{ lead: i === 0 }}>
+                  {p.data.image && (
+                    <a class="cover" href={postPath(p.id)} tabindex="-1" aria-hidden="true">
+                      <Cover
+                        path={p.data.image.path}
+                        alt=""
+                        variant={i === 0 ? 'card' : 'thumb'}
+                        loading={i === 0 ? 'eager' : 'lazy'}
+                        fetchpriority={i === 0 ? 'high' : undefined}
+                      />
+                    </a>
+                  )}
+                  <div class="body">
+                    <h3><a href={postPath(p.id)}>{p.data.title}</a></h3>
+                    {i === 0 && <p class="ldesc">{p.data.description}</p>}
+                    <p class="mono muted lmeta">
+                      <PostDate date={p.data.date} /> &middot; {t('post.minRead', { n: latestMinutes[i] ?? 1 })}
+                    </p>
+                    <TermChips post={p} />
+                  </div>
+                </li>
+              ))
+            }
+          </ul>
+          <p class="mono all-posts"><a href={url('/archives/')}>{t('home.allPosts')} &rarr;</a></p>
+        </section>
+      </>
+    ) : (
+      <p class="mono muted">{t('home.pick')}</p>
+    )
+  }
+</Base>
+
+<style>
+  .who { display: flex; gap: 1.2rem; align-items: center; margin: 0 0 0.9rem; }
+  .who img { width: 72px; height: 72px; border-radius: 50%; flex: none; }
+  h1 { font-size: 2.6rem; line-height: 1.05; letter-spacing: -0.03em; margin: 0 0 0.4rem; }
+  .tagline { margin: 0; font-size: 0.8125rem; line-height: 1.5; }
+  .intro { font-size: 1.0625rem; line-height: 1.7; margin: 0; }
+  section { margin-top: 2.8rem; }
+  h2 { margin: 0 0 0.9rem; }
+  .posts { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+  .posts > li { display: flex; gap: 1rem; padding: 1rem 0; border-bottom: 1px solid var(--line); }
+  .cover { flex: none; display: block; }
+  .cover :global(img) { display: block; width: 88px; height: 88px; object-fit: cover; border-radius: 4px; border: 0; }
+  .body { min-width: 0; flex: 1; }
+  .posts h3 { font-size: 1.1rem; line-height: 1.3; margin: 0 0 0.3rem; }
+  .posts h3 a { color: var(--fg-strong); text-decoration: none; }
+  .posts h3 a:hover { color: var(--accent); }
+  .lmeta { margin: 0 0 0.5rem; }
+  .ldesc { margin: 0 0 0.5rem; line-height: 1.6; }
+  .lead { flex-direction: column; }
+  .lead .cover :global(img) { width: 100%; height: auto; max-height: 18rem; aspect-ratio: 16 / 7; }
+  .lead h3 { font-size: 1.5rem; line-height: 1.2; }
+  .all-posts { margin: 1.2rem 0 0; }
+</style>

@@ -1,0 +1,27 @@
+---
+import { t } from '../i18n';
+import { postPath } from '../lib/url';
+import PostDate from './PostDate.astro';
+import type { Post } from '../lib/posts';
+
+interface Props { posts: Post[] }
+const { posts } = Astro.props;
+---
+{posts.length > 0 && (
+  <section class="related" aria-labelledby="related-title" data-pagefind-ignore>
+    <h2 id="related-title" class="mono muted">{t('related.title')}</h2>
+    <ul>
+      {posts.map((p) => (
+        <li><a href={postPath(p.id)}>{p.data.title}</a> <PostDate class="mono muted" date={p.data.date} /></li>
+      ))}
+    </ul>
+  </section>
+)}
+<style>
+  .related { margin: 2.5rem 0 0; padding-top: 1rem; border-top: 1px solid var(--line); }
+  h2 { margin: 0 0 0.6rem; font-size: 0.8125rem; font-weight: 500; }
+  ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.4rem; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .related :global(time) { font-size: 0.8125rem; margin-left: 0.5rem; }
+</style>

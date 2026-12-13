@@ -1,0 +1,5 @@
+---
+interface Props { status: string }
+const { status } = Astro.props;
+---
+<span class="dot" data-status={status} role="img" aria-label={status}></span>

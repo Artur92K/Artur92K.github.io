@@ -1,43 +1,13 @@
-# Chirpy Starter
+# patodev blog (Astro)
 
-[![Gem Version](https://img.shields.io/gem/v/jekyll-theme-chirpy)][gem]&nbsp;
-[![GitHub license](https://img.shields.io/github/license/cotes2020/chirpy-starter.svg?color=blue)][mit]
+- `npm run dev` : dev server. The `predev` hook builds the Pagefind index into `public/pagefind` (git-ignored) if missing.
+- `npm run index` : rebuild that dev index after changing posts (builds to a temp dir, then runs Pagefind).
+- `npm run build` : `astro build` then `pagefind --site dist` (production index, posts only via `data-pagefind-body`).
 
-When installing the [**Chirpy**][chirpy] theme through [RubyGems.org][gem], Jekyll can only read files in the folders
-`_data`, `_layouts`, `_includes`, `_sass` and `assets`, as well as a small part of options of the `_config.yml` file
-from the theme's gem. If you have ever installed this theme gem, you can use the command
-`bundle info --path jekyll-theme-chirpy` to locate these files.
+Search opens with `/` or Ctrl/Cmd+K. The left panel lists 10 posts per page (`/en/`, `/en/page/2/`, ...); `/en/archives/` lists all posts by year.
 
-The Jekyll team claims that this is to leave the ball in the user’s court, but this also results in users not being
-able to enjoy the out-of-the-box experience when using feature-rich themes.
+## URLs and i18n
 
-To fully use all the features of **Chirpy**, you need to copy the other critical files from the theme's gem to your
-Jekyll site. The following is a list of targets:
-
-```shell
-.
-├── _config.yml
-├── _plugins
-├── _tabs
-└── index.html
-```
-
-To save you time, and also in case you lose some files while copying, we extract those files/configurations of the
-latest version of the **Chirpy** theme and the [CD][CD] workflow to here, so that you can start writing in minutes.
-
-## Usage
-
-Check out the [theme's docs](https://github.com/cotes2020/jekyll-theme-chirpy/wiki).
-
-## Contributing
-
-This repository is automatically updated with new releases from the theme repository. If you encounter any issues or want to contribute to its improvement, please visit the [theme repository][chirpy] to provide feedback.
-
-## License
-
-This work is published under [MIT][mit] License.
-
-[gem]: https://rubygems.org/gems/jekyll-theme-chirpy
-[chirpy]: https://github.com/cotes2020/jekyll-theme-chirpy/
-[CD]: https://en.wikipedia.org/wiki/Continuous_deployment
-[mit]: https://github.com/cotes2020/chirpy-starter/blob/master/LICENSE
+- The whole site lives under `/en/` (`src/pages/en/`, `i18n.routing: 'manual'` plus a no-op `src/middleware.ts`). Build every internal link with `url()` from `src/lib/url.ts`; `/pagefind/`, `/assets/` and (later) `/sitemap.xml`, `/robots.txt` stay at the root.
+- Old root URLs (`/`, `/posts/<slug>/`, `/categories/...`, `/tags/...`, `/projects/...`, `/archives/`, `/about-me/`, `/page/N/`, `/feed.xml`) are thin redirect pages in `src/pages/*` generated from the collections (`getStaticPaths`). Locally they are `meta refresh` + `noindex` + canonical; real 301s belong in Nginx.
+- `npm run build && npm run check:urls` : compares the old `https://patodev.pl/sitemap.xml` with `dist/` (every old URL must redirect to an existing `/en/` page; reports slug differences). Needs Node >= 22.18 (native TypeScript).

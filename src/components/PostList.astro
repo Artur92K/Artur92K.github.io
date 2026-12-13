@@ -1,0 +1,18 @@
+---
+import { postPath } from '../lib/url';
+import { categoryTokens } from '../lib/categories';
+import PostDate from './PostDate.astro';
+import type { Post } from '../lib/posts';
+interface Props { posts: Post[]; /** Show only `MM-DD` (rows grouped under a year heading). */ short?: boolean; /** Emit `data-cats` for the archive filter. */ cats?: boolean; direct?: boolean }
+const { posts, short = false, cats = false, direct = false } = Astro.props;
+---
+<ul class:list={['plist', { direct }]}>
+  {
+    posts.map((p) => (
+      <li data-cats={cats ? categoryTokens(p).join(' ') : undefined}>
+        <PostDate class="mono muted" date={p.data.date} skip={short ? 5 : 0} />
+        <a href={postPath(p.id)}>{p.data.title}</a>
+      </li>
+    ))
+  }
+</ul>

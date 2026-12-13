@@ -1,0 +1,27 @@
+---
+import { url } from '../../../lib/url';
+import Base from '../../../layouts/Base.astro';
+import ArchiveTabs from '../../../components/ArchiveTabs.astro';
+import Crumbs from '../../../components/Crumbs.astro';
+import PostsByYear from '../../../components/PostsByYear.astro';
+import { getPosts, groupTerms } from '../../../lib/posts';
+import { t } from '../../../i18n';
+import type { GetStaticPaths } from 'astro';
+
+export const getStaticPaths = (async () => {
+  const terms = groupTerms(await getPosts(), 'tags');
+  return terms.map((term) => ({ params: { slug: term.slug }, props: { term } }));
+}) satisfies GetStaticPaths;
+
+const { term } = Astro.props;
+---
+<Base title={`${term.name} / ${t('tags.title')}`} description={t('tags.tagged', { name: term.name })}>
+  <div class="arch">
+    <ArchiveTabs current="tags" />
+    <Crumbs root={{ label: t('tags.title'), href: url('/tags/') }} current={term.name} />
+    <h1>{term.name}</h1>
+    <p class="mono muted count">{t(term.posts.length === 1 ? 'count.post' : 'count.posts', { n: term.posts.length })}</p>
+    <PostsByYear posts={term.posts} />
+  </div>
+</Base>
+

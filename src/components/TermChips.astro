@@ -1,0 +1,24 @@
+---
+import TermChip from './TermChip.astro';
+import { t } from '../i18n';
+import { categoryPath, tagPathOf } from '../lib/categories';
+import { slugify, type Post } from '../lib/posts';
+interface Props { post: Post; label?: string }
+const { post, label = t('post.chips') } = Astro.props;
+// The category tree has two levels (as in Jekyll); deeper entries have no page, so no chip.
+const allCats = [...new Set(post.data.categories)];
+const cats = allCats.slice(0, 2);
+// A tag that repeats a category (`AI` / `ai`, `Architecture` / `architecture`) is shown once, as the category.
+const catSlugs = new Set(allCats.map(slugify));
+const tags = [...new Set(post.data.tags)].filter((tag) => !catSlugs.has(slugify(tag)));
+---
+<ul class="chips" aria-label={label} data-pagefind-ignore>
+  {cats.map((c) => <li><TermChip name={c} href={categoryPath(c)} /></li>)}
+  {tags.map((t) => <li><TermChip name={t} href={tagPathOf(t)} /></li>)}
+</ul>
+
+<style is:global>
+  .chips li { list-style: none; }
+  .chips a.chip { text-decoration: none; }
+  .chips a.chip:hover, .chips a.chip:focus-visible { outline: 1px solid hsl(var(--h) 38% 70%); }
+</style>

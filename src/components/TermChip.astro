@@ -1,0 +1,6 @@
+---
+import { chipSlot } from '../lib/posts';
+interface Props { name: string; href: string; count?: number }
+const { name, href, count } = Astro.props;
+---
+<a class:list={['chip', { counted: count !== undefined }]} data-c={chipSlot(name)} href={href}>{name}{count !== undefined && <> <span>{count}</span></>}</a>

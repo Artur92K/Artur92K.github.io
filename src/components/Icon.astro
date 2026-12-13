@@ -1,0 +1,7 @@
+---
+import { navIcons, type NavIcon } from '../lib/nav-icons';
+
+interface Props { name: NavIcon; class?: string | undefined }
+const { name, class: className } = Astro.props;
+---
+<svg class:list={['ico', `ico-${name}`, className]} viewBox="0 0 24 24" aria-hidden="true" focusable="false" set:html={navIcons[name]} />

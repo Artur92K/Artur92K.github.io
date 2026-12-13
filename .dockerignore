@@ -1,0 +1,7 @@
+node_modules
+dist
+.git
+.astro
+.claude
+public/pagefind
+src/assets/covers

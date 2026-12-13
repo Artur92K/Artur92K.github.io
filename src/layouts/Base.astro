@@ -1,0 +1,123 @@
+---
+import '@fontsource-variable/geist';
+import '@fontsource-variable/geist-mono';
+import '../styles/global.css';
+import '../styles/shell.css';
+import { features, site } from '../data/site';
+import type { ComponentProps } from 'astro/types';
+import type { TocItem } from '../lib/toc';
+import type { NavIcon } from '../lib/nav-icons';
+import Icon from '../components/Icon.astro';
+import BaseHead from '../components/BaseHead.astro';
+import SideProjects from '../components/side/SideProjects.astro';
+import SideToc from '../components/side/SideToc.astro';
+import SidePosts from '../components/side/SidePosts.astro';
+import { getPosts, isoDay, PAGE_SIZE, pagePath } from '../lib/posts';
+import { getProjects } from '../lib/projects';
+import { t, defaultLocale } from '../i18n';
+import { url, stripLocale, postPath, feedPath } from '../lib/url';
+
+interface Props {
+  title: string;
+  description?: string | undefined;
+  /** 'list' = mobile shows the list full screen; 'detail' = mobile shows the page with a Back button. */
+  view?: 'list' | 'detail';
+  activeSlug?: string | undefined;
+  /** List page shown in the panel; defaults to the page containing activeSlug, else 1. */
+  listPage?: number;
+  /** Post page: headings (h2/h3) for the side-panel table of contents. */
+  toc?: TocItem[];
+  /** Post page: series indicator shown above the table of contents. */
+  series?: { title: string; index: number; total: number } | undefined;
+  /** Head metadata, see BaseHead. */
+  home?: boolean;
+  article?: ComponentProps<typeof BaseHead>['article'];
+  image?: ComponentProps<typeof BaseHead>['image'];
+  noindex?: boolean;
+}
+const { title, description, view = 'detail', activeSlug, listPage, toc = [], series, home, article, image, noindex } = Astro.props;
+const tocMode = toc.length >= 1;
+const path = stripLocale(Astro.url.pathname);
+const section = path.startsWith('/projects/') ? 'projects' : path === '/about-me/' ? 'about' : 'blog';
+const activeProject = path.match(/^\/projects\/([^/]+)\//)?.[1];
+interface Tab { label: string; href: string; id: string; icon: NavIcon }
+const projectsTabs: Tab[] = features.projects ? [{ label: t('nav.projects'), href: url('/projects/'), id: 'projects', icon: 'projects' }] : [];
+const tabs: Tab[] = [
+  { label: t('nav.blog'), href: url('/'), id: 'blog', icon: 'blog' },
+  ...projectsTabs,
+  { label: t('nav.about'), href: url('/about-me/'), id: 'about', icon: 'about' },
+];
+/** File URL, no trailing slash. */
+const feedHref = feedPath();
+const posts = await getPosts();
+const projects = section === 'projects' ? await getProjects() : [];
+const ui = { postsPrefix: url('/posts/'), hide: t('side.hideList'), show: t('side.showList'), noIndex: t('search.noIndex'), none: t('search.none'), one: t('search.countOne', { n: '{n}' }), many: t('search.countMany', { n: '{n}' }) };
+const totalPages = Math.max(1, Math.ceil(posts.length / PAGE_SIZE));
+const activeIndex = posts.findIndex((p) => p.id === activeSlug);
+const currentPage = listPage ?? (activeIndex >= 0 ? Math.floor(activeIndex / PAGE_SIZE) + 1 : 1);
+const pagePosts = posts.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
+const showTitles = !tocMode && section !== 'projects';
+const titles = showTitles ? posts.map((p) => ({ t: p.data.title, h: postPath(p.id), d: isoDay(p.data.date).slice(2) })) : [];
+---
+<!doctype html>
+<html lang={defaultLocale}>
+  <head>
+    <BaseHead title={title} description={description} home={home} article={article} image={image} noindex={noindex} />
+    <script is:inline define:vars={{ postsPrefix: url('/posts/'), aboutPath: url('/about-me/') }}>
+      // `js` lets CSS fold ToC sections only when scripts can unfold them; then restore the list-panel state before first paint (no flash). Post pages always open expanded.
+      document.documentElement.classList.add('js');
+      try { document.documentElement.dataset.side = !location.pathname.startsWith(postsPrefix) && location.pathname !== aboutPath && localStorage.getItem('side') === 'hidden' ? 'hidden' : 'shown'; } catch { document.documentElement.dataset.side = 'shown'; }
+    </script>
+  </head>
+  <body data-view={view} data-section={section}>
+    <a class="skip" href="#main">{t('nav.skip')}</a>
+    <header class="topbar">
+      <div class="bar-nav">
+        <a class="name" href={url('/')} data-reveal-side><Icon name="home" />{t('nav.home')}</a>
+        <nav class="tabs" aria-label={t('nav.sections')}>
+          {tabs.map((t) => <a href={t.href} aria-current={t.id === section ? 'page' : undefined} data-reveal-side={t.id !== 'about' ? '' : undefined}><Icon name={t.icon} />{t.label}</a>)}
+        </nav>
+      </div>
+      <div class="bar-right mono social">
+        <button class="searchbtn mono" type="button" data-open-search aria-keyshortcuts="/ Control+K Meta+K">{t('search.button')} <kbd>&#8984;K</kbd></button>
+        <a class="icon" href={site.github} rel="me" aria-label="GitHub" title="GitHub"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.9-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.9.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02a9.5 9.5 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.69-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2z"></path></svg></a>
+        <a class="icon" href={site.linkedin} rel="me" aria-label="LinkedIn" title="LinkedIn"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true" focusable="false"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.03-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"></path></svg></a>
+        <a class="icon" href={feedHref} rel="alternate" type="application/atom+xml" aria-label={t('nav.rss')} title={t('nav.rss')}><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"></path><circle cx="5" cy="19" r="1.2" fill="currentColor" stroke="none"></circle></svg></a>
+      </div>
+    </header>
+    <div class="shell">
+      <aside class="side" id="side" aria-label={t('nav.sidePanel')}>
+        {section === 'projects' ? (
+          <SideProjects projects={projects} activeProject={activeProject} />
+        ) : tocMode ? (
+          <SideToc title={title} toc={toc} series={series} activeSlug={activeSlug} currentPage={currentPage} />
+        ) : (
+          <SidePosts pagePosts={pagePosts} total={posts.length} activeSlug={activeSlug} currentPage={currentPage} totalPages={totalPages} archivesCurrent={path === '/archives/'} />
+        )}
+      </aside>
+      <button class="side-toggle mono" id="side-toggle" type="button" aria-controls="side" aria-expanded="true" aria-label={t('side.hideList')} aria-keyshortcuts="b"><span aria-hidden="true">&lsaquo;</span></button>
+      <div class="pane">
+        <a class="back mono" href={section === 'projects' ? (activeProject ? url('/projects/') : url('/')) : pagePath(currentPage)} aria-label={t('nav.backToList')}>&larr; {t('nav.back')}</a>
+        <main id="main">
+          <slot />
+        </main>
+      </div>
+    </div>
+    <dialog id="search" aria-label={t('search.posts')}>
+      <form method="dialog" class="sform">
+        <input id="q" type="search" placeholder={t('search.posts')} autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list" />
+      </form>
+      <ul id="results" role="listbox" aria-label={t('search.results')}></ul>
+      <p id="sstatus" class="mono muted" role="status"></p>
+      <p class="mono muted shint" aria-hidden="true">&uarr;&darr; · Enter · Esc</p>
+    </dialog>
+    <script is:inline type="module" define:vars={{ entry: '/pagefind/pagefind.js' }}>
+      window.__loadPagefind = () => import(entry);
+    </script>
+    <script type="application/json" id="ui" set:html={JSON.stringify(ui).replace(/</g, '\\u003c')} />
+    {showTitles && <script type="application/json" id="titles" set:html={JSON.stringify(titles).replace(/</g, '\\u003c')} />}
+    <script>
+      import '../scripts';
+    </script>
+  </body>
+</html>

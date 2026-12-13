@@ -1,0 +1,61 @@
+---
+import { categorySlugPath } from '../../../lib/url';
+import Base from '../../../layouts/Base.astro';
+import ArchiveTabs from '../../../components/ArchiveTabs.astro';
+import { buildCategoryTree, type CategoryNode } from '../../../lib/categories';
+import PostList from '../../../components/PostList.astro';
+import { getPosts } from '../../../lib/posts';
+import { t } from '../../../i18n';
+
+const tree = buildCategoryTree(await getPosts());
+const many = { 'count.post': 'count.posts', 'count.category': 'count.categories', 'count.subcategory': 'count.subcategories' } as const;
+const plural = (n: number, one: keyof typeof many) => t(n === 1 ? one : many[one], { n });
+const total = new Set(tree.flatMap((node) => node.posts)).size;
+const subCount = (node: CategoryNode) => node.children.length;
+---
+<Base title={t('categories.title')} description={t('categories.description')}>
+  <div class="arch">
+    <ArchiveTabs current="categories" />
+    <h1>{t('categories.title')}</h1>
+    <p class="mono muted count">{plural(tree.length, 'count.category')}, {plural(total, 'count.post')}</p>
+    <div class="tree">
+      {
+        tree.map((node) => (
+          <details open>
+            <summary>
+              <a class="n" href={categorySlugPath(node.slug)}>{node.name}</a>
+              <span class="mono muted">
+                {plural(node.posts.length, 'count.post')}{subCount(node) > 0 && `, ${plural(subCount(node), 'count.subcategory')}`}
+              </span>
+            </summary>
+            {node.children.map((c) => (
+              <details class="sub" open>
+                <summary>
+                  <a class="n" href={categorySlugPath(c.slug)}>{c.name}</a>
+                  <span class="mono muted">{plural(c.posts.length, 'count.post')}</span>
+                </summary>
+                <PostList posts={c.posts} />
+              </details>
+            ))}
+            {node.direct.length > 0 && (
+              <PostList posts={node.direct} direct />
+            )}
+          </details>
+        ))
+      }
+    </div>
+  </div>
+</Base>
+
+<style>
+  .tree { border-top: 1px solid var(--line); }
+  details { border-bottom: 1px solid var(--line); }
+  summary { display: flex; justify-content: space-between; gap: 1rem; padding: 0.7rem 0; cursor: pointer; }
+  summary .n { color: var(--fg-strong); font-weight: 600; text-decoration: none; }
+  summary .n:hover, summary .n:focus-visible { color: var(--accent); text-decoration: underline; }
+  details.sub { margin-left: 1.1rem; border-bottom: 0; border-top: 1px solid var(--line); }
+  details.sub summary .n { font-weight: 500; }
+  details > :global(.plist) { border-top: 0; margin-bottom: 0.4rem; }
+  details :global(.plist li) { grid-template-columns: 6.5rem 1fr; }
+  :global(.plist.direct) { margin-left: 1.1rem; border-top: 1px solid var(--line); }
+</style>

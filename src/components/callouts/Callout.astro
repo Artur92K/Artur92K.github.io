@@ -1,0 +1,11 @@
+---
+interface Props {
+  kind: 'info' | 'tip' | 'warn' | 'error';
+  label: string;
+}
+const { kind, label } = Astro.props;
+---
+<aside class={`callout ${kind}`} role="note">
+  <p class="mono tag">{label}</p>
+  <div class="body"><slot /></div>
+</aside>

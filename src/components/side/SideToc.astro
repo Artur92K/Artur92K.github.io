@@ -1,0 +1,50 @@
+---
+import type { TocItem } from '../../lib/toc';
+import { groupToc } from '../../lib/toc';
+import TocLink from './TocLink.astro';
+import { t } from '../../i18n';
+import { pagePath } from '../../lib/posts';
+
+interface Props {
+  title: string;
+  toc: TocItem[];
+  series?: { title: string; index: number; total: number } | undefined;
+  /** Set on post pages: shows the "all posts" link back to this list page. */
+  activeSlug?: string | undefined;
+  currentPage: number;
+}
+const { title, toc, series, activeSlug, currentPage } = Astro.props;
+const groups = groupToc(toc);
+const foldable = groups.some((g) => g.children.length > 0);
+---
+<nav class="toc-side" aria-label={t('post.onThisPage')} data-collapse={t('toc.collapse', { name: '{name}' })} data-expand={t('toc.expand', { name: '{name}' })} data-expand-all={t('toc.expandAll')} data-collapse-all={t('toc.collapseAll')}>
+  {activeSlug !== undefined && <a class="allposts mono" href={pagePath(currentPage)}>&larr; {t('nav.allPosts')}</a>}
+  <p class="ptitle">{title}</p>
+  {series && <p class="series-side mono muted">{series.title} &middot; {t('series.part', { n: series.index + 1, total: series.total })}</p>}
+  {foldable && <button class="toc-all mono" type="button">{t('toc.expandAll')}</button>}
+  <ol>
+    {
+      groups.map(({ item, children }, n) => (
+        <li class:list={[item.depth === 3 && 'sub', children.length > 0 && 'has-children']}>
+          <div class="toc-row">
+            <TocLink item={item} />
+            {children.length > 0 && (
+              <button class="toc-fold-btn" type="button" aria-expanded="false" aria-controls={`toc-sub-${n}`} data-name={item.text} aria-label={t('toc.expand', { name: item.text })}>
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m9 6 6 6-6 6" /></svg>
+              </button>
+            )}
+          </div>
+          {children.length > 0 && (
+            <div class="toc-sub" id={`toc-sub-${n}`}>
+            <ol>
+              {children.map((c) => (
+                <li class="sub"><TocLink item={c} /></li>
+              ))}
+            </ol>
+            </div>
+          )}
+        </li>
+      ))
+    }
+  </ol>
+</nav>

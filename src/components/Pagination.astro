@@ -1,0 +1,43 @@
+---
+import { pageItems, pagePath } from '../lib/posts';
+import { t } from '../i18n';
+
+interface Props {
+  currentPage: number;
+  totalPages: number;
+}
+const { currentPage, totalPages } = Astro.props;
+---
+{
+  totalPages > 1 && (
+    <nav class="pager mono" id="pager" aria-label={t('pager.label')}>
+      {currentPage > 1 ? <a class="pg" href={pagePath(currentPage - 1)} rel="prev" aria-label={t('pager.newer')} title={t('pager.newer')}>&lsaquo;</a> : <span class="pg off" aria-hidden="true">&lsaquo;</span>}
+      {
+        pageItems(currentPage, totalPages).map((n) =>
+          n === null ? (
+            <span class="gap" aria-hidden="true">&hellip;</span>
+          ) : (
+            <a class="pg" href={pagePath(n)} aria-current={n === currentPage ? 'page' : undefined} aria-label={t('pager.page', { n })}>{n}</a>
+          ),
+        )
+      }
+      {currentPage < totalPages ? <a class="pg" href={pagePath(currentPage + 1)} rel="next" aria-label={t('pager.older')} title={t('pager.older')}>&rsaquo;</a> : <span class="pg off" aria-hidden="true">&rsaquo;</span>}
+    </nav>
+  )
+}
+
+<style is:global>
+  .pager {
+    position: sticky; bottom: 0; z-index: 2; display: flex; flex-wrap: nowrap; justify-content: center; align-items: center; gap: 0.25rem;
+    margin: 0.8rem -0.5rem -1rem; padding: 0.5rem 0.75rem; background: var(--bg-side); border-top: 1px solid var(--line); font-size: 0.85rem;
+  }
+  .pager .pg {
+    flex: 0 1 32px; min-width: 0; height: 40px; display: inline-flex; align-items: center; justify-content: center;
+    border-radius: 6px; color: var(--fg); text-decoration: none; font-size: 0.85rem; line-height: 1; font-variant-numeric: tabular-nums;
+  }
+  .pager .gap { flex: none; color: var(--muted); padding: 0 0.1rem; }
+  .pager a.pg:hover { color: var(--fg-strong); background: var(--wash); }
+  .pager a.pg[aria-current='page'] { color: var(--accent); background: var(--wash-strong); border-bottom: 2px solid var(--accent); border-radius: 6px 6px 0 0; font-weight: 600; }
+  .pager .off { opacity: 0.35; }
+  @media (max-width: 52rem) { .pager .pg { flex-basis: 36px; height: 36px; } }
+</style>

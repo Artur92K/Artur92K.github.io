@@ -1,0 +1,30 @@
+---
+import { tagPath } from '../../../lib/url';
+import Base from '../../../layouts/Base.astro';
+import ArchiveTabs from '../../../components/ArchiveTabs.astro';
+import TermChip from '../../../components/TermChip.astro';
+import { getPosts, groupTerms } from '../../../lib/posts';
+import { t } from '../../../i18n';
+
+const terms = groupTerms(await getPosts(), 'tags');
+---
+<Base title={t('tags.title')} description={t('tags.description')}>
+  <div class="arch">
+    <ArchiveTabs current="tags" />
+    <h1>{t('tags.title')}</h1>
+    <p class="mono muted count">{t('count.tags', { n: terms.length })}</p>
+    <ul class="cloud">
+      {
+        terms.map((term) => (
+          <li>
+            <TermChip name={term.name} href={tagPath(term.slug)} count={term.posts.length} />
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</Base>
+
+<style>
+  .cloud { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.5rem; }
+</style>

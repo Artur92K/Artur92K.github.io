@@ -16,7 +16,7 @@ const toc = [
 ---
 <Base title="About me" toc={toc}>
   <header class="who">
-    <Avatar size={96} alt={site.name} />
+    <Avatar size={96} />
     <div>
       <p class="name">{site.name}</p>
       <p class="role">{facts[0]}</p>
@@ -30,7 +30,7 @@ const toc = [
   </ul>
 
     <article class="prose">
-      <h1 class="sr-only">About me</h1>
+      <h1 class="sr">About me</h1>
       <h2 class="lead" id="welcome">Welcome!</h2>
       <p>
         My name is Artur, a seasoned software engineer and technical team leader with over 10 years of experience in the IT industry.<br />
@@ -86,7 +86,6 @@ const toc = [
 </Base>
 
 <style>
-  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .prose h2.lead { font-size: 1rem; border-top: 0; padding-top: 0; margin-top: 0; }
   .who { display: flex; gap: 1.5rem; align-items: center; margin-bottom: 1.5rem; }
   .who :global(img) { display: block; width: 6rem; height: 6rem; flex: none; border-radius: 50%; object-fit: cover; border: 1px solid var(--line); }

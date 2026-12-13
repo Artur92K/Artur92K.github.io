@@ -88,8 +88,8 @@ export interface Term { name: string; slug: string; posts: Post[] }
 export function groupTerms(posts: Post[], key: 'categories' | 'tags'): Term[] {
   const map = new Map<string, Term>();
   for (const post of posts) {
-    for (const name of new Set(post.data[key])) {
-      const slug = slugify(name);
+    // One entry per slug: `JUnit` and `junit` on the same post are the same term.
+    for (const [slug, name] of new Map(post.data[key].map((n) => [slugify(n), n] as const))) {
       const term = map.get(slug) ?? { name, slug, posts: [] };
       term.posts.push(post);
       map.set(slug, term);

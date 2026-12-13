@@ -5,7 +5,8 @@ import { categoryPath } from '../lib/categories';
 import { chipSlot, slugify, type Post } from '../lib/posts';
 interface Props { post: Post; label?: string }
 const { post, label = t('post.chips') } = Astro.props;
-const cats = [...new Set(post.data.categories)];
+// The category tree has two levels (as in Jekyll); deeper entries have no page, so no chip.
+const cats = [...new Set(post.data.categories)].slice(0, 2);
 const tags = [...new Set(post.data.tags)];
 ---
 <ul class="chips" aria-label={label}>

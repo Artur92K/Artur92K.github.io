@@ -5,7 +5,8 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 
-const OLD_REPO = process.env['OLD_REPO'] ?? '/Users/Artur/work/repo/Artur92K.github.io';
+const OLD_REPO = process.env['OLD_REPO'];
+if (!OLD_REPO) throw new Error('Set OLD_REPO to the path of the old Jekyll repo.');
 const OLD_REF = process.env['OLD_REF'] ?? 'origin/main';
 const POSTS = 'src/content/posts';
 const SKIP_SLUGS = new Set(['anatomy-of-a-green-test']); // new post, no original

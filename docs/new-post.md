@@ -2,7 +2,7 @@
 
 Tak samo jak w Jekyllu.
 
-1. Plik w `src/content/posts/` o nazwie `YYYY-MM-DD-slug.md` (albo `.mdx`, gdy używasz komponentów). Adres to `/posts/<slug>/` (nazwa bez prefiksu daty). Prefiks służy tylko porządkowi plików; liczy się `date` z front matter.
+1. Plik w `src/content/posts/` o nazwie `YYYY-MM-DD-slug.md` (albo `.mdx`, gdy używasz komponentów). Adres to `/en/posts/<slug>/` (nazwa bez prefiksu daty). Prefiks służy tylko porządkowi plików; liczy się `date` z front matter.
 2. Front matter jak w `_posts`:
 
 ```yaml

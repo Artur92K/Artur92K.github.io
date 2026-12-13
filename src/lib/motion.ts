@@ -21,7 +21,7 @@ export function armOnScroll(el: HTMLElement, onEnter?: () => void): void {
       onEnter?.();
       io.disconnect();
     },
-    { threshold: 0.25 },
+    { threshold: 0, rootMargin: '0px 0px -15% 0px' },
   );
   io.observe(el);
 }

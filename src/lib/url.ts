@@ -2,7 +2,9 @@ import { defaultLocale, type Locale } from '../i18n';
 
 /** Site-relative URL for a path under `/<locale>/`, always with a trailing slash (`trailingSlash: 'always'`). Fragments and queries are kept. */
 export function url(path: string, locale: Locale = defaultLocale): string {
-  const [pathname = '', rest = ''] = path.split(/(?=[?#])/, 2);
+  const i = path.search(/[?#]/);
+  const pathname = i === -1 ? path : path.slice(0, i);
+  const rest = i === -1 ? '' : path.slice(i);
   const clean = `/${pathname.replace(/^\/+/, '')}`.replace(/\/*$/, '/');
   return `/${locale}${clean}${rest}`;
 }

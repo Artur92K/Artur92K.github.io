@@ -10,8 +10,10 @@
   --line: #222224;
   --wash: rgba(255, 255, 255, 0.045);
   --wash-strong: rgba(255, 255, 255, 0.08);
-  --accent: #e0a458;
-  --warn: #cdb35a;
+  --accent: #6fcf97;
+  --accent-strong: #3fa968;
+  --warn: #c9a24a;
+  --tip: #5fb6c9;
   --danger: #c27a72;
   --code-bg: #111113;
   --side-w: 400px;
@@ -80,8 +82,15 @@ h1, h2, h3, h4 { color: var(--fg-strong); line-height: 1.25; font-weight: 600; l
   color: hsl(var(--h) 38% 70%); background: hsl(var(--h) 22% 17%); white-space: nowrap;
 }
 .chip[data-c='0'] { --h: 210; }
-.chip[data-c='1'] { --h: 150; }
+.chip[data-c='1'] { --h: 0; }
 .chip[data-c='2'] { --h: 330; }
 .chip[data-c='3'] { --h: 270; }
 .chip[data-c='4'] { --h: 20; }
 .chip[data-c='5'] { --h: 180; }
+
+/* Social links (GitHub / LinkedIn / RSS): muted by default, accent on hover/focus */
+.social a { color: var(--muted); }
+.social a:hover, .social a:focus-visible { color: var(--accent); text-decoration-color: var(--accent); }
+@media (prefers-reduced-motion: no-preference) {
+  .social a { transition: color 0.15s ease; }
+}

@@ -46,3 +46,24 @@ export function chipSlot(name: string): number {
   for (const ch of name.toLowerCase()) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
   return h % 6;
 }
+
+/** URL slug for a category/tag name (lowercase, non-alphanumerics collapsed to '-'), as Jekyll/Chirpy did. */
+export function slugify(name: string): string {
+  return name.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-+|-+$/g, '');
+}
+
+export interface Term { name: string; slug: string; posts: Post[] }
+
+/** Group posts by category or tag; names that slugify identically are merged. Sorted alphabetically. */
+export function groupTerms(posts: Post[], key: 'categories' | 'tags'): Term[] {
+  const map = new Map<string, Term>();
+  for (const post of posts) {
+    for (const name of new Set(post.data[key])) {
+      const slug = slugify(name);
+      const term = map.get(slug) ?? { name, slug, posts: [] };
+      term.posts.push(post);
+      map.set(slug, term);
+    }
+  }
+  return [...map.values()].sort((a, b) => a.name.localeCompare(b.name, 'en', { sensitivity: 'base' }));
+}

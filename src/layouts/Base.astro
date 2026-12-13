@@ -57,14 +57,11 @@ const titles = posts.map((p) => ({ t: p.data.title, h: `/posts/${p.id}/`, d: iso
   <body data-view={view} data-section={section}>
     <a class="skip" href="#main">Skip to content</a>
     <header class="topbar">
-      <button class="panel-toggle" id="side-toggle" type="button" aria-controls="side" aria-expanded="true" aria-label="Hide list" title="Toggle list (b)" aria-keyshortcuts="b">
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="16" rx="2.5"></rect><path d="M9.5 4v16"></path></svg>
-      </button>
       <a class="name" href="/">Home</a>
       <nav class="tabs" aria-label="Sections">
         {tabs.map((t) => <a href={t.href} aria-current={t.id === section ? 'page' : undefined}>{t.label}</a>)}
       </nav>
-      <div class="bar-right mono">
+      <div class="bar-right mono social">
         <button class="searchbtn mono" type="button" data-open-search aria-keyshortcuts="/ Control+K Meta+K">Search <kbd>&#8984;K</kbd></button>
         <a class="icon" href={site.github} rel="me" aria-label="GitHub" title="GitHub"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.9-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.9.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02a9.5 9.5 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.69-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2z"></path></svg></a>
         <a class="icon" href={site.linkedin} rel="me" aria-label="LinkedIn" title="LinkedIn"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true" focusable="false"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.03-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"></path></svg></a>
@@ -140,6 +137,7 @@ const titles = posts.map((p) => ({ t: p.data.title, h: `/posts/${p.id}/`, d: iso
           </>
         )}
       </aside>
+      <button class="side-toggle mono" id="side-toggle" type="button" aria-controls="side" aria-expanded="true" aria-label="Hide list" aria-keyshortcuts="b"><span aria-hidden="true">&lsaquo;</span></button>
       <div class="pane">
         <a class="back mono" href={section === 'projects' ? (activeProject ? '/projects/' : '/') : pagePath(currentPage)} aria-label="Back to list">&larr; Back</a>
         <main id="main">
@@ -165,6 +163,8 @@ const titles = posts.map((p) => ({ t: p.data.title, h: `/posts/${p.id}/`, d: iso
         if (!toggle) return;
         toggle.setAttribute('aria-expanded', String(!hidden));
         toggle.setAttribute('aria-label', hidden ? 'Show list' : 'Hide list');
+        const glyph = toggle.firstElementChild;
+        if (glyph) glyph.textContent = hidden ? '\u203A' : '\u2039';
         if (sideEl) sideEl.inert = hidden;
       };
       const setSide = (hidden: boolean) => {
@@ -327,11 +327,10 @@ const titles = posts.map((p) => ({ t: p.data.title, h: `/posts/${p.id}/`, d: iso
   .bar-right a { color: var(--muted); text-decoration: none; }
   .bar-right a.icon { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 6px; }
   .bar-right a.icon:hover { background: var(--wash); }
-  .bar-right a:hover { color: var(--fg-strong); }
-  .dot { flex: none; width: 7px; height: 7px; border-radius: 50%; align-self: center; border: 1px solid var(--muted); }
+    .dot { flex: none; width: 7px; height: 7px; border-radius: 50%; align-self: center; border: 1px solid var(--muted); }
   .dot[data-status='active'] { background: var(--accent); border-color: var(--accent); }
   .dot[data-status='archived'] { background: var(--muted); opacity: 0.5; }
-  body[data-section='about'] .side, body[data-section='about'] .panel-toggle { display: none; }
+  body[data-section='about'] .side, body[data-section='about'] .side-toggle { display: none; }
   .shell { display: flex; min-height: calc(100dvh - var(--bar-h)); overflow-x: clip; }
   .side {
     flex: none; width: var(--side-w); align-self: flex-start; margin-left: 0;
@@ -360,12 +359,17 @@ const titles = posts.map((p) => ({ t: p.data.title, h: `/posts/${p.id}/`, d: iso
   .item [data-status='active'] { color: var(--accent); }
 
   html[data-side='hidden'] .side { margin-left: calc(-1 * var(--side-w)); visibility: hidden; transition: margin-left 0.18s ease, visibility 0s 0.18s; }
-  .panel-toggle {
-    flex: none; display: grid; place-items: center; width: 32px; height: 32px; margin: 0 -0.5rem 0 -0.4rem; padding: 0; cursor: pointer;
-    background: none; border: 0; border-radius: 6px; color: var(--muted);
+  .side-toggle {
+    position: fixed; top: calc(50% + var(--bar-h) / 2); left: calc(var(--side-w) - 12px); z-index: 6; transform: translateY(-50%);
+    width: 24px; height: 48px; padding: 0; display: grid; place-items: center; cursor: pointer;
+    background: var(--bg); color: var(--muted); border: 1px solid var(--line); border-radius: 6px;
+    font-size: 1rem; line-height: 1;
   }
-  .panel-toggle:hover { color: var(--fg-strong); background: var(--wash); }
-  html[data-side='hidden'] .panel-toggle { color: var(--fg-strong); }
+  .side-toggle:hover { color: var(--fg-strong); border-color: #3a3a3e; }
+  html[data-side='hidden'] .side-toggle { left: 0; border-left: 0; border-radius: 0 6px 6px 0; }
+  @media (prefers-reduced-motion: no-preference) {
+    .side-toggle { transition: left 0.18s ease, color 0.1s; }
+  }
   @media (prefers-reduced-motion: reduce) {
     .side, html[data-side='hidden'] .side { transition: none; }
   }
@@ -375,7 +379,7 @@ const titles = posts.map((p) => ({ t: p.data.title, h: `/posts/${p.id}/`, d: iso
 
   @media (max-width: 52rem) {
     .shell { display: block; }
-    .panel-toggle { display: none; }
+    .side-toggle { display: none; }
     html[data-side='hidden'] .side { margin-left: 0; visibility: visible; }
     .side { width: auto; position: static; height: auto; min-height: calc(100dvh - var(--bar-h)); border-right: 0; }
     .list { overflow: visible; }

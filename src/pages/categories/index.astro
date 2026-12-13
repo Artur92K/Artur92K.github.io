@@ -1,0 +1,48 @@
+---
+import Base from '../../layouts/Base.astro';
+import ArchiveTabs from '../../components/ArchiveTabs.astro';
+import { getPosts, groupTerms, isoDay } from '../../lib/posts';
+import { site } from '../../data/site';
+
+const terms = groupTerms(await getPosts(), 'categories');
+---
+<Base title={`Categories / ${site.name}`} description="Posts grouped by category." activeHref="/categories/">
+  <div class="arch">
+    <ArchiveTabs current="categories" />
+    <h1>Categories</h1>
+    <p class="mono muted count">{terms.length} categories</p>
+    <div class="cats">
+      {
+        terms.map((t) => (
+          <details>
+            <summary>
+              <span class="n">{t.name}</span>
+              <span class="mono muted">{t.posts.length} {t.posts.length === 1 ? 'post' : 'posts'}</span>
+            </summary>
+            <ul class="plist">
+              {
+                t.posts.map((p) => (
+                  <li>
+                    <time class="mono muted" datetime={isoDay(p.data.date)}>{isoDay(p.data.date)}</time>
+                    <a href={`/posts/${p.id}/`}>{p.data.title}</a>
+                  </li>
+                ))
+              }
+            </ul>
+            <p class="mono more"><a href={`/categories/${t.slug}/`}>Open {t.name} &rarr;</a></p>
+          </details>
+        ))
+      }
+    </div>
+  </div>
+</Base>
+
+<style>
+  .cats { border-top: 1px solid var(--line); }
+  details { border-bottom: 1px solid var(--line); }
+  summary { display: flex; justify-content: space-between; gap: 1rem; padding: 0.7rem 0; cursor: pointer; color: var(--fg-strong); }
+  summary:hover .n { color: var(--accent); }
+  details > .plist { border-top: 0; margin-bottom: 0.4rem; }
+  details .plist li { grid-template-columns: 6.5rem 1fr; }
+  .more { margin: 0 0 0.9rem; }
+</style>

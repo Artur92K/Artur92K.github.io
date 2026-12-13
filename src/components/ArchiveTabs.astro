@@ -1,0 +1,22 @@
+---
+interface Props { current: 'archives' | 'categories' | 'tags' }
+const { current } = Astro.props;
+const tabs = [
+  { id: 'archives', label: 'Archives', href: '/archives/' },
+  { id: 'categories', label: 'Categories', href: '/categories/' },
+  { id: 'tags', label: 'Tags', href: '/tags/' },
+] as const;
+---
+<nav class="atabs mono" aria-label="Archive views">
+  {tabs.map((t) => <a href={t.href} aria-current={t.id === current ? 'page' : undefined}>{t.label}</a>)}
+</nav>
+
+<style>
+  .atabs { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0 0 2rem; }
+  .atabs a {
+    padding: 0.25rem 0.8rem; border: 1px solid var(--line); border-radius: 999px;
+    color: var(--muted); text-decoration: none;
+  }
+  .atabs a:hover { color: var(--fg-strong); border-color: var(--muted); }
+  .atabs a[aria-current='page'] { color: var(--bg); background: var(--accent-strong); border-color: var(--accent-strong); font-weight: 600; }
+</style>

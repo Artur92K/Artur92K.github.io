@@ -1,0 +1,24 @@
+---
+import Base from '../../layouts/Base.astro';
+import ArchiveTabs from '../../components/ArchiveTabs.astro';
+import PostsByYear from '../../components/PostsByYear.astro';
+import { getPosts, groupTerms } from '../../lib/posts';
+import { site } from '../../data/site';
+import type { GetStaticPaths } from 'astro';
+
+export const getStaticPaths = (async () => {
+  const terms = groupTerms(await getPosts(), 'categories');
+  return terms.map((term) => ({ params: { slug: term.slug }, props: { term } }));
+}) satisfies GetStaticPaths;
+
+const { term } = Astro.props;
+---
+<Base title={`${term.name} / Categories / ${site.name}`} description={`Posts in the ${term.name} category.`} activeHref="/categories/">
+  <div class="arch">
+    <ArchiveTabs current="categories" />
+    <a class="back-all mono" href="/categories/">&larr; all categories</a>
+    <h1>{term.name}</h1>
+    <p class="mono muted count">{term.posts.length} {term.posts.length === 1 ? 'post' : 'posts'}</p>
+    <PostsByYear posts={term.posts} />
+  </div>
+</Base>

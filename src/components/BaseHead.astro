@@ -24,15 +24,22 @@ const origin = Astro.site ?? new URL('https://patodev.pl');
 const abs = (path: string): string => new URL(path, origin).href;
 const canonical = abs(Astro.url.pathname);
 const fullTitle = title === site.name ? site.name : `${title} | ${site.name}`;
-/** Open Graph size recommended by Facebook/LinkedIn/X (1.91:1). */
+/** Open Graph size recommended by Facebook/LinkedIn/X (1.91:1); smaller sources are cropped to the same ratio, never upscaled. */
 const OG = { width: 1200, height: 630 } as const;
+function ogSizeFor(src: { width: number; height: number }): { width: number; height: number } {
+  let width = Math.min(OG.width, src.width);
+  let height = Math.round((width * OG.height) / OG.width);
+  if (height > src.height) {
+    height = src.height;
+    width = Math.round((height * OG.width) / OG.height);
+  }
+  return { width, height };
+}
 const coverFile = image ? coverSource(image.path) : undefined;
-// Cover cropped to 1200x630 (JPEG, much lighter than the original PNG); no optimisable copy -> original, size unknown.
-const ogCover = coverFile
-  ? await getImage({ src: coverFile, width: OG.width, height: OG.height, fit: 'cover', format: 'jpeg', quality: 82 })
-  : undefined;
+// Cover cropped to the OG ratio (JPEG, much lighter than the original PNG); no optimisable copy -> original, size unknown.
+const ogSize = coverFile ? ogSizeFor(coverFile) : undefined;
+const ogCover = coverFile && ogSize ? await getImage({ src: coverFile, ...ogSize, fit: 'cover', format: 'jpeg', quality: 82 }) : undefined;
 const ogImage = abs(ogCover?.src ?? image?.path ?? site.avatar);
-const ogSize = ogCover ? OG : undefined;
 const ogImageAlt = image ? (image.alt ?? title) : site.name;
 const ogLocale = 'en_US';
 const feedHref = abs(url('/feed.xml').slice(0, -1));

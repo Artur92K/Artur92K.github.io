@@ -337,7 +337,7 @@ const titles = posts.map((p) => ({ t: p.data.title, h: postPath(p.id), d: isoDay
   .tabs a[aria-current='page'] { color: var(--accent); border-bottom-color: var(--accent); }
   .bar-right { margin-left: auto; display: flex; align-items: center; gap: 1rem; }
   .bar-right a { color: var(--muted); text-decoration: none; }
-  .bar-right a.icon { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 6px; }
+  .bar-right a.icon { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 6px; }
   .bar-right a.icon:hover { background: var(--wash); }
     .dot { flex: none; width: 7px; height: 7px; border-radius: 50%; align-self: center; border: 1px solid var(--muted); }
   .dot[data-status='active'] { background: var(--accent); border-color: var(--accent); }
@@ -377,6 +377,7 @@ const titles = posts.map((p) => ({ t: p.data.title, h: postPath(p.id), d: isoDay
     background: var(--bg); color: var(--muted); border: 1px solid var(--line); border-radius: 6px;
     font-size: 1rem; line-height: 1;
   }
+  .side-toggle::after { content: ''; position: absolute; inset: -4px -8px; }
   .side-toggle:hover { color: var(--fg-strong); border-color: #3a3a3e; }
   html[data-side='hidden'] .side-toggle { left: 0; border-left: 0; border-radius: 0 6px 6px 0; }
   @media (prefers-reduced-motion: no-preference) {

@@ -74,7 +74,7 @@ const toc = [
               <ul class="skill-list">
                 {g.items.map((item) => (
                   <li class="skill">
-                    {item.icon && <img src={`/assets/icons/tech/${item.icon}.svg`} alt="" width="16" height="16" loading="lazy" decoding="async" />}
+                    {item.icon && <img src={`/assets/icons/tech/${item.icon.includes('.') ? item.icon : `${item.icon}.svg`}`} alt="" width="16" height="16" loading="lazy" decoding="async" />}
                     {item.name}
                   </li>
                 ))}

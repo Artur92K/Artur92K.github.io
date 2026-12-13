@@ -12,7 +12,7 @@ const links = [
 const toc = [
   { depth: 2, slug: 'welcome', text: 'Welcome!' },
   { depth: 2, slug: 'experience', text: 'Experience' },
-  ...experience.map((job) => ({ depth: 3, slug: jobSlug(job), text: job.company })),
+  ...experience.map((job) => ({ depth: 3, slug: jobSlug(job), text: job.company, ...(job.logo ? { logo: job.logo } : {}), ...(job.logoOnDark ? { logoOnDark: true } : {}) })),
   { depth: 2, slug: 'skills', text: 'Skills' },
   { depth: 2, slug: 'more-about-me', text: 'More About Me' },
   { depth: 2, slug: 'achievements', text: 'Achievements' },

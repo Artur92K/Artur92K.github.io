@@ -5,7 +5,7 @@ import '../styles/global.css';
 import '../styles/shell.css';
 import { features, site } from '../data/site';
 import type { ComponentProps } from 'astro/types';
-import type { MarkdownHeading } from 'astro';
+import type { TocItem } from '../lib/toc';
 import BaseHead from '../components/BaseHead.astro';
 import SideProjects from '../components/side/SideProjects.astro';
 import SideToc from '../components/side/SideToc.astro';
@@ -24,7 +24,7 @@ interface Props {
   /** List page shown in the panel; defaults to the page containing activeSlug, else 1. */
   listPage?: number;
   /** Post page: headings (h2/h3) for the side-panel table of contents. */
-  toc?: MarkdownHeading[];
+  toc?: TocItem[];
   /** Post page: series indicator shown above the table of contents. */
   series?: { title: string; index: number; total: number } | undefined;
   /** Head metadata, see BaseHead. */

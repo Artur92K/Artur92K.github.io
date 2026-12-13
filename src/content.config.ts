@@ -29,6 +29,8 @@ const posts = defineCollection({
     image: image.optional(),
     lang,
     published: z.boolean().default(true),
+    /** `false` keeps a published post out of the Atom feed (readers would show an old post as new). */
+    feed: z.boolean().default(true),
     comments: z.boolean().default(true),
     /** Shows an "Updated" line (when at least a day after `date`). */
     lastModified: z.coerce.date().optional(),

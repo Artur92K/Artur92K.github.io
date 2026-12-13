@@ -35,11 +35,26 @@ test('built feed is well-formed Atom, entry ids keep the old /posts/<slug>/ addr
       assert.equal(e?.link['@_href'], `https://patodev.pl/en/posts/${slug}/`);
     }
   }
-  assert.ok(entries.length >= slugs.length - 1);
+  assert.ok(!ids.has('https://patodev.pl/posts/benefits/'), 'benefits is excluded from the feed (feed: false)');
+  assert.ok(entries.length >= slugs.length - 2);
   for (const e of entries) {
     assert.match(e.id, /^https:\/\/patodev\.pl\/posts\/[\w-]+\/$/);
     assert.equal(e.content['@_type'], 'html');
     assert.ok(e.content['#text'].length > 100);
     assert.doesNotMatch(e.content['#text'], /<script|(?:href|src)="\/(?!\/)/);
   }
+});
+
+// /feed.xml (the address subscribers already use) is served directly with the same entries as /en/feed.xml, not redirected.
+test('/feed.xml is a real Atom feed with the same entries as /en/feed.xml', { skip: !existsSync('dist/feed.xml') }, () => {
+  const read = (f: string): string => readFileSync(f, 'utf8');
+  const root = read('dist/feed.xml');
+  const en = read('dist/en/feed.xml');
+  assert.equal(XMLValidator.validate(root), true);
+  assert.match(root, /<link rel="self" type="application\/atom\+xml" href="https:\/\/patodev\.pl\/feed\.xml"\/>/);
+  assert.match(en, /href="https:\/\/patodev\.pl\/en\/feed\.xml"/);
+  assert.doesNotMatch(root, /http-equiv="refresh"/);
+  const body = (x: string): string => x.slice(x.indexOf('<entry>'));
+  assert.equal(body(root), body(en));
+  assert.match(root, /<id>https:\/\/patodev\.pl\/<\/id>/);
 });

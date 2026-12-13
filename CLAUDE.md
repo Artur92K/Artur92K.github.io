@@ -3,7 +3,7 @@
 Guidance for Claude Code in this repository (patodev.pl blog, Astro). The owner writes in Polish: answer in Polish, keep code, comments and commit messages in English.
 
 ## Project
-Static blog migrated from Jekyll/Chirpy to **Astro 7** (TypeScript strict, `astro/tsconfigs/strictest`). Everything is English under `/en/`; old root URLs redirect to `/en/...` (`src/data/legacy-urls.ts` -> `redirects` in `astro.config.mjs`). i18n is prepared (`src/i18n`, `url()` in `src/lib/url.ts`) but only `en` exists. Branch `astro-rework`; the live site still runs the old Jekyll `main`. Deploy is planned in `../phase-6-deploy-later.md` (outside this repo).
+Static blog migrated from Jekyll/Chirpy to **Astro 7** (TypeScript strict, `astro/tsconfigs/strictest`). Everything is English under `/en/`; old root URLs redirect to `/en/...` (`src/data/legacy-urls.ts` -> `redirects` in `astro.config.mjs`). i18n is prepared (`src/i18n`, `url()` in `src/lib/url.ts`) but only `en` exists. Branch `astro-rework`; the live site still runs the old Jekyll `main`. Deploy: `../phase-6-deploy-later.md` (outside this repo); the Dockerfile and container nginx config live in the vps-playbook (`templates/blog.Dockerfile.j2`, `templates/nginx-blog.conf.j2`); this repo supplies `nginx/redirects.conf` (`npm run nginx:redirects`, regenerate when `src/data/legacy-urls.ts` changes; a test fails when stale).
 
 ## Commands (Node from `.nvmrc`)
 - `npm run dev` (port 4321; restart after changes to `astro.config.mjs`, content schemas or `src/data/site.ts` flags)
@@ -31,6 +31,6 @@ Static blog migrated from Jekyll/Chirpy to **Astro 7** (TypeScript strict, `astr
 - Layout: `src/layouts/Base.astro` (top bar, side panel, scripts import `src/scripts/index.ts`, styles `src/styles/{global,shell}.css`). Side panel variants live in `src/components/side/`. Tokens (dark graphite `#1b1b1e`, violet accent) are in `global.css`.
 - Design: minimal, dark, flat. No gradients, glow, glass, card shadows or emoji as icons (line SVG icons from `src/lib/nav-icons.ts` via `Icon.astro`).
 - Markdown pipeline: Astro 7's default processor has no rehype, so `markdown.processor` is `unified()` from `@astrojs/markdown-remark` with plugins in `src/plugins/` (links `nofollow`/`/en/` rewrite, image sizes, reading time, callouts).
-- Feed: Atom at `/en/feed.xml`; entry `id`s keep the old `https://patodev.pl/posts/<slug>/` on purpose (readers deduplicate by id).
+- Feed: Atom served directly (200, no redirect) at the OLD `/feed.xml` and at `/en/feed.xml` (same content, `src/lib/feed.ts`); entry `id`s keep the old `https://patodev.pl/posts/<slug>/` on purpose (readers deduplicate by id).
 - Search: Pagefind, loaded lazily through `window.__loadPagefind` (inline script, because Vite dev refuses imports from `/public`). Only posts are indexed.
 - Analytics (GA4 `G-CMZBRNR10H`) and giscus comments are production-only/lazy; giscus config copied 1:1 from the old blog (`src/data/comments.ts`).

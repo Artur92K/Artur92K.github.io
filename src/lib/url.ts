@@ -22,8 +22,8 @@ export const tagPath = (slug: string): string => url(`/tags/${slug}/`);
 export const categorySlugPath = (slug: string): string => url(`/categories/${slug}/`);
 
 export const projectPath = (id: string): string => url(`/projects/${id}/`);
-/** File URL of the Atom feed (no trailing slash, unlike page URLs). */
-export const feedPath = (): string => url('/feed.xml').slice(0, -1);
+/** File URL of the Atom feed: the OLD address (`/feed.xml`) that subscribers know; `/en/feed.xml` serves the same content. No trailing slash, unlike page URLs. */
+export const feedPath = (): string => '/feed.xml';
 
 /** Astro `redirects` map: every URL of the old site (src/data/legacy-urls.ts, no locale prefix) -> its `/en/` page. */
 export function legacyRedirects(): Record<string, string> {

@@ -7,6 +7,7 @@ import type { ComponentProps } from 'astro/types';
 import type { MarkdownHeading } from 'astro';
 import BaseHead from '../components/BaseHead.astro';
 import Pagination from '../components/Pagination.astro';
+import Cover from '../components/Cover.astro';
 import { getPosts, isoDay, PAGE_SIZE, pagePath } from '../lib/posts';
 import { getProjects } from '../lib/projects';
 import { t, defaultLocale } from '../i18n';
@@ -126,7 +127,7 @@ const titles = posts.map((p) => ({ t: p.data.title, h: postPath(p.id), d: isoDay
                 return (
                   <li>
                     <a class="item" href={postPath(post.id)} aria-current={current ? 'page' : undefined}>
-                      <span class="th">{post.data.image && <img src={post.data.image.path} alt="" width="40" height="40" loading="lazy" decoding="async" />}</span>
+                      <span class="th">{post.data.image && <Cover path={post.data.image.path} alt="" variant="mini" />}</span>
                       <span class="t">{post.data.title}</span>
                       <time class="mono muted" datetime={isoDay(post.data.date)}>{isoDay(post.data.date).slice(2)}</time>
                     </a>

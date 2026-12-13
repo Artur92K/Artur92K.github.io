@@ -2,10 +2,10 @@
 import { render } from 'astro:content';
 import { site } from '../../../data/site';
 import { t } from '../../../i18n';
-import { coverSizes } from '../../../data/site';
 import Toc from '../../../components/Toc.astro';
 import Base from '../../../layouts/Base.astro';
 import TermChips from '../../../components/TermChips.astro';
+import Cover from '../../../components/Cover.astro';
 import { getPosts, isoDay, readingMinutes, updatedDate } from '../../../lib/posts';
 
 export async function getStaticPaths() {
@@ -19,7 +19,6 @@ const minutes = await readingMinutes(post);
 const updated = updatedDate(post);
 const tocItems = headings.filter((h) => h.depth === 2 || h.depth === 3);
 const coverPath = post.data.image?.path;
-const cover = coverPath ? coverSizes[coverPath] : undefined;
 const showToc = tocItems.length >= 1;
 ---
 <Base title={post.data.title} description={post.data.description} article={{ published: post.data.date, modified: post.data.lastModified, tags: post.data.tags, section: post.data.categories[0] }} image={post.data.image} activeSlug={post.id} toc={tocItems} postTitle={post.data.title}>
@@ -36,9 +35,9 @@ const showToc = tocItems.length >= 1;
       <TermChips post={post} />
     </header>
     {
-      coverPath && cover && (
+      coverPath && (
         <figure class="cover">
-          <img src={coverPath} alt={post.data.title} width={cover.w} height={cover.h} decoding="async" />
+          <Cover path={coverPath} alt={post.data.title} variant="hero" loading="eager" fetchpriority="high" />
         </figure>
       )
     }
@@ -67,5 +66,5 @@ const showToc = tocItems.length >= 1;
   header { margin-bottom: 2rem; padding-bottom: 1.2rem; border-bottom: 1px solid var(--line); }
 .av { width: 20px; height: 20px; border-radius: 50%; vertical-align: -5px; margin-right: 0.35rem; }
   .cover { margin: 0 0 2rem; }
-  .cover img { display: block; width: 100%; height: auto; max-height: 26rem; object-fit: contain; object-position: left top; border-radius: 4px; }
+  .cover :global(img) { display: block; width: 100%; height: auto; max-height: 26rem; object-fit: contain; object-position: left top; border-radius: 4px; }
 </style>

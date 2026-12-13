@@ -1,5 +1,7 @@
 # Jak dodać wpis
 
+Najszybciej: `npm run new -- "Tytuł" --categories "Software,Architecture" --tags "a,b"` tworzy plik z front matterem (`--draft` = szkic, `--mdx` = wpis z komponentami). Nowy projekt: `npm run new:project -- "Nazwa" --status idea --kind tool`. Ręcznie:
+
 1. Plik w `src/content/posts/` o nazwie `YYYY-MM-DD-slug.md` (albo `.mdx`, gdy używasz komponentów). Adres to `/en/posts/<slug>/` (nazwa bez prefiksu daty). Prefiks służy tylko porządkowi plików; liczy się `date` z front matter.
 2. Front matter:
 

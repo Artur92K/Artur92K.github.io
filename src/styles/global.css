@@ -24,6 +24,7 @@
   --d-pass: #6fcf97;       --d-pass-fill: rgb(111 207 151 / 0.13);
   --d-fail: #e06c75;       --d-fail-fill: rgb(224 108 117 / 0.14);
   --d-neutral: #6e6e74;    --d-neutral-fill: rgb(255 255 255 / 0.04);
+  --bar-h: 44px;
   --side-w: 400px;
   --measure: 78ch;
   --sans: 'Geist Variable', Inter, ui-sans-serif, system-ui, sans-serif;

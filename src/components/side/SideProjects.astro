@@ -1,0 +1,33 @@
+---
+import StatusDot from '../StatusDot.astro';
+import { t } from '../../i18n';
+import { projectPath } from '../../lib/url';
+import type { getProjects } from '../../lib/projects';
+
+interface Props {
+  projects: Awaited<ReturnType<typeof getProjects>>;
+  activeProject: string | undefined;
+}
+const { projects, activeProject } = Astro.props;
+---
+<div class="filter">
+  <label class="sr" for="filter">{t('filter.projects')}</label>
+  <input id="filter" type="search" placeholder={t('filter.projects')} autocomplete="off" spellcheck="false" />
+</div>
+<nav class="list" id="list" aria-label={t('nav.projects')}>
+  <h2 class="label">{t('nav.projects')}</h2>
+  <ul id="page-list">
+    {
+      projects.map((p) => (
+        <li>
+          <a class="item" href={projectPath(p.id)} aria-current={p.id === activeProject ? 'page' : undefined}>
+            <StatusDot status={p.data.status} />
+            <span class="t">{p.data.title}</span>
+            <span class="mono muted">{p.data.kind}</span>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+  <p id="filter-empty" class="mono muted empty" hidden>{t('filter.noProjects')}</p>
+</nav>

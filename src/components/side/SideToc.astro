@@ -1,0 +1,24 @@
+---
+import type { MarkdownHeading } from 'astro';
+import { t } from '../../i18n';
+import { pagePath } from '../../lib/posts';
+
+interface Props {
+  title: string;
+  toc: MarkdownHeading[];
+  series?: { title: string; index: number; total: number } | undefined;
+  /** Set on post pages: shows the "all posts" link back to this list page. */
+  activeSlug?: string | undefined;
+  currentPage: number;
+}
+const { title, toc, series, activeSlug, currentPage } = Astro.props;
+---
+<nav class="toc-side" aria-label={t('post.onThisPage')}>
+  {activeSlug !== undefined && <a class="allposts mono" href={pagePath(currentPage)}>&larr; {t('nav.allPosts')}</a>}
+  <p class="ptitle">{title}</p>
+  {series && <p class="series-side mono muted">{series.title} &middot; {t('series.part', { n: series.index + 1, total: series.total })}</p>}
+  <h2 class="label">{t('post.onThisPage')}</h2>
+  <ol>
+    {toc.map((h) => <li class={h.depth === 3 ? 'sub' : undefined}><a href={`#${h.slug}`}>{h.text}</a></li>)}
+  </ol>
+</nav>

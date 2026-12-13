@@ -5,6 +5,7 @@ import { t } from '../../../i18n';
 import Toc from '../../../components/Toc.astro';
 import Base from '../../../layouts/Base.astro';
 import TermChips from '../../../components/TermChips.astro';
+import Avatar from '../../../components/Avatar.astro';
 import Cover from '../../../components/Cover.astro';
 import Comments from '../../../components/Comments.astro';
 import SeriesNav from '../../../components/SeriesNav.astro';
@@ -31,7 +32,7 @@ const showToc = tocItems.length >= 1;
     <header>
       <h1 data-pagefind-weight="10">{post.data.title}</h1>
       <p class="mono muted meta" data-pagefind-ignore>
-        <img class="av" src={site.avatar} alt="" width="20" height="20" />
+        <Avatar class="av" size={20} />
         {site.name} ·
         <time datetime={isoDay(post.data.date)}>{isoDay(post.data.date)}</time>
         · {t('post.minRead', { n: minutes })}

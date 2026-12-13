@@ -1,0 +1,8 @@
+---
+import { Image } from 'astro:assets';
+import avatar from '../assets/avatar.jpg';
+
+interface Props { size: number; alt?: string; class?: string; loading?: 'eager' | 'lazy' }
+const { size, alt = '', class: className, loading = 'eager' } = Astro.props;
+---
+<Image src={avatar} width={size} height={size} densities={[1, 2]} alt={alt} class={className} loading={loading} decoding="async" format="webp" />

@@ -1,6 +1,7 @@
 ---
 import { site } from '../data/site';
 import Base from './Base.astro';
+import Avatar from '../components/Avatar.astro';
 import { stripLocale } from '../lib/url';
 interface Props {
   frontmatter: { title: string };
@@ -12,7 +13,7 @@ const isAbout = stripLocale(Astro.url.pathname) === '/about-me/';
   {
     isAbout && (
       <header class="who">
-        <img src={site.avatar} alt="" width="112" height="112" />
+        <Avatar size={112} />
         <div>
           <p class="name">{site.name}</p>
           <p class="tagline mono muted">{site.tagline}</p>

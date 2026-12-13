@@ -4,6 +4,7 @@ import { site } from '../../data/site';
 import { t } from '../../i18n';
 import { url, postPath } from '../../lib/url';
 import TermChips from '../../components/TermChips.astro';
+import Avatar from '../../components/Avatar.astro';
 import Cover from '../../components/Cover.astro';
 import { getPosts, isoDay, PAGE_SIZE, readingMinutes } from '../../lib/posts';
 import type { GetStaticPaths } from 'astro';
@@ -27,7 +28,7 @@ const latestMinutes = await Promise.all(latest.map(readingMinutes));
     first ? (
       <>
         <div class="who">
-          <img src={site.avatar} alt="" width="72" height="72" />
+          <Avatar size={72} />
           <div>
             <h1>{site.name}</h1>
             <p class="tagline mono muted">{site.tagline}</p>

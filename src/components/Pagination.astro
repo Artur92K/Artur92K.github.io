@@ -10,36 +10,33 @@ const { currentPage, totalPages } = Astro.props;
 {
   totalPages > 1 && (
     <nav class="pager mono" id="pager" aria-label="Post pages">
-      {currentPage > 1 ? <a class="pg step" href={pagePath(currentPage - 1)} rel="prev">&lsaquo; Newer</a> : <span class="pg step off" aria-disabled="true">&lsaquo; Newer</span>}
-      {currentPage < totalPages ? <a class="pg step" href={pagePath(currentPage + 1)} rel="next">Older &rsaquo;</a> : <span class="pg step off" aria-disabled="true">Older &rsaquo;</span>}
-      <ol>
-        {
-          pageItems(currentPage, totalPages).map((n) =>
-            n === null ? (
-              <li class="gap" aria-hidden="true">&hellip;</li>
-            ) : (
-              <li><a class="pg" href={pagePath(n)} aria-current={n === currentPage ? 'page' : undefined} aria-label={`Page ${n}`}>{n}</a></li>
-            ),
-          )
-        }
-      </ol>
+      {currentPage > 1 ? <a class="pg" href={pagePath(currentPage - 1)} rel="prev" aria-label="Newer posts" title="Newer posts">&lsaquo;</a> : <span class="pg off" aria-hidden="true">&lsaquo;</span>}
+      {
+        pageItems(currentPage, totalPages).map((n) =>
+          n === null ? (
+            <span class="gap" aria-hidden="true">&hellip;</span>
+          ) : (
+            <a class="pg" href={pagePath(n)} aria-current={n === currentPage ? 'page' : undefined} aria-label={`Page ${n}`}>{n}</a>
+          ),
+        )
+      }
+      {currentPage < totalPages ? <a class="pg" href={pagePath(currentPage + 1)} rel="next" aria-label="Older posts" title="Older posts">&rsaquo;</a> : <span class="pg off" aria-hidden="true">&rsaquo;</span>}
     </nav>
   )
 }
 
 <style is:global>
   .pager {
-    position: sticky; bottom: 0; z-index: 2; display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem;
-    margin: 0.8rem -0.5rem -1rem; padding: 0.7rem 1rem 0.8rem; background: var(--bg-side); border-top: 1px solid var(--line); font-size: 0.95rem;
+    position: sticky; bottom: 0; z-index: 2; display: flex; flex-wrap: nowrap; justify-content: center; align-items: center; gap: 0.25rem;
+    margin: 0.8rem -0.5rem -1rem; padding: 0.5rem 0.75rem; background: var(--bg-side); border-top: 1px solid var(--line); font-size: 0.85rem;
   }
-  .pager ol { grid-column: 1 / -1; display: flex; justify-content: center; gap: 0.3rem; list-style: none; margin: 0; padding: 0; }
   .pager .pg {
-    display: inline-flex; align-items: center; justify-content: center; min-width: 40px; min-height: 40px; padding: 0 0.7rem;
-    border: 1px solid var(--line); border-radius: 6px; color: var(--fg); text-decoration: none; font-size: 0.95rem; line-height: 1;
+    flex: 0 1 32px; min-width: 0; height: 32px; display: inline-flex; align-items: center; justify-content: center;
+    border-radius: 6px; color: var(--fg); text-decoration: none; font-size: 0.85rem; line-height: 1; font-variant-numeric: tabular-nums;
   }
-  .pager .gap { display: inline-flex; align-items: center; min-height: 40px; padding: 0 0.15rem; color: var(--muted); }
-  .pager a.pg:hover { color: var(--fg-strong); background: var(--wash); border-color: #3a3a3e; }
-  .pager a.pg[aria-current='page'] { color: #fff; background: var(--wash-strong); border-color: var(--accent); font-weight: 600; }
-  .pager .off { opacity: 0.4; }
-  @media (max-width: 52rem) { .pager { margin-inline: -0.5rem; } .pager .pg { min-height: 44px; min-width: 44px; } }
+  .pager .gap { flex: none; color: var(--muted); padding: 0 0.1rem; }
+  .pager a.pg:hover { color: var(--fg-strong); background: var(--wash); }
+  .pager a.pg[aria-current='page'] { color: var(--accent); background: var(--wash-strong); border-bottom: 2px solid var(--accent); border-radius: 6px 6px 0 0; font-weight: 600; }
+  .pager .off { opacity: 0.35; }
+  @media (max-width: 52rem) { .pager .pg { flex-basis: 36px; height: 36px; } }
 </style>

@@ -39,3 +39,10 @@ export function pageItems(current: number, total: number): Array<number | null> 
   }
   return out;
 }
+
+/** Stable chip colour slot (0-5) per tag/category name: the same name always gets the same colour. */
+export function chipSlot(name: string): number {
+  let h = 0;
+  for (const ch of name.toLowerCase()) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  return h % 6;
+}

@@ -4,6 +4,7 @@ import '@fontsource-variable/geist-mono';
 import '../styles/global.css';
 import { projects } from '../data/projects';
 import { site } from '../data/site';
+import type { MarkdownHeading } from 'astro';
 import Pagination from '../components/Pagination.astro';
 import { getPosts, isoDay, PAGE_SIZE, pagePath } from '../lib/posts';
 
@@ -16,8 +17,12 @@ interface Props {
   activeHref?: string | undefined;
   /** List page shown in the panel; defaults to the page containing activeSlug, else 1. */
   listPage?: number;
+  /** Post page: headings (h2/h3) for the side-panel table of contents. */
+  toc?: MarkdownHeading[];
+  postTitle?: string;
 }
-const { title, description, view = 'detail', activeSlug, activeHref, listPage } = Astro.props;
+const { title, description, view = 'detail', activeSlug, activeHref, listPage, toc = [], postTitle } = Astro.props;
+const tocMode = activeSlug !== undefined && toc.length >= 2;
 const path = Astro.url.pathname;
 const section = path.startsWith('/projects/') ? 'projects' : path === '/about-me/' ? 'about' : 'blog';
 const activeProject = path.match(/^\/projects\/([^/]+)\//)?.[1];
@@ -55,7 +60,7 @@ const titles = posts.map((p) => ({ t: p.data.title, h: `/posts/${p.id}/`, d: iso
       <button class="panel-toggle" id="side-toggle" type="button" aria-controls="side" aria-expanded="true" aria-label="Hide list" title="Toggle list (b)" aria-keyshortcuts="b">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="16" rx="2.5"></rect><path d="M9.5 4v16"></path></svg>
       </button>
-      <a class="name" href="/"><img src={site.avatar} alt="" width="24" height="24" />{site.name}</a>
+      <a class="name" href="/">Home</a>
       <nav class="tabs" aria-label="Sections">
         {tabs.map((t) => <a href={t.href} aria-current={t.id === section ? 'page' : undefined}>{t.label}</a>)}
       </nav>
@@ -90,6 +95,17 @@ const titles = posts.map((p) => ({ t: p.data.title, h: `/posts/${p.id}/`, d: iso
             }
           </ul>
           <p id="filter-empty" class="mono muted empty" hidden>No matching projects.</p>
+        </nav>
+          </>
+        ) : tocMode ? (
+          <>
+        <nav class="toc-side" aria-label="On this page">
+          <a class="allposts mono" href={pagePath(currentPage)}>&larr; All posts</a>
+          {postTitle && <p class="ptitle">{postTitle}</p>}
+          <h2 class="label">On this page</h2>
+          <ol>
+            {toc.map((h) => <li class={h.depth === 3 ? 'sub' : undefined}><a href={`#${h.slug}`}>{h.text}</a></li>)}
+          </ol>
         </nav>
           </>
         ) : (
@@ -299,14 +315,14 @@ const titles = posts.map((p) => ({ t: p.data.title, h: `/posts/${p.id}/`, d: iso
 <style is:global>
   :root { --bar-h: 44px; }
   .topbar {
-    position: sticky; top: 0; z-index: 7; height: var(--bar-h); display: flex; align-items: center; gap: 1.5rem;
+    position: sticky; top: 0; z-index: 7; flex: none; height: var(--bar-h); display: flex; align-items: center; gap: 1.5rem;
     padding: 0 1rem; background: var(--bg); border-bottom: 1px solid var(--line); font-size: 0.875rem;
     overflow-x: auto; white-space: nowrap; scrollbar-width: none;
   }
   .tabs { display: flex; gap: 0.2rem; align-self: stretch; }
   .tabs a { display: flex; align-items: center; padding: 0 0.7rem; color: var(--muted); text-decoration: none; border-bottom: 2px solid transparent; margin-bottom: -1px; }
   .tabs a:hover { color: var(--fg-strong); }
-  .tabs a[aria-current='page'] { color: var(--fg-strong); border-bottom-color: var(--fg-strong); }
+  .tabs a[aria-current='page'] { color: var(--accent); border-bottom-color: var(--accent); }
   .bar-right { margin-left: auto; display: flex; align-items: center; gap: 1rem; }
   .bar-right a { color: var(--muted); text-decoration: none; }
   .bar-right a.icon { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 6px; }
@@ -324,9 +340,8 @@ const titles = posts.map((p) => ({ t: p.data.title, h: `/posts/${p.id}/`, d: iso
     background: var(--bg-side); border-right: 1px solid var(--line); font-size: 0.875rem; line-height: 1.35;
   }
   .side-head { display: flex; justify-content: space-between; align-items: baseline; padding: 1rem 1rem 0.6rem; }
-  .name { color: var(--fg-strong); font-weight: 600; font-size: 0.9375rem; text-decoration: none; letter-spacing: -0.01em; }
-  .name { display: inline-flex; align-items: center; gap: 0.55rem; }
-  .name img { width: 24px; height: 24px; border-radius: 50%; }
+  .name { color: var(--fg-strong); font-weight: 500; font-size: 0.875rem; text-decoration: none; }
+  .name:hover { color: var(--accent); }
   .hint { font-size: 0.6875rem; }
   .list { flex: 1; overflow-y: auto; padding: 0 0.5rem 1rem; overscroll-behavior: contain; }
   .list h2 { margin: 1.1rem 0.5rem 0.4rem; }
@@ -339,8 +354,9 @@ const titles = posts.map((p) => ({ t: p.data.title, h: `/posts/${p.id}/`, d: iso
   .item .th img { width: 40px; height: 40px; object-fit: cover; border-radius: 4px; display: block; }
   .item .t { flex: 1; min-width: 0; overflow-wrap: anywhere; line-height: 1.35; }
   .item .mono { font-size: 0.75rem; white-space: nowrap; flex: none; }
-  .item:hover { background: var(--wash); color: var(--fg-strong); }
-  .item[aria-current='page'] { background: var(--wash-strong); color: var(--fg-strong); }
+  .item { box-shadow: none; border-left: 2px solid transparent; border-radius: 0 6px 6px 0; }
+  .item:hover { background: var(--wash); color: var(--fg-strong); border-left-color: var(--accent); }
+  .item[aria-current='page'] { background: var(--wash-strong); color: var(--fg-strong); border-left-color: var(--accent); }
   .item [data-status='active'] { color: var(--accent); }
 
   html[data-side='hidden'] .side { margin-left: calc(-1 * var(--side-w)); visibility: hidden; transition: margin-left 0.18s ease, visibility 0s 0.18s; }
@@ -382,7 +398,7 @@ const titles = posts.map((p) => ({ t: p.data.title, h: `/posts/${p.id}/`, d: iso
     background: none; border: 1px solid var(--line); border-radius: 5px; color: var(--muted);
     padding: 0.2rem 0.5rem; font-size: 0.75rem; cursor: pointer;
   }
-  .searchbtn:hover { color: var(--fg-strong); border-color: #3a3a3e; }
+  .searchbtn:hover { color: var(--accent); border-color: var(--accent); }
   .searchbtn kbd { font: inherit; margin-left: 0.3rem; color: var(--fg); }
   .filter { padding: 0.8rem 1rem 0.4rem; }
   .filter input, #q {
@@ -393,7 +409,23 @@ const titles = posts.map((p) => ({ t: p.data.title, h: `/posts/${p.id}/`, d: iso
   .empty { margin: 0.5rem; }
   .all { margin: 0.7rem 0.5rem 0; font-size: 0.75rem; }
   .all a { color: var(--muted); text-decoration: none; }
-  .all a:hover, .all a[aria-current='page'] { color: var(--fg-strong); }
+  .all a:hover, .all a[aria-current='page'] { color: var(--accent); }
+  .toc-side { flex: 1; overflow-y: auto; padding: 1rem 1rem 1.5rem; overscroll-behavior: contain; }
+  .toc-side .allposts { display: inline-block; color: var(--accent); text-decoration: none; margin-bottom: 0.9rem; }
+  .toc-side .allposts:hover { text-decoration: underline; }
+  .toc-side .ptitle { margin: 0 0 1.2rem; font-size: 0.8125rem; line-height: 1.4; color: var(--muted); overflow-wrap: anywhere; }
+  .toc-side h2 { margin: 0 0 0.6rem; color: var(--accent); }
+  .toc-side ol { list-style: none; margin: 0; padding: 0; line-height: 1.4; }
+  .toc-side li a { display: block; padding: 0.3rem 0 0.3rem 0.8rem; border-left: 2px solid var(--line); color: var(--muted); text-decoration: none; overflow-wrap: anywhere; }
+  .toc-side li.sub a { padding-left: 1.6rem; }
+  .toc-side li a:hover { color: var(--fg-strong); }
+  .toc-side li a[aria-current='true'] { color: var(--fg-strong); border-left-color: var(--accent); }
+  html { scroll-padding-top: calc(var(--bar-h) + 1rem); }
+  @media (prefers-reduced-motion: no-preference) {
+    html { scroll-behavior: smooth; }
+    main { animation: enter 160ms ease-out both; }
+    @keyframes enter { from { opacity: 0; transform: translateY(6px); } }
+  }
   #search { width: min(40rem, calc(100% - 2rem)); margin: 10vh auto auto; padding: 0.8rem; background: var(--bg); color: var(--fg); border: 1px solid var(--line); border-radius: 8px; }
   #search::backdrop { background: rgba(0, 0, 0, 0.6); }
   .sform { margin: 0; }

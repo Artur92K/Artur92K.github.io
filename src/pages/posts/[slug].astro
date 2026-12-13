@@ -4,7 +4,7 @@ import { site } from '../../data/site';
 import { coverSizes } from '../../data/site';
 import Toc from '../../components/Toc.astro';
 import Base from '../../layouts/Base.astro';
-import { getPosts, isoDay, readingMinutes } from '../../lib/posts';
+import { chipSlot, getPosts, isoDay, readingMinutes } from '../../lib/posts';
 
 export async function getStaticPaths() {
   const posts = await getPosts();
@@ -19,7 +19,7 @@ const coverPath = post.data.image?.path;
 const cover = coverPath ? coverSizes[coverPath] : undefined;
 const showToc = tocItems.length >= 2;
 ---
-<Base title={`${post.data.title} / ${site.name}`} description={post.data.description} activeSlug={post.id}>
+<Base title={`${post.data.title} / ${site.name}`} description={post.data.description} activeSlug={post.id} toc={tocItems} postTitle={post.data.title}>
   <article data-pagefind-body class:list={{ 'has-toc': showToc }}>
     <header>
       <h1>{post.data.title}</h1>
@@ -27,9 +27,12 @@ const showToc = tocItems.length >= 2;
         <img class="av" src={site.avatar} alt="" width="20" height="20" />
         {site.name} ·
         <time datetime={isoDay(post.data.date)}>{isoDay(post.data.date)}</time>
-        · {post.data.categories.join(' / ')} · {minutes} min read
+        · {minutes} min read
         {post.data.lastModified && <> · updated <time datetime={isoDay(post.data.lastModified)}>{isoDay(post.data.lastModified)}</time></>}
       </p>
+      <ul class="chips" aria-label="Categories and tags">
+        {[...new Set([...post.data.categories, ...post.data.tags])].map((c) => <li class="chip" data-c={chipSlot(c)}>{c}</li>)}
+      </ul>
     </header>
     {
       coverPath && cover && (
@@ -45,9 +48,23 @@ const showToc = tocItems.length >= 2;
   </article>
 </Base>
 
+<script>
+  // Accent "#" anchor on H2 hover/focus.
+  document.querySelectorAll<HTMLHeadingElement>('.prose h2[id]').forEach((h) => {
+    const a = document.createElement('a');
+    a.className = 'hash';
+    a.href = `#${h.id}`;
+    a.textContent = '#';
+    a.setAttribute('aria-label', `Link to section: ${h.textContent ?? ''}`);
+    h.append(a);
+  });
+</script>
+
 <style>
   h1 { font-size: 1.9rem; line-height: 1.2; margin: 0 0 0.6rem; }
-  .meta { margin: 0 0 2rem; padding-bottom: 1.2rem; border-bottom: 1px solid var(--line); }
+  .meta { margin: 0 0 0.8rem; }
+  header { margin-bottom: 2rem; padding-bottom: 1.2rem; border-bottom: 1px solid var(--line); }
+  .chips :global(li) { list-style: none; }
 .av { width: 20px; height: 20px; border-radius: 50%; vertical-align: -5px; margin-right: 0.35rem; }
   .cover { margin: 0 0 2rem; }
   .cover img { display: block; width: 100%; height: auto; max-height: 26rem; object-fit: contain; object-position: left top; border-radius: 4px; }

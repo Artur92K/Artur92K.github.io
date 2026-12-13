@@ -11,12 +11,6 @@ const { items } = Astro.props;
       {items.map((h) => <li class={h.depth === 3 ? 'sub' : undefined}><a href={`#${h.slug}`}>{h.text}</a></li>)}
     </ol>
   </details>
-  <nav class="toc-side" aria-label="On this page">
-    <p class="label">On this page</p>
-    <ol>
-      {items.map((h) => <li class={h.depth === 3 ? 'sub' : undefined}><a href={`#${h.slug}`}>{h.text}</a></li>)}
-    </ol>
-  </nav>
 </aside>
 
 <script>
@@ -29,7 +23,9 @@ const { items } = Astro.props;
     const mark = (): void => {
       const current = heads.find((h) => visible.has(h.id)) ?? [...heads].reverse().find((h) => h.getBoundingClientRect().top < 0);
       for (const a of links) a.removeAttribute('aria-current');
-      if (current) byId.get(current.id)?.setAttribute('aria-current', 'true');
+      const link = current ? byId.get(current.id) : undefined;
+      link?.setAttribute('aria-current', 'true');
+      link?.scrollIntoView({ block: 'nearest' });
     };
     const io = new IntersectionObserver(
       (entries) => {
@@ -54,22 +50,8 @@ const { items } = Astro.props;
   .toc li a { display: block; padding: 0.28rem 0 0.28rem 0.8rem; border-left: 1px solid var(--line); color: var(--muted); text-decoration: none; }
   .toc li.sub a { padding-left: 1.6rem; }
   .toc li a:hover { color: var(--fg-strong); }
-  .toc li a[aria-current='true'] { color: var(--fg-strong); border-left-color: var(--accent); }
-  .toc .label { margin: 0 0 0.6rem; }
   .toc-fold { margin-bottom: 1.6rem; padding-block: 0.6rem; border-block: 1px solid var(--line); }
-  .toc-fold summary { cursor: pointer; color: var(--muted); }
+  .toc-fold summary { cursor: pointer; color: var(--accent); }
   .toc-fold ol { margin-top: 0.6rem; }
-  .toc-side { display: none; }
-  article.has-toc { position: relative; }
-  @media (min-width: 1500px) {
-    .toc { position: absolute; top: 0; bottom: 0; right: calc(100% + 2rem); width: 12.5rem; }
-    .toc-fold { display: none; }
-    .toc-side { display: block; position: sticky; top: 2rem; max-height: calc(100dvh - 4rem); overflow-y: auto; }
-  }
-  @media (min-width: 1250px) {
-    html[data-side='hidden'] .toc { position: absolute; top: 0; bottom: 0; right: calc(100% + 2rem); width: 12.5rem; }
-    html[data-side='hidden'] .toc-fold { display: none; }
-    html[data-side='hidden'] .toc-side { display: block; position: sticky; top: 2rem; max-height: calc(100dvh - 4rem); overflow-y: auto; }
-  }
-  @media (max-width: 52rem) { .toc-fold { margin-top: 0; } }
+  @media (min-width: 52.01rem) { .toc { display: none; } }
 </style>

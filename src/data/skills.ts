@@ -1,4 +1,4 @@
-/** Skills for the About page (from the CV), grouped. `icon` = file name in public/assets/icons/tech/ (monochrome, Simple Icons CC0 / Devicon). */
+/** Skills for the About page (from the CV), grouped. `icon` = file name in public/assets/icons/tech/ (brand colours; Simple Icons CC0 / Devicon; near-black marks lightened for the dark page). */
 export interface Skill { name: string; icon?: string }
 export interface SkillGroup { name: string; items: readonly Skill[] }
 

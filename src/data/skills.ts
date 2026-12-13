@@ -23,3 +23,6 @@ export const skills: readonly SkillGroup[] = groups.map((g) => ({
   ...g,
   items: [...g.items].sort((a, b) => Number(Boolean(b.icon)) - Number(Boolean(a.icon))),
 }));
+
+/** Anchor id for a skill group heading (also its table-of-contents entry). */
+export const groupSlug = (g: SkillGroup): string => `skills-${g.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}`;

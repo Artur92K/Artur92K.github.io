@@ -3,7 +3,7 @@ import Base from '../../layouts/Base.astro';
 import { site } from '../../data/site';
 import Avatar from '../../components/Avatar.astro';
 import { experience, jobSlug } from '../../data/experience';
-import { skills } from '../../data/skills';
+import { groupSlug, skills } from '../../data/skills';
 
 const links = [
   { label: 'GitHub', href: site.github },
@@ -14,6 +14,7 @@ const toc = [
   { depth: 2, slug: 'experience', text: 'Experience' },
   ...experience.map((job) => ({ depth: 3, slug: jobSlug(job), text: job.company, ...(job.logo ? { logo: job.logo } : {}) })),
   { depth: 2, slug: 'skills', text: 'Skills' },
+  ...skills.map((g) => ({ depth: 3, slug: groupSlug(g), text: g.name })),
   { depth: 2, slug: 'more-about-me', text: 'More About Me' },
   { depth: 2, slug: 'achievements', text: 'Achievements' },
 ];
@@ -66,23 +67,21 @@ const toc = [
       </div>
 
       <h2 id="skills">Skills</h2>
-      <dl class="skills">
+      <div class="skills">
         {skills.map((g) => (
-          <>
-            <dt>{g.name}</dt>
-            <dd>
-              <ul class="skill-list">
-                {g.items.map((item) => (
-                  <li class="skill">
-                    {item.icon && <img src={`/assets/icons/tech/${item.icon.includes('.') ? item.icon : `${item.icon}.svg`}`} alt="" width="16" height="16" loading="lazy" decoding="async" />}
-                    {item.name}
-                  </li>
-                ))}
-              </ul>
-            </dd>
-          </>
+          <section>
+            <h3 id={groupSlug(g)}>{g.name}</h3>
+            <ul class="skill-list">
+              {g.items.map((item) => (
+                <li class="skill">
+                  {item.icon && <img src={`/assets/icons/tech/${item.icon.includes('.') ? item.icon : `${item.icon}.svg`}`} alt="" width="16" height="16" loading="lazy" decoding="async" />}
+                  {item.name}
+                </li>
+              ))}
+            </ul>
+          </section>
         ))}
-      </dl>
+      </div>
 
       <h2 id="more-about-me">More About Me</h2>
       <p>
@@ -128,9 +127,7 @@ const toc = [
   .who :global(img) { display: block; width: 6rem; height: 6rem; flex: none; border-radius: 50%; object-fit: cover; border: 1px solid var(--line); }
   .name { margin: 0 0 0.25rem; font-size: 1.5rem; line-height: 1.15; font-weight: 600; letter-spacing: -0.02em; color: var(--fg-strong); }
   .stack { margin: 0.15rem 0 0; font-size: 0.8125rem; }
-  .skills { margin: 0; }
-  .skills dt { margin-top: 1rem; color: var(--fg-strong); font-weight: 600; font-size: 0.9375rem; }
-  .skills dd { margin: 0.4rem 0 0; }
+  .prose .skills h3 { margin: 1.2rem 0 0.5rem; font-size: 0.9375rem; }
   .skill-list { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0; padding: 0; list-style: none; }
   .skill { display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.25rem 0.65rem; border: 1px solid var(--line-strong); border-radius: 999px; font-size: 0.8125rem; color: var(--fg); }
   .skill img { width: 1rem; height: 1rem; flex: none; }

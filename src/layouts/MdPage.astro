@@ -8,7 +8,7 @@ interface Props {
 const { frontmatter } = Astro.props;
 const isAbout = stripLocale(Astro.url.pathname) === '/about-me/';
 ---
-<Base title={`${frontmatter.title} / ${site.name}`} activeHref="/about-me/">
+<Base title={frontmatter.title} activeHref="/about-me/">
   {
     isAbout && (
       <header class="who">

@@ -1,0 +1,107 @@
+---
+import { site } from '../data/site';
+import { defaultLocale } from '../i18n';
+import { url } from '../lib/url';
+import Analytics from './Analytics.astro';
+
+interface Props {
+  /** Page title without the site name ("Post title"); the site name is appended. The site name alone is used as-is. */
+  title: string;
+  description?: string | undefined;
+  /** Home page (first list page): adds WebSite JSON-LD. */
+  home?: boolean | undefined;
+  /** Present on post pages: switches to og:type=article and adds BlogPosting + BreadcrumbList JSON-LD. */
+  article?: undefined | { published: Date; modified?: Date | undefined; tags: readonly string[]; section?: string | undefined };
+  /** Cover image (a path under public/); falls back to the avatar. */
+  image?: { path: string; alt?: string | undefined } | undefined;
+  noindex?: boolean | undefined;
+}
+
+const { title, description = site.tagline, home = false, article, image, noindex = false } = Astro.props;
+const origin = Astro.site ?? new URL('https://patodev.pl');
+const abs = (path: string): string => new URL(path, origin).href;
+const canonical = abs(Astro.url.pathname);
+const fullTitle = title === site.name ? site.name : `${title} | ${site.name}`;
+const ogImage = abs(image?.path ?? site.avatar);
+const ogImageAlt = image ? (image.alt ?? title) : site.name;
+const ogLocale = 'en_US';
+const feedHref = abs(url('/feed.xml').slice(0, -1));
+const iso = (d: Date): string => d.toISOString();
+
+const author = { '@type': 'Person', name: site.name, url: abs(url('/')), sameAs: [site.github, site.linkedin] };
+const jsonLd: Array<Record<string, unknown>> = [];
+if (home) {
+  jsonLd.push({
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: site.name,
+    url: abs(url('/')),
+    description: site.tagline,
+    inLanguage: defaultLocale,
+    author,
+  });
+}
+if (article) {
+  jsonLd.push({
+    '@context': 'https://schema.org',
+    '@type': 'BlogPosting',
+    headline: title,
+    description,
+    datePublished: iso(article.published),
+    ...(article.modified ? { dateModified: iso(article.modified) } : {}),
+    author,
+    image: ogImage,
+    ...(article.tags.length ? { keywords: article.tags.join(', ') } : {}),
+    inLanguage: defaultLocale,
+    mainEntityOfPage: { '@type': 'WebPage', '@id': canonical },
+  });
+  jsonLd.push({
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: site.name, item: abs(url('/')) },
+      { '@type': 'ListItem', position: 2, name: title, item: canonical },
+    ],
+  });
+}
+/** JSON for a <script> body: `<` escaped so a title can never close the tag. */
+const ld = (data: Record<string, unknown>): string => JSON.stringify(data).replace(/</g, '\\u003c');
+---
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="color-scheme" content="dark" />
+<meta name="theme-color" content="#0b0b0c" />
+<title>{fullTitle}</title>
+<meta name="description" content={description} />
+<meta name="robots" content={noindex ? 'noindex' : 'index,follow'} />
+<link rel="canonical" href={canonical} />
+<link rel="alternate" hreflang={defaultLocale} href={canonical} />
+<link rel="alternate" hreflang="x-default" href={canonical} />
+
+<meta property="og:type" content={article ? 'article' : 'website'} />
+<meta property="og:site_name" content={site.name} />
+<meta property="og:locale" content={ogLocale} />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonical} />
+<meta property="og:image" content={ogImage} />
+<meta property="og:image:alt" content={ogImageAlt} />
+{article && <meta property="article:published_time" content={iso(article.published)} />}
+{article?.modified && <meta property="article:modified_time" content={iso(article.modified)} />}
+{article?.section && <meta property="article:section" content={article.section} />}
+{article?.tags.map((tag) => <meta property="article:tag" content={tag} />)}
+
+<meta name="twitter:card" content={image ? 'summary_large_image' : 'summary'} />
+<meta name="twitter:title" content={title} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={ogImage} />
+<meta name="twitter:image:alt" content={ogImageAlt} />
+
+<link rel="alternate" type="application/atom+xml" title={site.name} href={feedHref} />
+<link rel="icon" href="/assets/img/favicons/favicon.ico" sizes="16x16 32x32" />
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicons/favicon-32x32.png" />
+<link rel="icon" type="image/png" sizes="16x16" href="/assets/img/favicons/favicon-16x16.png" />
+<link rel="apple-touch-icon" sizes="180x180" href="/assets/img/favicons/apple-touch-icon.png" />
+<link rel="manifest" href="/assets/img/favicons/site.webmanifest" />
+{jsonLd.map((data) => <script type="application/ld+json" set:html={ld(data)} />)}
+<Analytics />

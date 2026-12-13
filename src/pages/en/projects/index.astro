@@ -4,12 +4,11 @@ import { getProjects } from '../../../lib/projects';
 import { t } from '../../../i18n';
 import { url } from '../../../lib/url';
 import { chipSlot } from '../../../lib/posts';
-import { site } from '../../../data/site';
 
 const projects = await getProjects();
 const recent = projects.slice(0, 5);
 ---
-<Base title={`${t('projects.title')} / ${site.name}`} description={t('projects.description')} view="detail" activeHref="/projects/">
+<Base title={t('projects.title')} description={t('projects.description')} view="detail" activeHref="/projects/">
   <h1>{t('projects.title')}</h1>
   <p class="intro">Things I build and tinker with, mostly around developer tooling, including mods for herdr. All entries below are <strong>placeholders</strong> until real projects land.</p>
   <ul class="plist">

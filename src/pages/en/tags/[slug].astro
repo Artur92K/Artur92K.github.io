@@ -4,7 +4,6 @@ import Base from '../../../layouts/Base.astro';
 import ArchiveTabs from '../../../components/ArchiveTabs.astro';
 import PostsByYear from '../../../components/PostsByYear.astro';
 import { getPosts, groupTerms } from '../../../lib/posts';
-import { site } from '../../../data/site';
 import { t } from '../../../i18n';
 import type { GetStaticPaths } from 'astro';
 
@@ -15,7 +14,7 @@ export const getStaticPaths = (async () => {
 
 const { term } = Astro.props;
 ---
-<Base title={`${term.name} / ${t('tags.title')} / ${site.name}`} description={t('tags.tagged', { name: term.name })} activeHref="/tags/">
+<Base title={`${term.name} / ${t('tags.title')}`} description={t('tags.tagged', { name: term.name })} activeHref="/tags/">
   <div class="arch">
     <ArchiveTabs current="tags" />
     <nav class="crumbs mono" aria-label={t('nav.breadcrumb')}>

@@ -21,7 +21,7 @@ const first = page.currentPage === 1;
 const latest = first ? (await getPosts()).slice(0, 5) : [];
 const latestMinutes = await Promise.all(latest.map(readingMinutes));
 ---
-<Base title={`${site.name} | ${site.tagline}${page.currentPage > 1 ? ` (${t('home.page', { n: page.currentPage })})` : ''}`} view="list" listPage={page.currentPage} description={`${site.tagline}. Notes on Java, Kotlin, testing and architecture.`}>
+<Base title={page.currentPage > 1 ? t('home.page', { n: page.currentPage }) : site.name} home={first} view="list" listPage={page.currentPage} description={`${site.tagline}. Notes on Java, Kotlin, testing and architecture.`}>
   {
     first ? (
       <>

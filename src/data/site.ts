@@ -31,3 +31,6 @@ export const lastModifiedIgnoreRevs: readonly string[] = [
   'e6ac0bb', // placeholder cover for benefits
   '388cd9b', // diagrams colour pass (touched anatomy-of-a-green-test)
 ];
+
+/** Google Analytics 4 measurement ID (the same property the Jekyll blog used). */
+export const gaId = 'G-CMZBRNR10H';

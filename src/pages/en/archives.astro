@@ -5,13 +5,12 @@ import ArchiveTabs from '../../components/ArchiveTabs.astro';
 import PostsByYear from '../../components/PostsByYear.astro';
 import { buildCategoryTree } from '../../lib/categories';
 import { getPosts } from '../../lib/posts';
-import { site } from '../../data/site';
 import { t } from '../../i18n';
 
 const posts = await getPosts();
 const tree = buildCategoryTree(posts);
 ---
-<Base title={`${t('archives.title')} / ${site.name}`} description={t('archives.description')} activeHref="/archives/">
+<Base title={t('archives.title')} description={t('archives.description')} activeHref="/archives/">
   <div class="arch">
     <ArchiveTabs current="archives" />
     <h1>{t('archives.title')}</h1>

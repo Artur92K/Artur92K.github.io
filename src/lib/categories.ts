@@ -1,5 +1,5 @@
 import { slugify, type Post } from './posts';
-import { categorySlugPath } from './url';
+import { categorySlugPath, tagPath } from './url';
 
 /** URL slug of a category name (same rule as tags: lowercase, non-alphanumerics -> '-'). */
 export function categorySlug(name: string): string {
@@ -8,6 +8,11 @@ export function categorySlug(name: string): string {
 
 export function categoryPath(name: string): string {
   return categorySlugPath(categorySlug(name));
+}
+
+/** `/tags/<slug>/` for a tag name. */
+export function tagPathOf(name: string): string {
+  return tagPath(slugify(name));
 }
 
 /** One node of the two-level category tree (`categories: [Top, Sub]`). */

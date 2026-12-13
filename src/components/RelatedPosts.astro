@@ -1,7 +1,8 @@
 ---
 import { t } from '../i18n';
 import { postPath } from '../lib/url';
-import { isoDay, type Post } from '../lib/posts';
+import PostDate from './PostDate.astro';
+import type { Post } from '../lib/posts';
 
 interface Props { posts: Post[] }
 const { posts } = Astro.props;
@@ -11,7 +12,7 @@ const { posts } = Astro.props;
     <h2 id="related-title" class="mono muted">{t('related.title')}</h2>
     <ul>
       {posts.map((p) => (
-        <li><a href={postPath(p.id)}>{p.data.title}</a> <time class="mono muted" datetime={isoDay(p.data.date)}>{isoDay(p.data.date)}</time></li>
+        <li><a href={postPath(p.id)}>{p.data.title}</a> <PostDate class="mono muted" date={p.data.date} /></li>
       ))}
     </ul>
   </section>
@@ -22,5 +23,5 @@ const { posts } = Astro.props;
   ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.4rem; }
   a { color: var(--accent); text-decoration: none; }
   a:hover { text-decoration: underline; }
-  time { font-size: 0.8125rem; margin-left: 0.5rem; }
+  .related :global(time) { font-size: 0.8125rem; margin-left: 0.5rem; }
 </style>

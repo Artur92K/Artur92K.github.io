@@ -1,0 +1,7 @@
+---
+import { isoDay } from '../lib/posts';
+interface Props { date: Date; /** Drop this many leading characters of the shown ISO day (`5` -> `MM-DD`). */ skip?: number; class?: string }
+const { date, skip = 0, class: className } = Astro.props;
+const day = isoDay(date);
+---
+<time class={className} datetime={day}>{day.slice(skip)}</time>

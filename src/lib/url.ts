@@ -28,5 +28,5 @@ export const feedPath = (): string => url('/feed.xml').slice(0, -1);
 /** Astro `redirects` map: every URL of the old site (src/data/legacy-urls.ts, no locale prefix) -> its `/en/` page. */
 export function legacyRedirects(): Record<string, string> {
   const strip = (path: string): string => (path === '/' ? path : path.slice(0, -1));
-  return Object.fromEntries(legacyUrls.map((from) => [strip(from), strip(url(from))]));
+  return Object.fromEntries(legacyUrls.map((from) => [strip(from), url(from)]));
 }

@@ -23,3 +23,9 @@ export const categorySlugPath = (slug: string): string => url(`/categories/${slu
 export const projectPath = (id: string): string => url(`/projects/${id}/`);
 /** File URL of the Atom feed (no trailing slash, unlike page URLs). */
 export const feedPath = (): string => url('/feed.xml').slice(0, -1);
+
+/** Astro `redirects` map for the old root URLs (no locale prefix) -> their `/en/` pages. Dynamic params are enumerated by the target routes' getStaticPaths. */
+export function legacyRedirects(): Record<string, string> {
+  const pairs = ['/', '/about-me/', '/archives/', '/tags/', '/categories/', '/projects/', '/posts/[slug]/', '/tags/[slug]/', '/categories/[slug]/', '/projects/[slug]/'];
+  return Object.fromEntries(pairs.map((from) => [from === '/' ? from : from.slice(0, -1), from === '/' ? url(from) : url(from).slice(0, -1)]));
+}

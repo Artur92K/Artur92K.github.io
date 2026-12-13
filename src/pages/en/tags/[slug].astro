@@ -2,6 +2,7 @@
 import { url } from '../../../lib/url';
 import Base from '../../../layouts/Base.astro';
 import ArchiveTabs from '../../../components/ArchiveTabs.astro';
+import Crumbs from '../../../components/Crumbs.astro';
 import PostsByYear from '../../../components/PostsByYear.astro';
 import { getPosts, groupTerms } from '../../../lib/posts';
 import { t } from '../../../i18n';
@@ -17,18 +18,10 @@ const { term } = Astro.props;
 <Base title={`${term.name} / ${t('tags.title')}`} description={t('tags.tagged', { name: term.name })}>
   <div class="arch">
     <ArchiveTabs current="tags" />
-    <nav class="crumbs mono" aria-label={t('nav.breadcrumb')}>
-      <a href={url('/tags/')}>{t('tags.title')}</a><span aria-hidden="true"> &rsaquo; </span><span aria-current="page">{term.name}</span>
-    </nav>
+    <Crumbs root={{ label: t('tags.title'), href: url('/tags/') }} current={term.name} />
     <h1>{term.name}</h1>
     <p class="mono muted count">{t(term.posts.length === 1 ? 'count.post' : 'count.posts', { n: term.posts.length })}</p>
     <PostsByYear posts={term.posts} />
   </div>
 </Base>
 
-<style>
-  .crumbs { margin: 0 0 1rem; font-size: 0.8125rem; color: var(--muted); }
-  .crumbs a { color: var(--accent); text-decoration: none; }
-  .crumbs a:hover { text-decoration: underline; }
-  .crumbs [aria-current] { color: var(--fg-strong); }
-</style>

@@ -4,7 +4,9 @@ import Base from '../../../layouts/Base.astro';
 import ArchiveTabs from '../../../components/ArchiveTabs.astro';
 import PostsByYear from '../../../components/PostsByYear.astro';
 import { buildCategoryPages } from '../../../lib/categories';
-import { getPosts, chipSlot } from '../../../lib/posts';
+import Crumbs from '../../../components/Crumbs.astro';
+import TermChip from '../../../components/TermChip.astro';
+import { getPosts } from '../../../lib/posts';
 import { t } from '../../../i18n';
 import type { GetStaticPaths } from 'astro';
 
@@ -19,25 +21,14 @@ const n = term.posts.length;
 <Base title={`${term.name} / ${t('categories.title')}`} description={t('categories.inCategory', { name: term.name })}>
   <div class="arch">
     <ArchiveTabs current="categories" />
-    <nav class="crumbs mono" aria-label={t('nav.breadcrumb')}>
-      <a href={url('/categories/')}>{t('categories.title')}</a>
-      {
-        term.parents.map((p, i) => (
-          <>
-            {i === 0 ? <span aria-hidden="true"> &rsaquo; </span> : <span class="muted"> / </span>}
-            <a href={categorySlugPath(p.slug)}>{p.name}</a>
-          </>
-        ))
-      }
-      <span aria-hidden="true"> &rsaquo; </span><span aria-current="page">{term.name}</span>
-    </nav>
+    <Crumbs root={{ label: t('categories.title'), href: url('/categories/') }} parents={term.parents.map((p) => ({ name: p.name, href: categorySlugPath(p.slug) }))} current={term.name} />
     <h1>{term.name}</h1>
     <p class="mono muted count">{t(n === 1 ? 'count.post' : 'count.posts', { n })}</p>
     {
       term.children.length > 0 && (
         <ul class="chips subs" aria-label={t('categories.subLabel')}>
           {term.children.map((c) => (
-            <li><a class="chip" data-c={chipSlot(c.name)} href={categorySlugPath(c.slug)}>{c.name} <span>{c.count}</span></a></li>
+            <li><TermChip name={c.name} href={categorySlugPath(c.slug)} count={c.count} /></li>
           ))}
         </ul>
       )
@@ -47,12 +38,5 @@ const n = term.posts.length;
 </Base>
 
 <style>
-  .crumbs { margin: 0 0 1rem; font-size: 0.8125rem; color: var(--muted); }
-  .crumbs a { color: var(--accent); text-decoration: none; }
-  .crumbs a:hover { text-decoration: underline; }
-  .crumbs [aria-current] { color: var(--fg-strong); }
   .subs { margin: 0 0 1.5rem; }
-  .subs .chip { text-decoration: none; font-size: 0.8125rem; padding: 0.25rem 0.65rem; }
-  .subs .chip span { opacity: 0.7; margin-left: 0.25rem; }
-  .subs .chip:hover { outline: 1px solid hsl(var(--h) 38% 70%); }
 </style>

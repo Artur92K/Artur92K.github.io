@@ -12,7 +12,7 @@ import remarkDirective from 'remark-directive';
 import { remarkCallouts } from './src/plugins/remark-callouts.ts';
 import { remarkReadingTime } from './src/plugins/remark-reading-time.ts';
 import { nofollowHosts, siteHost, siteUrl } from './src/data/site.ts';
-import { url } from './src/lib/url.ts';
+import { legacyRedirects, url } from './src/lib/url.ts';
 
 const lastmods = postLastmods(siteUrl);
 
@@ -30,6 +30,7 @@ const sitemapAlias = () => ({
 export default defineConfig({
   site: siteUrl,
   trailingSlash: 'always',
+  redirects: legacyRedirects(),
   integrations: [
     mdx(),
     sitemap({

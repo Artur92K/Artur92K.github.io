@@ -54,9 +54,12 @@ const tree = buildCategoryTree(posts);
     const total = Number(root.dataset.total);
     const known = new Set(chips.map((c) => c.dataset.key));
 
+    const topOf = (key: string) => key.split('/')[0]!;
+    const currentKey = () => new URL(location.href).searchParams.get('category') ?? '';
+
     const apply = (key: string, push: boolean) => {
       if (key && !known.has(key)) key = '';
-      const [top = ''] = key.split('/');
+      const top = topOf(key);
       chips.forEach((c) => {
         const k = c.dataset.key!;
         c.setAttribute('aria-pressed', String(k === key || (!k.includes('/') && k === top && key.includes('/'))));
@@ -83,11 +86,10 @@ const tree = buildCategoryTree(posts);
       if (!chip || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
       e.preventDefault();
       const key = chip.dataset.key!;
-      const current = new URL(location.href).searchParams.get('category') ?? '';
-      apply(current === key ? (key.includes('/') ? key.split('/')[0]! : '') : key, true);
+      apply(currentKey() === key ? (key.includes('/') ? topOf(key) : '') : key, true);
     });
     clear.addEventListener('click', () => apply('', true));
-    const fromUrl = () => (new URL(location.href).searchParams.get('category') ?? '').toLowerCase();
+    const fromUrl = () => currentKey().toLowerCase();
     window.addEventListener('popstate', () => apply(fromUrl(), false));
     apply(fromUrl(), false);
   }

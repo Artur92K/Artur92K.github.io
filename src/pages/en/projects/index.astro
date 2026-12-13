@@ -1,6 +1,7 @@
 ---
 import Base from '../../../layouts/Base.astro';
 import { getProjects } from '../../../lib/projects';
+import StatusDot from '../../../components/StatusDot.astro';
 import { t } from '../../../i18n';
 import { url, projectPath } from '../../../lib/url';
 import { chipSlot } from '../../../lib/posts';
@@ -16,7 +17,7 @@ const recent = projects.slice(0, 5);
     {
       recent.map((p) => (
         <li>
-          <span class="dot" data-status={p.data.status} role="img" aria-label={p.data.status}></span>
+          <StatusDot status={p.data.status} />
           <div>
             <a href={projectPath(p.id)}>{p.data.title}</a>
             <span class="mono muted"> {p.data.kind} / {p.data.status}</span>

@@ -6,7 +6,8 @@ import { url, postPath } from '../../lib/url';
 import TermChips from '../../components/TermChips.astro';
 import Avatar from '../../components/Avatar.astro';
 import Cover from '../../components/Cover.astro';
-import { getPosts, isoDay, PAGE_SIZE, readingMinutes } from '../../lib/posts';
+import PostDate from '../../components/PostDate.astro';
+import { getPosts, PAGE_SIZE, readingMinutes } from '../../lib/posts';
 import type { GetStaticPaths } from 'astro';
 
 // Page 1 lives at `/en/` (no /en/page/1/ duplicate); the rest at /en/page/N/.
@@ -61,7 +62,7 @@ const latestMinutes = await Promise.all(latest.map(readingMinutes));
                     <h3><a href={postPath(p.id)}>{p.data.title}</a></h3>
                     {i === 0 && <p class="ldesc">{p.data.description}</p>}
                     <p class="mono muted lmeta">
-                      <time datetime={isoDay(p.data.date)}>{isoDay(p.data.date)}</time> &middot; {t('post.minRead', { n: latestMinutes[i] ?? 1 })}
+                      <PostDate date={p.data.date} /> &middot; {t('post.minRead', { n: latestMinutes[i] ?? 1 })}
                     </p>
                     <TermChips post={p} />
                   </div>

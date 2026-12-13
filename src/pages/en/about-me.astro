@@ -54,7 +54,7 @@ const toc = [
         {experience.map((job) => (
           <section class="job">
             <h3 id={jobSlug(job)}>
-              {job.logo ? <img class="logo" src={job.logo} alt="" width="48" height="48" loading="lazy" decoding="async" /> : <span class="logo mono" aria-hidden="true">{job.company.slice(0, 1)}</span>}
+              {job.logo ? <img class:list={['logo', { dark: job.logoOnDark }]} src={job.logo} alt="" width="48" height="48" loading="lazy" decoding="async" /> : <span class="logo mono" aria-hidden="true">{job.company.slice(0, 1)}</span>}
               {job.company}
             </h3>
             <p class="mono muted period">{job.role} · {job.period}</p>
@@ -116,7 +116,8 @@ const toc = [
   .prose .job h3 { display: flex; align-items: center; gap: 0.75rem; margin: 0 0 0.35rem; font-size: 1.1rem; }
   .logo { display: grid; place-items: center; width: 3rem; height: 3rem; flex: none; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--code-bg); color: var(--accent); font-size: 1.1rem; font-weight: 600; }
   /* Brand logos are drawn for light backgrounds: give them a light tile. */
-  img.logo { padding: 0.3rem; background: #f2f2f4; object-fit: contain; }
+  img.logo { width: auto; max-width: 8rem; padding: 0.35rem 0.5rem; background: #f2f2f4; object-fit: contain; }
+  img.logo.dark { background: var(--code-bg); }
   .job p { margin: 0 0 0.3em; }
   .job .period { font-size: 0.8125rem; }
   .role { margin: 0; color: var(--muted); font-size: 0.9375rem; }

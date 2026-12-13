@@ -113,14 +113,18 @@ main { width: min(100% - 4rem, var(--measure)); margin: 0 auto; padding: 4rem 0 
 .toc-row { display: flex; align-items: stretch; }
 .toc-row > a { flex: 1; min-width: 0; }
 .toc-side ol ol { margin: 0; }
-.toc-side ol ol[hidden] { display: none; }
+/* Smooth fold: the wrapper animates its row from 0fr to 1fr, the list inside clips its content. */
+.toc-sub { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows 0.32s ease, opacity 0.25s ease; }
+.toc-sub[data-open='true'] { grid-template-rows: 1fr; opacity: 1; }
+.toc-sub > ol { min-height: 0; overflow: hidden; }
+@media (prefers-reduced-motion: reduce) { .toc-sub { transition: none; } }
 .toc-fold-btn {
   position: relative; flex: none; width: 1.75rem; display: grid; place-items: center; padding: 0; cursor: pointer;
   background: none; border: 0; border-left: 2px solid var(--line); color: var(--muted);
 }
 .toc-fold-btn::after { content: ''; position: absolute; inset: -0.35rem -0.2rem; }
 .toc-fold-btn:hover { color: var(--fg-strong); }
-.toc-fold-btn svg { width: 0.9rem; height: 0.9rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.15s ease; }
+.toc-fold-btn svg { width: 0.9rem; height: 0.9rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.32s ease; }
 .toc-fold-btn[aria-expanded='true'] svg { transform: rotate(90deg); }
 @media (prefers-reduced-motion: reduce) { .toc-fold-btn svg { transition: none; } }
 .toc-all { display: block; margin: 0 0 0.5rem auto; padding: 0.25rem 0; background: none; border: 0; color: var(--muted); font-size: 0.75rem; cursor: pointer; }

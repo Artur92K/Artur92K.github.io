@@ -35,11 +35,13 @@ const foldable = groups.some((g) => g.children.length > 0);
             )}
           </div>
           {children.length > 0 && (
-            <ol id={`toc-sub-${n}`} hidden>
+            <div class="toc-sub" id={`toc-sub-${n}`} data-open="false" inert>
+            <ol>
               {children.map((c) => (
                 <li class="sub"><a href={`#${c.slug}`}>{c.icon && <svg class={`ico ico-${c.icon}`} viewBox="0 0 24 24" aria-hidden="true" focusable="false" set:html={navIcons[c.icon]} />}{c.logo && <img class="toc-logo" src={c.logo} alt="" width="20" height="20" loading="lazy" decoding="async" />}{c.text}</a></li>
               ))}
             </ol>
+            </div>
           )}
         </li>
       ))

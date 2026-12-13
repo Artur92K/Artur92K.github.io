@@ -3,6 +3,7 @@
 const nav = document.querySelector<HTMLElement>('.toc-side');
 if (nav) {
   const fillName = (template: string | undefined, name: string): string => (template ?? '').replace('{name}', name);
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const buttons = [...nav.querySelectorAll<HTMLButtonElement>('.toc-fold-btn')];
   const listOf = (btn: HTMLButtonElement): HTMLElement | null => document.getElementById(btn.getAttribute('aria-controls') ?? '');
   const isOpen = (btn: HTMLButtonElement): boolean => btn.getAttribute('aria-expanded') === 'true';
@@ -13,7 +14,10 @@ if (nav) {
     btn.setAttribute('aria-expanded', String(open));
     btn.setAttribute('aria-label', fillName(open ? nav?.dataset['collapse'] : nav?.dataset['expand'], btn.dataset['name'] ?? ''));
     const list = listOf(btn);
-    if (list) list.hidden = !open;
+    if (list) {
+      list.dataset['open'] = String(open);
+      list.inert = !open; // folded entries are out of the tab order and the accessibility tree; the height animates in CSS
+    }
   }
 
   // Per-section arrow: the reader's choice sticks.
@@ -50,10 +54,14 @@ if (nav) {
     for (const b of [...auto]) {
       if (b !== parentBtn) { setOpen(b, false); auto.delete(b); }
     }
-    if (parentBtn && !isOpen(parentBtn)) { setOpen(parentBtn, true); auto.add(parentBtn); }
+    const justOpened = parentBtn !== null && !isOpen(parentBtn);
+    if (parentBtn && justOpened) { setOpen(parentBtn, true); auto.add(parentBtn); }
     if (link) {
       link.setAttribute('aria-current', 'true');
-      link.scrollIntoView({ block: 'nearest' });
+      // A section that is still unfolding has no height yet: scroll once the animation is done.
+      const reveal = (): void => link.scrollIntoView({ block: 'nearest' });
+      if (justOpened && !reduceMotion.matches) window.setTimeout(reveal, 340);
+      else reveal();
     }
   }
   if (heads.length > 0) {

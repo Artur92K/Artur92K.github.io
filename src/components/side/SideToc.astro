@@ -1,5 +1,6 @@
 ---
 import type { TocItem } from '../../lib/toc';
+import { groupToc } from '../../lib/toc';
 import { navIcons } from '../../lib/nav-icons';
 import { t } from '../../i18n';
 import { pagePath } from '../../lib/posts';
@@ -13,13 +14,34 @@ interface Props {
   currentPage: number;
 }
 const { title, toc, series, activeSlug, currentPage } = Astro.props;
+const groups = groupToc(toc);
 ---
-<nav class="toc-side" aria-label={t('post.onThisPage')}>
+<nav class="toc-side" aria-label={t('post.onThisPage')} data-collapse={t('toc.collapse', { name: '{name}' })} data-expand={t('toc.expand', { name: '{name}' })}>
   {activeSlug !== undefined && <a class="allposts mono" href={pagePath(currentPage)}>&larr; {t('nav.allPosts')}</a>}
   <p class="ptitle">{title}</p>
   {series && <p class="series-side mono muted">{series.title} &middot; {t('series.part', { n: series.index + 1, total: series.total })}</p>}
   <h2 class="label">{t('post.onThisPage')}</h2>
   <ol>
-    {toc.map((h) => <li class={h.depth === 3 ? 'sub' : undefined}><a href={`#${h.slug}`}>{h.icon && <svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" set:html={navIcons[h.icon]} />}{h.logo && <img class="toc-logo" src={h.logo} alt="" width="20" height="20" loading="lazy" decoding="async" />}{h.text}</a></li>)}
+    {
+      groups.map(({ item, children }, n) => (
+        <li class:list={[item.depth === 3 && 'sub', children.length > 0 && 'has-children']}>
+          <div class="toc-row">
+            <a href={`#${item.slug}`}>{item.icon && <svg class={`ico ico-${item.icon}`} viewBox="0 0 24 24" aria-hidden="true" focusable="false" set:html={navIcons[item.icon]} />}{item.logo && <img class="toc-logo" src={item.logo} alt="" width="20" height="20" loading="lazy" decoding="async" />}{item.text}</a>
+            {children.length > 0 && (
+              <button class="toc-fold-btn" type="button" aria-expanded="true" aria-controls={`toc-sub-${n}`} data-name={item.text} aria-label={t('toc.collapse', { name: item.text })}>
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m9 6 6 6-6 6" /></svg>
+              </button>
+            )}
+          </div>
+          {children.length > 0 && (
+            <ol id={`toc-sub-${n}`}>
+              {children.map((c) => (
+                <li class="sub"><a href={`#${c.slug}`}>{c.icon && <svg class={`ico ico-${c.icon}`} viewBox="0 0 24 24" aria-hidden="true" focusable="false" set:html={navIcons[c.icon]} />}{c.logo && <img class="toc-logo" src={c.logo} alt="" width="20" height="20" loading="lazy" decoding="async" />}{c.text}</a></li>
+              ))}
+            </ol>
+          )}
+        </li>
+      ))
+    }
   </ol>
 </nav>

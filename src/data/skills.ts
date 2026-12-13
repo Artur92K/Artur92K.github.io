@@ -5,6 +5,8 @@ export interface SkillGroup { name: string; items: readonly Skill[] }
 const s = (name: string, icon?: string): Skill => (icon ? { name, icon } : { name });
 
 const groups: readonly SkillGroup[] = [
+  { name: 'Leadership', items: [s('Technical leadership'), s('Mentoring'), s('Knowledge sharing'), s('Cross-team architecture decisions and ADRs'), s('Technical interviews')] },
+  { name: 'AI-assisted engineering', items: [s('Claude Code', 'claude'), s('Cursor', 'cursor'), s('Grok', 'grok'), s('Spec-driven development (SDD)'), s('Agentic workflows'), s('Model Context Protocol (MCP)'), s('Custom MCP server'), s('Vector databases'), s('Token usage optimisation')] },
   { name: 'Languages & frameworks', items: [s('Kotlin', 'kotlin'), s('Java', 'java'), s('Spring Boot', 'spring'), s('Spring WebFlux', 'spring'), s('Spring Security', 'spring'), s('Spring Data', 'spring'), s('Spring Cloud Config', 'spring'), s('Hibernate/JPA', 'hibernate'), s('Maven', 'apachemaven')] },
   { name: 'Architecture & design', items: [s('Microservices'), s('Event-driven architecture'), s('Domain-driven design'), s('Hexagonal architecture'), s('CQRS'), s('Modular monolith'), s('C4 model'), s('Resilient systems design')] },
   { name: 'APIs & integration', items: [s('REST'), s('OpenAPI', 'openapiinitiative'), s('gRPC', 'grpc'), s('Consumer-driven contracts')] },
@@ -13,8 +15,6 @@ const groups: readonly SkillGroup[] = [
   { name: 'CI/CD', items: [s('Jenkins', 'jenkins'), s('GitHub Actions', 'githubactions'), s('GitLab CI', 'gitlab'), s('ArgoCD', 'argo')] },
   { name: 'Observability', items: [s('Prometheus', 'prometheus'), s('Grafana', 'grafana'), s('Kibana (ELK)', 'kibana'), s('AppDynamics', 'appdynamics'), s('PagerDuty', 'pagerduty'), s('Alerting and incident response')] },
   { name: 'Testing', items: [s('JUnit', 'junit5'), s('Mockito', 'mockito.png'), s('WireMock', 'wiremock.png'), s('BDD'), s('Contract testing')] },
-  { name: 'AI-assisted engineering', items: [s('Claude Code', 'claude'), s('Cursor', 'cursor'), s('Grok', 'grok'), s('Spec-driven development (SDD)'), s('Agentic workflows'), s('Model Context Protocol (MCP)'), s('Custom MCP server'), s('Vector databases'), s('Token usage optimisation')] },
-  { name: 'Leadership', items: [s('Technical leadership'), s('Mentoring'), s('Knowledge sharing'), s('Cross-team architecture decisions and ADRs'), s('Technical interviews')] },
   { name: 'Tools', items: [s('Jira', 'jira'), s('Confluence', 'confluence'), s('Miro', 'miro'), s('PlantUML', 'plantuml'), s('draw.io', 'drawio'), s('Rancher', 'rancher')] },
 ];
 

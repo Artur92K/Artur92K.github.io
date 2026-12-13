@@ -12,11 +12,11 @@ const links = [
 ];
 const toc = [
   { depth: 2, slug: 'welcome', text: 'Welcome!', icon: 'hand' as const },
-  { depth: 2, slug: 'experience', text: 'Experience' },
+  { depth: 2, slug: 'experience', text: 'Experience', icon: 'briefcase' as const },
   ...experience.map((job) => ({ depth: 3, slug: jobSlug(job), text: job.company, ...(job.logo ? { logo: job.logo } : {}) })),
-  { depth: 2, slug: 'skills', text: 'Skills' },
+  { depth: 2, slug: 'skills', text: 'Skills', icon: 'cog' as const },
   ...skills.map((g) => ({ depth: 3, slug: groupSlug(g), text: g.name })),
-  { depth: 2, slug: 'more-about-me', text: 'More About Me' },
+  { depth: 2, slug: 'more-about-me', text: 'More About Me', icon: 'dumbbell' as const },
   { depth: 2, slug: 'achievements', text: 'Achievements', icon: 'trophy' as const },
 ];
 ---
@@ -36,7 +36,7 @@ const toc = [
 
     <article class="prose">
       <h1 class="sr">About me</h1>
-      <h2 class="lead" id="welcome"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" set:html={navIcons.hand} />Welcome!</h2>
+      <h2 class="lead" id="welcome"><svg class="ico ico-hand" viewBox="0 0 24 24" aria-hidden="true" focusable="false" set:html={navIcons.hand} />Welcome!</h2>
       <p>
         My name is Artur, a seasoned software engineer and technical team leader with over 10 years of experience in the IT industry.<br />
         I specialize in Java and Kotlin programming, microservices architecture, and modern software development practices.<br />
@@ -52,7 +52,7 @@ const toc = [
       </p>
       <p>I am also available for mentoring, with over 3 years of experience helping others grow their professional skills in software development and leadership.</p>
 
-      <h2 id="experience">Experience</h2>
+      <h2 id="experience"><svg class="ico ico-briefcase" viewBox="0 0 24 24" aria-hidden="true" focusable="false" set:html={navIcons.briefcase} />Experience</h2>
       <div class="timeline">
         {experience.map((job) => (
           <section class="job">
@@ -67,7 +67,7 @@ const toc = [
         ))}
       </div>
 
-      <h2 id="skills">Skills</h2>
+      <h2 id="skills"><svg class="ico ico-cog" viewBox="0 0 24 24" aria-hidden="true" focusable="false" set:html={navIcons.cog} />Skills</h2>
       <div class="skills">
         {skills.map((g) => (
           <section>
@@ -84,7 +84,7 @@ const toc = [
         ))}
       </div>
 
-      <h2 id="more-about-me">More About Me</h2>
+      <h2 id="more-about-me"><svg class="ico ico-dumbbell" viewBox="0 0 24 24" aria-hidden="true" focusable="false" set:html={navIcons.dumbbell} />More About Me</h2>
       <p>
         Outside of work, I am passionate about martial arts, holding a brown belt in Brazilian Jiu-Jitsu.<br />
         I am an enthusiast of biohacking and maximizing human potential.<br />
@@ -94,7 +94,7 @@ const toc = [
 
       <hr />
 
-      <h2 id="achievements"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" set:html={navIcons.trophy} />Achievements</h2>
+      <h2 id="achievements"><svg class="ico ico-trophy" viewBox="0 0 24 24" aria-hidden="true" focusable="false" set:html={navIcons.trophy} />Achievements</h2>
       <ul>
         <li>
           <p>
@@ -124,7 +124,7 @@ const toc = [
 
 <style>
   .prose h2:has(.ico) { display: flex; align-items: center; gap: 0.5rem; }
-  .prose h2 .ico { width: 1.15rem; height: 1.15rem; color: var(--accent); }
+  .prose h2 .ico { width: 1.15rem; height: 1.15rem; }
   .prose h2.lead { font-size: 1rem; border-top: 0; padding-top: 0; margin-top: 0; }
   .who { display: flex; gap: 1.5rem; align-items: center; margin-bottom: 1.5rem; }
   .who :global(img) { display: block; width: 6rem; height: 6rem; flex: none; border-radius: 50%; object-fit: cover; border: 1px solid var(--line); }

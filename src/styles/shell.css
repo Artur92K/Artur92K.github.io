@@ -111,6 +111,26 @@ main { width: min(100% - 4rem, var(--measure)); margin: 0 auto; padding: 4rem 0 
 .toc-side li a { display: block; padding: 0.3rem 0 0.3rem 0.8rem; border-left: 2px solid var(--line); color: var(--muted); text-decoration: none; overflow-wrap: anywhere; }
 .toc-side li.sub a { padding-left: 1.6rem; }
 .toc-side li a:has(.toc-logo, .ico) { display: flex; align-items: center; gap: 0.5rem; }
+.toc-row { display: flex; align-items: stretch; }
+.toc-row > a { flex: 1; min-width: 0; }
+.toc-side ol ol { margin: 0; }
+.toc-side ol ol[hidden] { display: none; }
+.toc-fold-btn {
+  position: relative; flex: none; width: 1.75rem; display: grid; place-items: center; padding: 0; cursor: pointer;
+  background: none; border: 0; border-left: 2px solid var(--line); color: var(--muted);
+}
+.toc-fold-btn::after { content: ''; position: absolute; inset: -0.35rem -0.2rem; }
+.toc-fold-btn:hover { color: var(--fg-strong); }
+.toc-fold-btn svg { width: 0.9rem; height: 0.9rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.15s ease; }
+.toc-fold-btn[aria-expanded='true'] svg { transform: rotate(90deg); }
+@media (prefers-reduced-motion: reduce) { .toc-fold-btn svg { transition: none; } }
+.toc-side li.is-current-parent > .toc-row > a { color: var(--fg-strong); border-left-color: var(--accent); }
+/* Section icons keep their own colour (the top bar uses currentColor). */
+.ico-trophy { color: #e5b83a; }
+.ico-hand { color: #5fb6c9; }
+.ico-cog { color: #b9a2f2; }
+.ico-briefcase { color: #6ea8fe; }
+.ico-dumbbell { color: #e06c75; }
 .toc-side .toc-logo { width: 1.5rem; height: 1.5rem; flex: none; border-radius: 4px; object-fit: contain; }
 .toc-side li a:hover { color: var(--fg-strong); }
 .toc-side li a[aria-current='true'] { color: var(--fg-strong); border-left-color: var(--accent); }

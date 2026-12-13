@@ -15,32 +15,6 @@ const { items } = Astro.props;
 </aside>
 
 <script>
-  // Highlight the entry of the section being read.
-  const links = [...document.querySelectorAll<HTMLAnchorElement>('.toc-side a')];
-  const byId = new Map(links.map((a) => [decodeURIComponent(a.hash.slice(1)), a]));
-  const heads = [...byId.keys()].map((id) => document.getElementById(id)).filter((el): el is HTMLElement => el !== null);
-  if (heads.length > 0) {
-    const visible = new Set<string>();
-    const mark = (): void => {
-      const current = heads.find((h) => visible.has(h.id)) ?? [...heads].reverse().find((h) => h.getBoundingClientRect().top < 0);
-      for (const a of links) a.removeAttribute('aria-current');
-      const link = current ? byId.get(current.id) : undefined;
-      link?.setAttribute('aria-current', 'true');
-      link?.scrollIntoView({ block: 'nearest' });
-    };
-    const io = new IntersectionObserver(
-      (entries) => {
-        for (const e of entries) {
-          if (e.isIntersecting) visible.add(e.target.id);
-          else visible.delete(e.target.id);
-        }
-        mark();
-      },
-      { rootMargin: '0px 0px -70% 0px' },
-    );
-    heads.forEach((h) => io.observe(h));
-    mark();
-  }
   document.querySelectorAll<HTMLAnchorElement>('.toc-fold a').forEach((a) =>
     a.addEventListener('click', () => a.closest('details')?.removeAttribute('open')),
   );

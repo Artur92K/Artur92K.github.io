@@ -40,6 +40,8 @@ export const en = {
   'post.minRead': '{n} min read',
   'post.updated': 'updated',
   'post.onThisPage': 'On this page',
+  'toc.collapse': 'Collapse section: {name}',
+  'toc.expand': 'Expand section: {name}',
   'post.toc': 'Table of contents',
   'post.sectionLink': 'Link to section: {title}',
   'post.chips': 'Categories and tags',

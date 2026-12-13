@@ -1,7 +1,5 @@
 import { getCollection, render, type CollectionEntry } from 'astro:content';
-import { lastModifiedIgnoreRevs } from '../data/site';
-import { gitLastModified } from './git-lastmod';
-import { warsawDay } from './jekyll-date';
+import { warsawDay } from './dates';
 import { seriesList } from '../data/series';
 import { relatedPosts, seriesInfo, type RelatedCandidate, type SeriesInfo } from './post-relations';
 import { url } from './url';
@@ -10,16 +8,11 @@ export type Post = CollectionEntry<'posts'>;
 
 async function loadPosts(): Promise<Post[]> {
   const posts = await getCollection('posts', ({ data }) => data.published);
-  // Front matter `lastModified`/`last_modified_at` wins; otherwise the git history (see git-lastmod.ts).
-  const withDates = posts.map((post) => {
-    const lastModified = post.data.lastModified ?? (post.filePath ? gitLastModified(post.filePath, lastModifiedIgnoreRevs) : undefined);
-    return lastModified ? { ...post, data: { ...post.data, lastModified } } : post;
-  });
-  return withDates.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf() || a.id.localeCompare(b.id));
+  return posts.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf() || a.id.localeCompare(b.id));
 }
 
 let postsCache: Promise<Post[]> | undefined;
-/** Published posts, newest first; loaded once per build (dev reloads so content edits show up) (front matter dates + git history are not cheap). */
+/** Published posts, newest first; loaded once per build (dev reloads so content edits show up). */
 export const getPosts = (): Promise<Post[]> => (import.meta.env.DEV ? loadPosts() : (postsCache ??= loadPosts()));
 
 const minutesCache = new Map<string, Promise<number>>();

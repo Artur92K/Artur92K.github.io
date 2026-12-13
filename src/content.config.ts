@@ -1,11 +1,9 @@
 import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
-import { parseJekyllDate } from './lib/jekyll-date';
 
-/** Jekyll-style list: trimmed, empty entries dropped. */
+/** List of names: trimmed, empty entries dropped. */
 const names = z.array(z.string()).transform((a) => a.map((s) => s.trim()).filter(Boolean));
-const jekyllDate = z.preprocess(parseJekyllDate, z.date());
 
 const image = z.object({ path: z.string(), alt: z.string().optional() });
 /** Content language; only English exists for now. */
@@ -24,7 +22,7 @@ const posts = defineCollection({
   loader: contentLoader('./src/content/posts'),
   schema: z.object({
     title: z.string(),
-    date: jekyllDate,
+    date: z.coerce.date(),
     description: z.string(),
     categories: names,
     tags: names,
@@ -32,9 +30,9 @@ const posts = defineCollection({
     lang,
     published: z.boolean().default(true),
     comments: z.boolean().default(true),
-    last_modified_at: jekyllDate.optional(),
-    lastModified: jekyllDate.optional(),
-  }).transform(({ last_modified_at, lastModified, ...rest }) => ({ ...rest, lastModified: lastModified ?? last_modified_at })),
+    /** Shows an "Updated" line (when at least a day after `date`). */
+    lastModified: z.coerce.date().optional(),
+  }),
 });
 
 const projects = defineCollection({
@@ -42,7 +40,7 @@ const projects = defineCollection({
   schema: z.object({
     title: z.string(),
     /** Project start. */
-    date: jekyllDate,
+    date: z.coerce.date(),
     description: z.string(),
     status: z.enum(['active', 'idea', 'archived']),
     kind: z.enum(['mod', 'tool', 'oss', 'experiment']),

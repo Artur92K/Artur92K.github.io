@@ -5,7 +5,6 @@ import type { Root as MdRoot } from 'mdast';
 import type { VFile } from 'vfile';
 import { rehypeLinks } from '../src/plugins/rehype-links.ts';
 import { minutesToRead, remarkReadingTime } from '../src/plugins/remark-reading-time.ts';
-import { gitLastModified } from '../src/lib/git-lastmod.ts';
 
 const a = (href: string, rel?: string[]): Element => ({
   type: 'element',
@@ -77,6 +76,3 @@ test('remarkReadingTime writes minutesRead and skips MDX imports', () => {
   assert.equal((file.data as { astro: { frontmatter: Record<string, unknown> } }).astro.frontmatter['minutesRead'], 2);
 });
 
-test('gitLastModified: unknown file has no history -> undefined', () => {
-  assert.equal(gitLastModified('definitely/not/tracked.md'), undefined);
-});

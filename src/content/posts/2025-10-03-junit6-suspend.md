@@ -1,6 +1,6 @@
 ---
 title: "Introducing JUnit 6: What’s New and How to Test Kotlin Suspend Functions"
-date: 2025-10-03 15:00:00 +/-0200
+date: 2025-10-03T15:00:00+02:00
 description: An insightful article about testing Kotlin suspend functions in JUnit 6 and the essential role of the @TestInstance annotation in managing the test lifecycle.
 categories: [Software, Kotlin ]
 tags: [ jdk, junit, testing, kotlin, coroutines ]

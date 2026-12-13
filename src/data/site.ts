@@ -20,17 +20,5 @@ export const siteHost = new URL(siteUrl).hostname;
 /** External hosts (and their subdomains) whose links in post bodies get `rel="nofollow"`. */
 export const nofollowHosts: readonly string[] = ['bairesdev.com'];
 
-/**
- * Commits ignored when computing a post's last modification from git (like .git-blame-ignore-revs):
- * migration to Astro and cosmetic commits that touched the post files without editing the writing.
- * Entries are SHA prefixes.
- */
-export const lastModifiedIgnoreRevs: readonly string[] = [
-  '0e65e69', // Scaffold Astro project and migrate posts to content collection
-  'ea4bab2', // Restore Jekyll post structure (dated filenames, front matter)
-  'e6ac0bb', // placeholder cover for benefits
-  'c401e00', // junit6-suspend .mdx -> .md, :::warn callout (format only)
-];
-
 /** Google Analytics 4 measurement ID (the same property the Jekyll blog used). */
 export const gaId = 'G-CMZBRNR10H';

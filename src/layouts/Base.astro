@@ -6,6 +6,7 @@ import '../styles/shell.css';
 import { features, site } from '../data/site';
 import type { ComponentProps } from 'astro/types';
 import type { TocItem } from '../lib/toc';
+import { navIcons, type NavIcon } from '../lib/nav-icons';
 import BaseHead from '../components/BaseHead.astro';
 import SideProjects from '../components/side/SideProjects.astro';
 import SideToc from '../components/side/SideToc.astro';
@@ -38,10 +39,12 @@ const tocMode = toc.length >= 1;
 const path = stripLocale(Astro.url.pathname);
 const section = path.startsWith('/projects/') ? 'projects' : path === '/about-me/' ? 'about' : 'blog';
 const activeProject = path.match(/^\/projects\/([^/]+)\//)?.[1];
-const tabs = [
-  { label: t('nav.blog'), href: url('/'), id: 'blog' },
-  ...(features.projects ? [{ label: t('nav.projects'), href: url('/projects/'), id: 'projects' }] : []),
-  { label: t('nav.about'), href: url('/about-me/'), id: 'about' },
+interface Tab { label: string; href: string; id: string; icon: NavIcon }
+const projectsTabs: Tab[] = features.projects ? [{ label: t('nav.projects'), href: url('/projects/'), id: 'projects', icon: 'projects' }] : [];
+const tabs: Tab[] = [
+  { label: t('nav.blog'), href: url('/'), id: 'blog', icon: 'blog' },
+  ...projectsTabs,
+  { label: t('nav.about'), href: url('/about-me/'), id: 'about', icon: 'about' },
 ];
 /** File URL, no trailing slash. */
 const feedHref = feedPath();
@@ -68,9 +71,9 @@ const titles = showTitles ? posts.map((p) => ({ t: p.data.title, h: postPath(p.i
     <a class="skip" href="#main">{t('nav.skip')}</a>
     <header class="topbar">
       <div class="bar-nav">
-        <a class="name" href={url('/')}>{t('nav.home')}</a>
+        <a class="name" href={url('/')}><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" set:html={navIcons.home} />{t('nav.home')}</a>
         <nav class="tabs" aria-label={t('nav.sections')}>
-          {tabs.map((t) => <a href={t.href} aria-current={t.id === section ? 'page' : undefined}>{t.label}</a>)}
+          {tabs.map((t) => <a href={t.href} aria-current={t.id === section ? 'page' : undefined}><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false" set:html={navIcons[t.icon]} />{t.label}</a>)}
         </nav>
       </div>
       <div class="bar-right mono social">

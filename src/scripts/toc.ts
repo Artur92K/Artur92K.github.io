@@ -49,7 +49,8 @@ if (nav) {
     const current = heads.find((h) => visible.has(h.id)) ?? [...heads].reverse().find((h) => h.getBoundingClientRect().top < 0);
     for (const a of links) a.removeAttribute('aria-current');
     const link = current ? byId.get(current.id) : undefined;
-    const parentBtn = link?.closest('li.sub')?.closest('li.has-children')?.querySelector<HTMLButtonElement>('.toc-fold-btn') ?? null;
+    // The section that owns the current entry: its own row when the heading itself (e.g. "Experience") is current, else its parent.
+    const parentBtn = link?.closest('li.has-children')?.querySelector<HTMLButtonElement>('.toc-fold-btn') ?? null;
     // Fold what the tracker opened earlier, then open the section being read if it is still folded.
     for (const b of [...auto]) {
       if (b !== parentBtn) { setOpen(b, false); auto.delete(b); }

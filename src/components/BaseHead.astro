@@ -5,6 +5,8 @@ import { coverSource } from '../lib/covers';
 import { defaultLocale } from '../i18n';
 import { url, feedPath } from '../lib/url';
 import Analytics from './Analytics.astro';
+import geistLatin from '@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url';
+import geistMonoLatin from '@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2?url';
 
 interface Props {
   /** Page title without the site name ("Post title"); the site name is appended. The site name alone is used as-is. */
@@ -88,6 +90,8 @@ const ld = (data: Record<string, unknown>): string => JSON.stringify(data).repla
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <meta name="color-scheme" content="dark" />
 <meta name="theme-color" content="#1b1b1e" />
+<link rel="preload" as="font" type="font/woff2" href={geistLatin} crossorigin />
+<link rel="preload" as="font" type="font/woff2" href={geistMonoLatin} crossorigin />
 <title>{fullTitle}</title>
 <meta name="description" content={description} />
 <meta name="robots" content={noindex ? 'noindex' : 'index,follow'} />

@@ -1,5 +1,7 @@
 ---
+import { getImage } from 'astro:assets';
 import { site } from '../data/site';
+import { coverSource } from '../lib/covers';
 import { defaultLocale } from '../i18n';
 import { url } from '../lib/url';
 import Analytics from './Analytics.astro';
@@ -12,7 +14,7 @@ interface Props {
   home?: boolean | undefined;
   /** Present on post pages: switches to og:type=article and adds BlogPosting + BreadcrumbList JSON-LD. */
   article?: undefined | { published: Date; modified?: Date | undefined; tags: readonly string[]; section?: string | undefined };
-  /** Cover image (a path under public/); falls back to the avatar. */
+  /** Cover image (a path under public/assets/images/, served as a 1200x630 JPEG via astro:assets); falls back to the avatar. */
   image?: { path: string; alt?: string | undefined } | undefined;
   noindex?: boolean | undefined;
 }
@@ -22,7 +24,15 @@ const origin = Astro.site ?? new URL('https://patodev.pl');
 const abs = (path: string): string => new URL(path, origin).href;
 const canonical = abs(Astro.url.pathname);
 const fullTitle = title === site.name ? site.name : `${title} | ${site.name}`;
-const ogImage = abs(image?.path ?? site.avatar);
+/** Open Graph size recommended by Facebook/LinkedIn/X (1.91:1). */
+const OG = { width: 1200, height: 630 } as const;
+const coverFile = image ? coverSource(image.path) : undefined;
+// Cover cropped to 1200x630 (JPEG, much lighter than the original PNG); no optimisable copy -> original, size unknown.
+const ogCover = coverFile
+  ? await getImage({ src: coverFile, width: OG.width, height: OG.height, fit: 'cover', format: 'jpeg', quality: 82 })
+  : undefined;
+const ogImage = abs(ogCover?.src ?? image?.path ?? site.avatar);
+const ogSize = ogCover ? OG : undefined;
 const ogImageAlt = image ? (image.alt ?? title) : site.name;
 const ogLocale = 'en_US';
 const feedHref = abs(url('/feed.xml').slice(0, -1));
@@ -85,6 +95,9 @@ const ld = (data: Record<string, unknown>): string => JSON.stringify(data).repla
 <meta property="og:description" content={description} />
 <meta property="og:url" content={canonical} />
 <meta property="og:image" content={ogImage} />
+{ogSize && <meta property="og:image:type" content="image/jpeg" />}
+{ogSize && <meta property="og:image:width" content={String(ogSize.width)} />}
+{ogSize && <meta property="og:image:height" content={String(ogSize.height)} />}
 <meta property="og:image:alt" content={ogImageAlt} />
 {article && <meta property="article:published_time" content={iso(article.published)} />}
 {article?.modified && <meta property="article:modified_time" content={iso(article.modified)} />}

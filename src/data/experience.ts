@@ -1,5 +1,15 @@
 /** Career timeline for the About page (from the CV; no internal company metrics, by decision). */
-export interface Job { company: string; role: string; period: string; summary: string }
+export interface Job {
+  company: string;
+  role: string;
+  period: string;
+  summary: string;
+  /** Optional logo file under /assets/logos/ (SVG/PNG, square-ish); without it a monogram badge is shown. */
+  logo?: string;
+}
+
+/** Anchor id for a job heading (also its table-of-contents entry). */
+export const jobSlug = (job: Job): string => job.company.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
 export const experience: readonly Job[] = [
   { company: 'Warner Bros.', role: 'Senior Software Engineer', period: 'Nov 2021 – now', summary: 'Core subscription platform of HBO Max / Max on Kotlin, Spring, Kafka, AWS and Kubernetes; architecture decisions across teams, mentoring and AI-assisted engineering adoption.' },

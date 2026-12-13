@@ -2,7 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import { site } from '../../data/site';
 import Avatar from '../../components/Avatar.astro';
-import { experience, selectedWork } from '../../data/experience';
+import { experience, jobSlug, selectedWork } from '../../data/experience';
 
 const facts = site.tagline.split('|').map((s) => s.trim());
 const links = [
@@ -12,6 +12,7 @@ const links = [
 const toc = [
   { depth: 2, slug: 'welcome', text: 'Welcome!' },
   { depth: 2, slug: 'experience', text: 'Experience' },
+  ...experience.map((job) => ({ depth: 3, slug: jobSlug(job), text: job.company })),
   { depth: 2, slug: 'selected-work', text: 'Selected work' },
   { depth: 2, slug: 'more-about-me', text: 'More About Me' },
   { depth: 2, slug: 'achievements', text: 'Achievements' },
@@ -52,14 +53,18 @@ const toc = [
       <p>I am also available for mentoring, with over 3 years of experience helping others grow their professional skills in software development and leadership.</p>
 
       <h2 id="experience">Experience</h2>
-      <ul class="timeline">
+      <div class="timeline">
         {experience.map((job) => (
-          <li>
-            <p class="mono muted period">{job.period}</p>
-            <p><strong>{job.company}</strong>, {job.role}<br />{job.summary}</p>
-          </li>
+          <section class="job">
+            <h3 id={jobSlug(job)}>
+              {job.logo ? <img class="logo" src={job.logo} alt="" width="36" height="36" loading="lazy" decoding="async" /> : <span class="logo mono" aria-hidden="true">{job.company.slice(0, 1)}</span>}
+              {job.company}
+            </h3>
+            <p class="mono muted period">{job.role} · {job.period}</p>
+            <p>{job.summary}</p>
+          </section>
         ))}
-      </ul>
+      </div>
 
       <h2 id="selected-work">Selected work</h2>
       <ul>
@@ -110,10 +115,11 @@ const toc = [
   .who :global(img) { display: block; width: 6rem; height: 6rem; flex: none; border-radius: 50%; object-fit: cover; border: 1px solid var(--line); }
   .name { margin: 0 0 0.25rem; font-size: 1.5rem; line-height: 1.15; font-weight: 600; letter-spacing: -0.02em; color: var(--fg-strong); }
   .stack { margin: 0.15rem 0 0; font-size: 0.8125rem; }
-  .timeline { list-style: none; padding: 0; }
-  .timeline li { margin: 0 0 1.1em; }
-  .timeline p { margin: 0; }
-  .timeline .period { font-size: 0.8125rem; }
+  .job { margin: 0 0 1.6em; }
+  .prose .job h3 { display: flex; align-items: center; gap: 0.75rem; margin: 0 0 0.35rem; font-size: 1.1rem; }
+  .logo { display: grid; place-items: center; width: 2.25rem; height: 2.25rem; flex: none; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--code-bg); color: var(--accent); font-size: 1rem; font-weight: 600; object-fit: contain; }
+  .job p { margin: 0 0 0.3em; }
+  .job .period { font-size: 0.8125rem; }
   .role { margin: 0; color: var(--muted); font-size: 0.9375rem; }
   ul.links, ul.facts { list-style: none; margin: 0.75rem 0 0; padding: 0; font-size: 0.875rem; }
   ul.links { display: flex; flex-wrap: wrap; gap: 0.35rem 1rem; }
